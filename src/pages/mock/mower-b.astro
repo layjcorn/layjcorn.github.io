@@ -8,8 +8,8 @@ import { chapters } from '../../data/mower-guard';
 const [problem, design, ...rest] = chapters;
 const orbits: Record<string, string> = {
   // Radius stays at 105% so the whole assembly always fits the viewer.
-  overview: '45deg 60deg 105%', base: '135deg 70deg 105%', guard: '0deg 80deg 105%',
-  release: '20deg 55deg 105%', retraction: '-20deg 55deg 105%',
+  overview: '45deg 60deg 105%', base: '0deg 140deg 105%', guard: '-45deg 70deg 105%',
+  release: '0deg 80deg 105%', retraction: '45deg 70deg 105%',
 };
 const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits[p.id], blocks: p.blocks })) as Card[];
 ---
@@ -31,7 +31,6 @@ const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits
         </div>
         <div class="pin-panel" aria-label="3D model">
           <div class="pin-box">
-            <span class="pin-label font-mono" data-pin-label>How it works</span>
             <CadModel src="/models/master.glb" alt="CAD assembly of the mower deck mock-up" orbit="45deg 60deg 100%" interactive zoom={false} eager />
           </div>
         </div>
@@ -54,7 +53,6 @@ const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits
   .band { background: linear-gradient(to bottom, var(--paper), var(--sheet) 9rem, var(--sheet) calc(100% - 6rem), var(--paper)); }
   .pin-panel { position: relative; }
   .pin-box { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
-  .pin-label { position: absolute; z-index: 2; left: 1rem; top: .8rem; font-size: .75rem; text-transform: uppercase; color: var(--steel); }
   .pin-box :global(model-viewer) { --progress-bar-height: 0; }
     :global(.dcard-deck) { max-height: 100%; overflow: hidden; }
   /* Once a card is covered it fades away, so a taller card never peeks out from under a shorter one. */

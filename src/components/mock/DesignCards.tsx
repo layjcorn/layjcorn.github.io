@@ -11,8 +11,6 @@ export type Card = { id: string; title: string; orbit: string; blocks: Block[] }
 function turnModel(card: Card) {
   const mv = document.querySelector<HTMLElement & { cameraOrbit: string }>('.pin-box model-viewer');
   if (mv) mv.cameraOrbit = card.orbit;
-  const label = document.querySelector('[data-pin-label]');
-  if (label) label.textContent = card.title;
 }
 
 /** Watches deck progress and turns the model when the top card changes. */
