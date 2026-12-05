@@ -62,5 +62,4 @@ export const work: Work[] = [
     title: 'Staff Writer, Arts & Entertainment', org: 'The Cavalier Daily', dates: 'Feb 2025 – May 2026',
     summary: 'Pitched, researched and wrote analytical articles on deadline.',
   },
-  { slug: 'costco', tier: 3, title: 'Costco', org: 'Costco', dates: 'Sep 2026 – now', summary: '' },
 ];
