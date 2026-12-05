@@ -1,6 +1,6 @@
 // The design chapter as a deck of stacking cards. As each card settles, the
 // pinned model beside the deck turns to that subsystem.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMotionValueEvent } from 'motion/react';
 import StackingCards, { StackingCardItem, useStackingCardsContext } from '@/components/ui/stacking-cards';
@@ -56,9 +56,32 @@ function Figure({ src, caption }: { src: string; caption: string }) {
   );
 }
 
-function CardBody({ card, index, total, num }: { card: Card; index: number; total: number; num: string }) {
+/** Steps the card's text size down until everything fits inside the card. */
+function useFitText(ref: React.RefObject<HTMLElement | null>, active: boolean) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !active) return;
+    const fit = () => {
+      let fs = 1.05;
+      el.style.setProperty('--card-fs', `${fs}rem`);
+      while (el.scrollHeight > el.clientHeight + 1 && fs > 0.8) {
+        fs -= 0.025;
+        el.style.setProperty('--card-fs', `${fs}rem`);
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [ref, active]);
+}
+
+function CardBody({ card, index, total, num, fit = false }: { card: Card; index: number; total: number; num: string; fit?: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  useFitText(ref, fit);
   return (
-    <article id={card.id} className="dcard">
+    <article id={card.id} className="dcard" ref={ref}>
       <header className="dcard-head">
         <span>{num}.{index + 1}</span>
         <span>{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
@@ -95,7 +118,7 @@ export default function DesignCards({ cards, num }: { cards: Card[]; num: string
       <ModelSync cards={cards} />
       {cards.map((c, i) => (
         <StackingCardItem key={c.id} index={i} topPosition={`${i * 14}px`} className="top-24 h-[calc(100svh-7rem)]">
-          <CardBody card={c} index={i} total={cards.length} num={num} />
+          <CardBody card={c} index={i} total={cards.length} num={num} fit />
         </StackingCardItem>
       ))}
     </StackingCards>
