@@ -1,0 +1,94 @@
+/* ==========================================================================
+   ORBITAL MECHANICS PAGE
+   Builds on style.css + mower.css (shared project-page layout)
+   ========================================================================== */
+.theme-orbit {
+    --orbit-ink: #0d1b2a;
+    --orbit-trace: #7cc4ff;
+    --m-spline: var(--color-accent);
+    --m-rk4: #2c6fb3;
+    --m-lsq: #9aa3ad;
+}
+
+/* Hero orbit drawing (right side, replaces the CAD model) */
+.orbit-hero {
+    position: absolute; top: 50%; right: 4vw; transform: translateY(-50%);
+    width: min(48vw, 78vh); aspect-ratio: 1; z-index: 1;
+}
+.orbit-hero svg { width: 100%; height: 100%; overflow: visible; }
+.orbit-hero .earth { fill: #eef1f4; stroke: #111; stroke-width: 60; }
+.orbit-hero .path { fill: none; stroke: #111; stroke-width: 50; stroke-dasharray: 260 180; }
+.orbit-hero .craft { fill: var(--color-accent); }
+.orbit-hero .fix { fill: #111; }
+
+@media (max-width: 768px) {
+    .orbit-hero { right: 50%; transform: translate(50%, -50%); width: 92vw; opacity: 0.25; top: 58%; }
+}
+
+/* Benchmark block */
+.bench {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3rem;
+    align-items: stretch;
+}
+.bench-controls { display: flex; flex-direction: column; gap: 1rem; }
+.control-label {
+    font-family: 'Noto Sans Mono', monospace; font-size: 0.95rem; font-weight: 600;
+    display: flex; justify-content: space-between;
+}
+.control-label output { color: var(--color-accent-text); }
+#keep { width: 100%; height: 44px; accent-color: var(--color-accent); cursor: pointer; }
+.control-note { font-family: 'Noto Sans Mono', monospace; font-size: 0.8rem; color: #555; }
+
+.err-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.err-row {
+    display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 6.5rem; align-items: center; gap: 0.75rem;
+    padding: 0.7rem 0.9rem; min-height: 44px; background: #fff; border: 1px solid #eaeaea; border-radius: 4px;
+    font-family: 'Noto Sans Mono', monospace; font-size: 0.8rem; font-weight: 600; color: #111; text-align: left;
+    cursor: pointer; transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+.err-row:hover { border-color: #111; }
+.err-row:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.err-row[aria-pressed="false"] { opacity: 0.45; }
+.err-name { display: flex; align-items: center; gap: 0.5rem; }
+.sw { width: 14px; height: 3px; flex: none; display: inline-block; }
+.sw-spline { background: var(--m-spline); }
+.sw-rk4 { background: var(--m-rk4); }
+.sw-lsq { background: var(--m-lsq); }
+.err-bar { height: 6px; background: #f1f3f5; border-radius: 3px; overflow: hidden; }
+.err-bar b { display: block; height: 100%; width: 0; background: currentColor; border-radius: 3px; transition: width 0.35s ease; }
+.err-row[data-m="spline"] .err-bar { color: var(--m-spline); }
+.err-row[data-m="rk4"] .err-bar { color: var(--m-rk4); }
+.err-row[data-m="lsq"] .err-bar { color: var(--m-lsq); }
+.err-val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.bench-plot { position: relative; min-height: 420px; background: #fff; border: 1px solid #eaeaea; border-radius: 4px; }
+.bench-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bench-plot text { font-family: 'Noto Sans Mono', monospace; font-size: 12px; fill: #555; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.bench-plot .grid { stroke: #f0f1f3; }
+.bench-plot .earth { fill: #eef1f4; stroke: #c9ced4; }
+.bench-plot .truth { fill: none; stroke: #111; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.bench-plot .m { fill: none; stroke-width: 2.25; }
+.bench-plot .m-spline { stroke: var(--m-spline); }
+.bench-plot .m-rk4 { stroke: var(--m-rk4); }
+.bench-plot .m-lsq { stroke: var(--m-lsq); }
+.bench-plot .fix { fill: #111; }
+.live-note { font-family: 'Noto Sans Mono', monospace; font-size: 0.75rem; color: #666; margin-top: 1rem; }
+
+/* Code block (shared look with the mechatronics page) */
+.code-wrapper { border-radius: 4px; overflow: hidden; background: #111; border: 1px solid #333; }
+.code-header { background: #222; color: #aaa; padding: 0.75rem 1.5rem; font-family: 'Noto Sans Mono', monospace; font-size: 0.85rem; border-bottom: 1px solid #333; }
+.code-wrapper pre { margin: 0; padding: 1.25rem 1.5rem; overflow-x: auto; }
+.code-wrapper code { font-family: 'Noto Sans Mono', monospace; font-size: 0.8rem; line-height: 1.6; color: #eee; }
+.code-wrapper .comment { color: #888; font-style: italic; }
+.code-wrapper .keyword { color: #fff; font-weight: 600; }
+.code-wrapper .function { color: var(--color-accent-on-dark); }
+.code-wrapper .number { color: var(--color-accent-on-dark); }
+
+@media (max-width: 900px) {
+    .bench { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .bench-plot { min-height: 360px; order: -1; }
+}
+@media (max-width: 480px) {
+    .err-row { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+    .err-bar { grid-column: 1 / -1; grid-row: 2; }
+}

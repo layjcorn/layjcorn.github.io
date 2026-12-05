@@ -88,3 +88,31 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+/* ==========================================================================
+   Motion (motion.dev) — entrance animations
+   Content is fully visible without JS or with reduced motion; elements are
+   only hidden right before Motion animates them in.
+   ========================================================================== */
+(() => {
+    const M = window.Motion;
+    if (!M || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { animate, inView, stagger } = M;
+
+    // Hero corners settle in on load
+    const corners = document.querySelectorAll('.hero-container .corner, .hero-left-content');
+    if (corners.length) {
+        animate(corners, { opacity: [0, 1], y: [8, 0] }, { duration: 0.6, delay: stagger(0.08), ease: [0.22, 1, 0.36, 1] });
+    }
+
+    // Groups reveal as they scroll into view; children stagger
+    document.querySelectorAll('[data-reveal]').forEach(group => {
+        const items = group.matches('[data-reveal="children"]') ? [...group.children] : [group];
+        const below = group.getBoundingClientRect().top > window.innerHeight * 0.9;
+        if (!below) return;                       // already on screen: leave it alone
+        items.forEach(el => { el.style.opacity = 0; });
+        inView(group, () => {
+            animate(items, { opacity: [0, 1], y: [14, 0] }, { duration: 0.5, delay: stagger(0.06), ease: [0.22, 1, 0.36, 1] });
+        }, { margin: '0px 0px -10% 0px' });
+    });
+})();
