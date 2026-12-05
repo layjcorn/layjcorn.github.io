@@ -7,15 +7,16 @@ import DesignCards, { type Card } from '../../components/mock/DesignCards';
 import { chapters } from '../../data/mower-guard';
 const [problem, design, ...rest] = chapters;
 const orbits: Record<string, string> = {
-  overview: '45deg 60deg 100%', base: '135deg 70deg 100%', guard: '0deg 80deg 80%',
-  release: '20deg 55deg 70%', retraction: '-20deg 55deg 70%',
+  // Radius stays at 105% so the whole assembly always fits the viewer.
+  overview: '45deg 60deg 105%', base: '135deg 70deg 105%', guard: '0deg 80deg 105%',
+  release: '20deg 55deg 105%', retraction: '-20deg 55deg 105%',
 };
 const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits[p.id], blocks: p.blocks })) as Card[];
 ---
 <Shell>
   {[problem].map((c) => (
     <section id={c.id} class="band">
-      <div class="col pt-16 pb-16"><div><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      <div class="col pt-16 pb-16"><div><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
       {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} wide={false} /></div>)}
       </div>
     </section>
@@ -23,10 +24,10 @@ const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits
 
   <section id={design.id} class="pt-12 pb-8">
     <div class="px-[max(1.25rem,4vw)]">
-      <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{design.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
+      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
       <div class="pin-grid mt-10">
         <div class="pin-text">
-          <DesignCards client:load cards={cards} num={design.num} />
+          <DesignCards client:load cards={cards} />
         </div>
         <div class="pin-panel" aria-label="3D model">
           <div class="pin-box">
@@ -40,7 +41,7 @@ const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits
 
   {rest.map((c) => (
     <section id={c.id} class="col pt-8 pb-4">
-      <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
       {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} /></div>)}
     </section>
   ))}
@@ -61,7 +62,7 @@ const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits
   :global(.dcard-deck.is-buried) { opacity: 0; }
   :global(.dcard) { background: var(--paper); border: 1px solid var(--ink); padding: 1.4rem 2rem 1.4rem; box-shadow: 0 18px 40px -28px rgba(0,0,0,.45); }
   :global(.dcard-head) { display: flex; justify-content: space-between; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .72rem; text-transform: uppercase; color: var(--steel); }
-  :global(.dcard-title) { font-family: 'B612 Mono', monospace; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: 1.2rem 0 1rem; }
+  :global(.dcard-title) { font-family: 'B612 Mono', monospace; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: .2rem 0 1rem; }
   :global(.dcard-p) { font-size: var(--card-fs, 1.05rem); line-height: 1.65; margin-bottom: .9em; }
   :global(.fig-btn) { width: 100%; margin-bottom: .9em; display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; text-align: left; cursor: zoom-in; }
   :global(.fig-btn span:last-child) { color: var(--accent-text); }

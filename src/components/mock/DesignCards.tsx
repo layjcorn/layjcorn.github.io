@@ -79,15 +79,11 @@ function useFitText(ref: React.RefObject<HTMLElement | null>, active: boolean) {
   }, [ref, active]);
 }
 
-function CardBody({ card, index, total, num, fit = false, buried = false }: { card: Card; index: number; total: number; num: string; fit?: boolean; buried?: boolean }) {
+function CardBody({ card, fit = false, buried = false }: { card: Card; fit?: boolean; buried?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useFitText(ref, fit);
   return (
     <article id={card.id} className={`dcard${fit ? ' dcard-deck' : ''}${buried ? ' is-buried' : ''}`} ref={ref} aria-hidden={buried || undefined}>
-      <header className="dcard-head">
-        <span>{num}.{index + 1}</span>
-        <span>{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
-      </header>
       <h3 className="dcard-title">{card.title}</h3>
       {card.blocks.map((b, i) => b.t === 'p'
         ? <p key={i} className="dcard-p">{b.text}</p>
@@ -96,7 +92,7 @@ function CardBody({ card, index, total, num, fit = false, buried = false }: { ca
   );
 }
 
-export default function DesignCards({ cards, num }: { cards: Card[]; num: string }) {
+export default function DesignCards({ cards }: { cards: Card[] }) {
   // Phones get a plain list: a sticky deck of long cards does not fit a small screen.
   const [deck, setDeck] = useState(true);
   const [active, setActive] = useState(0);
@@ -111,7 +107,7 @@ export default function DesignCards({ cards, num }: { cards: Card[]; num: string
   if (!deck) {
     return (
       <div className="flex flex-col gap-6">
-        {cards.map((c, i) => <CardBody key={c.id} card={c} index={i} total={cards.length} num={num} />)}
+        {cards.map((c, i) => <CardBody key={c.id} card={c} />)}
       </div>
     );
   }
@@ -123,7 +119,7 @@ export default function DesignCards({ cards, num }: { cards: Card[]; num: string
         <StackingCardItem key={c.id} index={i} topPosition={`${i * 14}px`} className="top-24 h-[calc(100svh-7rem)]" data-card-slot="">
           {/* Each card hugs its text and sits centred in the viewport. */}
           <div className="flex h-full flex-col justify-center pb-[4.5rem]">
-            <CardBody card={c} index={i} total={cards.length} num={num} fit buried={i < active} />
+            <CardBody card={c} fit buried={i < active} />
           </div>
         </StackingCardItem>
       ))}
