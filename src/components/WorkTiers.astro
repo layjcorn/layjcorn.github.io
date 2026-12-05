@@ -1,11 +1,9 @@
 ---
 // Homepage work list, text only, in three importance tiers.
-// Tier 1: featured, drawn as A (numbered rows) or C (heavy line weight) while
-// Richard chooses. Tier 2: text cards. Tier 3: one-line index.
+// Tier 1: featured rows under heavy rules (drawing line weights).
+// Tier 2: slim boxes, title and source only. Tier 3: one-line index.
 import { work, type Work } from '../data/work';
 
-interface Props { featured?: 'a' | 'c' | 'all' }
-const { featured = 'all' } = Astro.props;
 const MOCK = import.meta.env.PUBLIC_MOCK === '1';
 const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.';
 const t1 = work.filter((w) => w.tier === 1);
@@ -13,34 +11,9 @@ const t2 = work.filter((w) => w.tier === 2);
 const t3 = work.filter((w) => w.tier === 3);
 const sub = (w: Work) => [w.org, w.dates].filter(Boolean).join(' · ');
 const text = (w: Work) => w.summary || (MOCK ? LOREM : '');
-const show = (v: string) => featured === 'all' || featured === v;
 const Tag = (w: Work) => (w.href ? 'a' : 'div');
 ---
-{show('a') && (
-  <ol class="wv border-t-2 border-ink" data-v="a">
-    {t1.map((w, i) => {
-      const T = Tag(w);
-      return (
-        <li class="border-b border-rule">
-          <T href={w.href} class="group grid gap-x-10 gap-y-4 py-10 grid-cols-[2.25rem_minmax(0,1fr)] lg:grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1fr)]">
-            <span aria-hidden="true" class="mt-1 flex h-8 w-8 items-center justify-center rounded-full border border-ink font-mono text-[0.8rem] transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white">{i + 1}</span>
-            <div>
-              <h3 class="display text-[clamp(2rem,3.6vw,3rem)] transition-colors group-hover:text-accent-text">{w.title}</h3>
-              <p class="mt-2 font-mono text-[0.8rem] text-steel">{sub(w)}</p>
-            </div>
-            <div class="col-start-2 lg:col-start-3">
-              <p class:list={['lg:mt-1', { lorem: !w.summary }]}>{text(w)}</p>
-              {w.href && <span class="mt-4 inline-block font-medium underline decoration-accent decoration-2 underline-offset-4">Open project sheet</span>}
-            </div>
-          </T>
-        </li>
-      );
-    })}
-  </ol>
-)}
-
-{show('c') && (
-  <ol class="wv" data-v="c">
+<ol>
     {t1.map((w) => {
       const T = Tag(w);
       return (
@@ -58,18 +31,16 @@ const Tag = (w: Work) => (w.href ? 'a' : 'div');
         </li>
       );
     })}
-  </ol>
-)}
+</ol>
 
 <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
   {t2.map((w) => {
     const T = Tag(w);
     return (
       <li>
-        <T href={w.href} class="group flex h-full flex-col border border-ink p-5 transition-colors hover:bg-accent-wash">
+        <T href={w.href} class="group flex h-full flex-col border border-ink px-5 py-4 transition-colors hover:bg-accent-wash">
           <h3 class="text-[1.15rem] font-semibold leading-snug transition-colors group-hover:text-accent-text">{w.title}</h3>
-          <p class="mt-1.5 font-mono text-[0.72rem] text-steel">{sub(w)}</p>
-          <p class:list={['mt-3 text-[0.92rem]', { lorem: !w.summary }]}>{text(w)}</p>
+          <p class="mt-1.5 font-mono text-[0.72rem] leading-relaxed text-steel">{w.org}{w.dates && <><br />{w.dates}</>}</p>
         </T>
       </li>
     );
@@ -92,7 +63,4 @@ const Tag = (w: Work) => (w.href ? 'a' : 'div');
 
 <style>
   .lorem { color: #8a9096; }
-  :global(html[data-work]) .wv { display: none; }
-  :global(html[data-work="a"]) .wv[data-v="a"],
-  :global(html[data-work="c"]) .wv[data-v="c"] { display: block; }
 </style>
