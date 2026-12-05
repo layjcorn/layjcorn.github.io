@@ -1,0 +1,316 @@
+{
+ "mower": {
+  "links": [
+   {
+    "id": "link-bat-boost",
+    "d": "M 90 380 L 90 300"
+   },
+   {
+    "id": "link-bat-buck",
+    "d": "M 150 400 L 210 400"
+   },
+   {
+    "id": "link-boost-driver",
+    "d": "M 90 260 L 90 180"
+   },
+   {
+    "id": "link-buck-gyro",
+    "d": "M 270 380 L 270 300"
+   },
+   {
+    "id": "link-gyro-esp",
+    "d": "M 270 260 L 270 190"
+   },
+   {
+    "id": "link-sensor-esp",
+    "d": "M 270 130 L 270 60"
+   },
+   {
+    "id": "link-esp-driver",
+    "d": "M 210 160 L 150 160"
+   },
+   {
+    "id": "link-driver-motor",
+    "d": "M 90 140 L 90 60"
+   },
+   {
+    "id": "link-esp-relay",
+    "d": "M 330 160 L 390 160"
+   },
+   {
+    "id": "link-relay-latch",
+    "d": "M 450 140 L 450 60"
+   }
+  ],
+  "nodes": [
+   {
+    "id": "stepper-motor",
+    "links": [
+     "link-driver-motor"
+    ],
+    "title": "Stepper Motor",
+    "desc": "Top-mounted NEMA 17 stepper. Driven by 24V from the boost converter to actuate the 8mm ballscrew for guard retraction.",
+    "x": 30,
+    "y": 20,
+    "w": 120,
+    "h": 40,
+    "label": "STEPPER MOTOR"
+   },
+   {
+    "id": "mmwave-radar",
+    "links": [
+     "link-sensor-esp"
+    ],
+    "title": "mmWave Sensor",
+    "desc": "Positioned at the leading edge. Detects human presence within the 1.0m zone and sends a 3.3V logic high to the controller.",
+    "x": 210,
+    "y": 20,
+    "w": 120,
+    "h": 40,
+    "label": "MMWAVE RADAR"
+   },
+   {
+    "id": "rotary-latch",
+    "links": [
+     "link-relay-latch"
+    ],
+    "title": "Rotary Latch",
+    "desc": "12V electronic latch. Disengages upon ESP-32 command, allowing the guard to drop via gravity in 46ms.",
+    "x": 390,
+    "y": 20,
+    "w": 120,
+    "h": 40,
+    "label": "ROTARY LATCH"
+   },
+   {
+    "id": "stepper-driver",
+    "links": [
+     "link-boost-driver",
+     "link-esp-driver",
+     "link-driver-motor"
+    ],
+    "title": "TMC2209 Driver",
+    "desc": "Stepper motor driver. Runs in SpreadCycle mode to maximize pull force against the 55.7N spring load without stalling.",
+    "x": 30,
+    "y": 140,
+    "w": 120,
+    "h": 40,
+    "label": "STEPPER DRIVER"
+   },
+   {
+    "id": "esp-32",
+    "links": [
+     "link-sensor-esp",
+     "link-gyro-esp",
+     "link-esp-driver",
+     "link-esp-relay"
+    ],
+    "title": "ESP-32 Controller",
+    "desc": "The central logical hub. Processes the multi-sensor interrupt array and triggers the mechanical outputs.",
+    "x": 210,
+    "y": 130,
+    "w": 120,
+    "h": 60,
+    "label": "ESP-32"
+   },
+   {
+    "id": "relay-module",
+    "links": [
+     "link-esp-relay",
+     "link-relay-latch"
+    ],
+    "title": "Relay Module",
+    "desc": "Opto-isolated relay. Separates the 12V high-current draw of the rotary latch from the ESP-32's sensitive 5V logic.",
+    "x": 390,
+    "y": 140,
+    "w": 120,
+    "h": 40,
+    "label": "RELAY MODULE"
+   },
+   {
+    "id": "boost-converter",
+    "links": [
+     "link-bat-boost",
+     "link-boost-driver"
+    ],
+    "title": "Boost Converter",
+    "desc": "Steps the 12V battery power up to 24V to provide the necessary torque for the stepper motor retraction sequence.",
+    "x": 30,
+    "y": 260,
+    "w": 120,
+    "h": 40,
+    "label": "BOOST CONVERTER"
+   },
+   {
+    "id": "gyroscope",
+    "links": [
+     "link-buck-gyro",
+     "link-gyro-esp"
+    ],
+    "title": "MPU6050 Gyroscope",
+    "desc": "Critical for rollover protection. Monitors deck angle and triggers an emergency drop if pitch or roll exceeds safe thresholds.",
+    "x": 210,
+    "y": 260,
+    "w": 120,
+    "h": 40,
+    "label": "GYROSCOPE"
+   },
+   {
+    "id": "12v-battery",
+    "links": [
+     "link-bat-buck",
+     "link-bat-boost"
+    ],
+    "title": "12V Battery",
+    "desc": "Standard 12V riding mower battery. Provides primary power to the entire safety mechanism.",
+    "x": 30,
+    "y": 380,
+    "w": 120,
+    "h": 40,
+    "label": "12V BATTERY"
+   },
+   {
+    "id": "buck-converter",
+    "links": [
+     "link-bat-buck",
+     "link-buck-gyro",
+     "link-gyro-esp",
+     "link-sensor-esp"
+    ],
+    "title": "Step-Down (Buck)",
+    "desc": "Steps the 12V battery down to 5V and 3.3V to safely power the logic controller, radar, and gyroscope.",
+    "x": 210,
+    "y": 380,
+    "w": 120,
+    "h": 40,
+    "label": "BUCK CONVERTER"
+   }
+  ]
+ },
+ "valve": {
+  "links": [
+   {
+    "id": "link-qrd-op",
+    "d": "M 310 60 L 310 140"
+   },
+   {
+    "id": "link-shunt-op",
+    "d": "M 310 260 L 310 180"
+   },
+   {
+    "id": "link-op-p2",
+    "d": "M 240 160 L 160 160"
+   },
+   {
+    "id": "link-p2-relay",
+    "d": "M 90 180 L 90 220"
+   },
+   {
+    "id": "link-relay-motor",
+    "d": "M 90 260 L 90 300"
+   },
+   {
+    "id": "link-motor-valve",
+    "d": "M 90 340 L 90 380"
+   }
+  ],
+  "nodes": [
+   {
+    "id": "propeller-2",
+    "links": [
+     "link-p2-relay",
+     "link-op-p2"
+    ],
+    "title": "Propeller 2 MCU",
+    "desc": "Parallax Propeller 2, an 8-core microcontroller at 300 MHz. Runs the valve sequence, the encoder and the jam monitor on separate cores.",
+    "x": 20,
+    "y": 140,
+    "w": 140,
+    "h": 40,
+    "label": "PROPELLER 2"
+   },
+   {
+    "id": "relay-module",
+    "links": [
+     "link-p2-relay",
+     "link-relay-motor"
+    ],
+    "title": "Relay Module",
+    "desc": "Inverted-logic relay module that switches the gear motor in either direction.",
+    "x": 20,
+    "y": 220,
+    "w": 140,
+    "h": 40,
+    "label": "RELAY MODULE"
+   },
+   {
+    "id": "dc-motor",
+    "links": [
+     "link-relay-motor",
+     "link-motor-valve"
+    ],
+    "title": "DC Motor",
+    "desc": "PZ22 170 RPM gear motor with an encoder, geared 24T:10T to the valve stem.",
+    "x": 20,
+    "y": 300,
+    "w": 140,
+    "h": 40,
+    "label": "DC MOTOR"
+   },
+   {
+    "id": "valve",
+    "links": [
+     "link-motor-valve"
+    ],
+    "title": "Brass Valve",
+    "desc": "Brass valve that regulates flow. Opens 495\u00b0 per cycle, then returns home.",
+    "x": 20,
+    "y": 380,
+    "w": 140,
+    "h": 40,
+    "label": "VALVE"
+   },
+   {
+    "id": "qrd-sensor",
+    "links": [
+     "link-qrd-op"
+    ],
+    "title": "QRD Sensor",
+    "desc": "Infrared QRD reflectance sensor that detects a hand under the outlet.",
+    "x": 240,
+    "y": 20,
+    "w": 140,
+    "h": 40,
+    "label": "QRD SENSOR"
+   },
+   {
+    "id": "op-amp",
+    "links": [
+     "link-qrd-op",
+     "link-shunt-op",
+     "link-op-p2"
+    ],
+    "title": "Signal Op-Amp",
+    "desc": "LM358N op-amp that turns the small shunt voltage into a clean logic signal for the Propeller 2.",
+    "x": 240,
+    "y": 140,
+    "w": 140,
+    "h": 40,
+    "label": "OP AMP"
+   },
+   {
+    "id": "shunt-resistor",
+    "links": [
+     "link-shunt-op"
+    ],
+    "title": "Shunt Resistor",
+    "desc": "5 \u03a9 shunt in the motor circuit. Its voltage rises with motor current, which is how a jam shows up.",
+    "x": 240,
+    "y": 260,
+    "w": 140,
+    "h": 40,
+    "label": "SHUNT RESISTOR"
+   }
+  ]
+ }
+}

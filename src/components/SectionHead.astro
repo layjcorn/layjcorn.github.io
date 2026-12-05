@@ -1,0 +1,8 @@
+---
+interface Props { id?: string; title: string; note?: string }
+const { id, title, note } = Astro.props;
+---
+<div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <h2 id={id} class="display text-[clamp(2.4rem,5vw,3.6rem)]">{title}</h2>
+  {note && <p class="max-w-[36rem] text-steel sm:text-right">{note}</p>}
+</div>

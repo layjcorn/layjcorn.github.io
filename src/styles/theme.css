@@ -1,0 +1,26 @@
+/* ==========================================================================
+   THEME: the only file to edit when trying a new palette.
+
+   Quick swap: change --accent. Every tint, hover and text shade is derived.
+   Saved palettes: add data-palette="signal-red" (or another name below) to
+   <html> in src/layouts/Base.astro to try one site-wide.
+   ========================================================================== */
+:root {
+  --accent: #fc035d;          /* markup pink: links, status, redlines */
+
+  --paper: #ffffff;           /* page ground */
+  --sheet: #f3f4f5;           /* recessed panels, viewer wells */
+  --ink: #111111;             /* text, linework */
+  --steel: #5b6066;           /* secondary text */
+  --rule: #d7dadd;            /* hairlines, table rules */
+
+  /* Derived (no need to edit) */
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #000);   /* small text on white, AA */
+  --accent-wash: color-mix(in srgb, var(--accent) 8%, #fff);    /* tinted backgrounds */
+  --accent-on-dark: color-mix(in srgb, var(--accent) 45%, #fff);
+}
+
+:root[data-palette="signal-red"]    { --accent: #c53f3f; }
+:root[data-palette="safety-orange"] { --accent: #e0560f; }
+:root[data-palette="layout-blue"]   { --accent: #2c46b5; }
+:root[data-palette="solder-green"]  { --accent: #18794e; }

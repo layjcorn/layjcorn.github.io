@@ -1,0 +1,40 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer id="contact" class="border-t-2 border-ink">
+  <div class="wrap py-16 sm:py-20">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+      <div>
+        <h2 class="display text-[clamp(2.8rem,7vw,5.2rem)]">GET IN TOUCH</h2>
+        <p class="mt-4 max-w-[34rem] text-[1.1rem]">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-accent align-[0.1rem] mr-2" aria-hidden="true"></span>
+          {site.status}. Email is the fastest way to reach me.
+        </p>
+      </div>
+      <ul class="font-mono text-[1rem] uppercase">
+        <li class="border-t border-ink">
+          <a class="flex justify-between py-3 hover:text-accent-text transition-colors" href={`mailto:${site.email}`}>
+            <span>Email</span><span class="normal-case text-steel">{site.email}</span>
+          </a>
+        </li>
+        <li class="border-t border-ink">
+          <a class="flex justify-between py-3 hover:text-accent-text transition-colors" href={site.linkedin} target="_blank" rel="noopener">
+            <span>LinkedIn</span><span class="normal-case text-steel">richard-townsley</span>
+          </a>
+        </li>
+        <li class="border-t border-ink">
+          <a class="flex justify-between py-3 hover:text-accent-text transition-colors" href={site.github} target="_blank" rel="noopener">
+            <span>GitHub</span><span class="normal-case text-steel">layjcorn</span>
+          </a>
+        </li>
+        <li class="border-y border-ink">
+          <a class="flex justify-between py-3 hover:text-accent-text transition-colors" href={site.resume} target="_blank" rel="noopener">
+            <span>Resume</span><span class="normal-case text-steel">PDF</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <p class="mt-16 font-mono text-[0.75rem] text-steel">&copy; {year} Richard B. Townsley. Designed and built by hand in Astro.</p>
+  </div>
+</footer>

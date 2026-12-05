@@ -1,0 +1,59 @@
+---
+// Block diagram with an explanation panel. Hover, focus or tap a block to
+// light its connections and read what it does.
+interface Node { id: string; label: string; x: number; y: number; w?: number; h?: number; title: string; desc: string; links: string[] }
+interface Link { id: string; d: string }
+interface Props { nodes: Node[]; links: Link[]; viewBox: string; intro: string; label: string }
+const { nodes, links, viewBox, intro, label } = Astro.props;
+const uid = `sd-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="sysdiag grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-center" data-sd={uid}>
+  <div class="border-l-4 border-accent bg-paper pl-5 py-2 min-h-[8.5rem]" aria-live="polite">
+    <p class="font-mono text-[0.75rem] text-accent-text">Select a block</p>
+    <h3 class="mt-1 text-[1.2rem] font-semibold" data-sd-title>{label}</h3>
+    <p class="mt-1 text-steel" data-sd-desc>{intro}</p>
+  </div>
+  <div class="overflow-x-auto -mx-1 px-1"><svg viewBox={viewBox} class="w-full min-w-[520px] md:min-w-0 h-auto max-h-[520px]" role="group" aria-label={label}>
+    {links.map((l) => <path id={`${uid}-${l.id}`} d={l.d} class="sd-link" />)}
+    {nodes.map((n) => (
+      <g class="sd-node" tabindex="0" role="button" transform={`translate(${n.x}, ${n.y})`}
+         data-title={n.title} data-desc={n.desc} data-links={n.links.map((x) => `${uid}-${x}`).join(',')}>
+        <rect width={n.w ?? 130} height={n.h ?? 40} rx="3" />
+        <text x={(n.w ?? 130) / 2} y={(n.h ?? 40) / 2 + 4} text-anchor="middle">{n.label}</text>
+      </g>
+    ))}
+  </svg></div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.sysdiag').forEach((root) => {
+    const title = root.querySelector('[data-sd-title]')!;
+    const desc = root.querySelector('[data-sd-desc]')!;
+    const nodes = [...root.querySelectorAll<SVGGElement>('.sd-node')];
+    const links = [...root.querySelectorAll<SVGPathElement>('.sd-link')];
+    const select = (n: SVGGElement) => {
+      nodes.forEach((x) => x.classList.toggle('on', x === n));
+      links.forEach((l) => l.classList.remove('on'));
+      (n.dataset.links || '').split(',').forEach((id) => document.getElementById(id)?.classList.add('on'));
+      title.textContent = n.dataset.title || '';
+      desc.textContent = n.dataset.desc || '';
+    };
+    nodes.forEach((n) => {
+      n.addEventListener('mouseenter', () => select(n));
+      n.addEventListener('focus', () => select(n));
+      n.addEventListener('click', () => select(n));
+    });
+  });
+</script>
+
+<style>
+  .sd-link { fill: none; stroke: #c3c8cd; stroke-width: 2; stroke-dasharray: 6 5; transition: stroke .2s; }
+  .sd-link.on { stroke: var(--accent); animation: flow 0.8s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -22; } }
+  .sd-node { cursor: pointer; outline: none; }
+  .sd-node rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+  .sd-node text { font: 600 11.5px var(--font-mono); fill: var(--ink); pointer-events: none; }
+  .sd-node.on rect, .sd-node:focus-visible rect { fill: var(--ink); }
+  .sd-node.on text, .sd-node:focus-visible text { fill: #fff; }
+  .sd-node:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+</style>

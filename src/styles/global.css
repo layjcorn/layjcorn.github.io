@@ -1,0 +1,69 @@
+/* DESIGN PLAN
+   Subject: a mechanical engineer's portfolio, read by hiring managers first.
+   Idea: the site is a set of engineering drawing sheets. Linework, zone
+         markers and title blocks come from real drawings; the accent pink is
+         the reviewer's markup pen (status, links, revision marks).
+   Type: Ransom (Richard's cut-out display face) for names and headings only,
+         IBM Plex Sans for reading, Noto Sans Mono for nav and drawing data.
+   Motion: one orchestrated load on the hero sheet, hover previews in the
+         work index, nothing else moves on its own except the CAD idle sway. */
+@import "tailwindcss";
+@import "./theme.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/noto-sans-mono/400.css";
+@import "@fontsource/noto-sans-mono/600.css";
+
+@font-face {
+  font-family: "Ransom";
+  src: url("/fonts/Ransom.ttf") format("truetype");
+  font-display: swap;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-steel: var(--steel);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-wash: var(--accent-wash);
+  --font-display: "Ransom", "Arial Black", sans-serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html { color: var(--ink); background: var(--paper); scroll-padding-top: 5rem; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  ::selection { background: var(--accent); color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  .display { font-family: var(--font-display); font-weight: normal; letter-spacing: -0.01em; line-height: 0.92; }
+  .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
+  .navlink { font-family: var(--font-mono); font-size: 0.9rem; color: var(--ink); transition: opacity .2s; }
+  .navlink:hover { opacity: .55; }
+  .link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color .2s; }
+  .link:hover { color: var(--accent-text); }
+  .rule-t { border-top: 1px solid var(--rule); }
+  .ink-t { border-top: 2px solid var(--ink); }
+
+  /* Code blocks */
+  .code { background: #111; color: #eee; border-radius: 4px; overflow: hidden; }
+  .code-head { font-family: var(--font-mono); font-size: .8rem; color: #aaa; background: #1d1d1d; padding: .6rem 1.1rem; border-bottom: 1px solid #2c2c2c; }
+  .code pre { margin: 0; padding: 1.1rem; overflow-x: auto; font-family: var(--font-mono); font-size: .8rem; line-height: 1.6; }
+  .code .c { color: #8a8a8a; font-style: italic; }
+  .code .k { color: #fff; font-weight: 600; }
+  .code .f { color: var(--accent-on-dark); }
+  .code .n { color: var(--accent-on-dark); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
