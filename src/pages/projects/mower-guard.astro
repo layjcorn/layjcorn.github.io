@@ -1,14 +1,12 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import Section from '../../components/Section.astro';
-import SystemDiagram from '../../components/SystemDiagram.astro';
-import diagrams from '../../data/diagrams.json';
 const contents = [
   { id: 'problem', label: 'Problem' },
-  { id: 'electronics', label: 'Electronics & controls' },
-  { id: 'mechanical', label: 'Mechanical design' },
+  { id: 'design', label: 'How it works' },
+  { id: 'sensing', label: 'Sensing' },
   { id: 'testing', label: 'Testing' },
-  { id: 'iteration', label: 'What I’d change' },
+  { id: 'future', label: 'Future work' },
   { id: 'documents', label: 'Documents' },
 ];
 ---
@@ -33,39 +31,36 @@ const contents = [
   ]}
   contents={contents}
 >
-  <Section id="problem" title="Problem" lede="Mower safety features depend on the operator noticing the danger first. We wanted one that doesn’t.">
-    <p>The goal was a retrofit that works without input. A millimeter-wave radar watches a 1.0 m zone ahead of the deck. When it sees a person, an ESP32 releases a latch and a polycarbonate guard falls in front of the blades. The design follows ANSI B71.1 safety requirements and had to cost a small fraction of the mower.</p>
+  <!-- All section text is quoted verbatim from the team's final report (April 28, 2026). -->
+  <Section id="problem" title="Problem">
+    <p>Lawnmower-related injuries are the third leading cause of traumatic amputation among children. An estimated 9,000 pediatric injuries are reported annually. Riding lawnmowers are responsible for 76.1% of these injuries.</p>
+    <p>Our primary concern is reducing injuries resulting from ride-over accidents where a bystander ends up underneath the mower and is injured by the blades.</p>
   </Section>
 
-  <Section id="electronics" title="Electronics & controls">
-    <p>The whole system runs off the mower’s 12 V battery. Buck and boost converters split it into 5 V for the ESP32, 3.3 V for the sensors and 24 V for the stepper motor.</p>
-    <p>Retraction uses a NEMA 17 stepper driving an 8 mm ballscrew through a TMC2209 driver. Over UART we switched the driver from <code class="inline">StealthChop</code> to <code class="inline">SpreadCycle</code> to get the pulling force needed against the 55.7 N spring load. Once the rotary latch catches the guard, a limit switch tells the ESP32 to reverse the motor and free the nut.</p>
-    <div class="mt-10">
-      <SystemDiagram label="Control system" intro="Power flows up from the 12 V battery; signals meet at the ESP32." viewBox="0 0 540 450" nodes={diagrams.mower.nodes} links={diagrams.mower.links} />
-    </div>
+  <Section id="design" title="How it works">
+    <p>The core mechanisms can be categorized into five systems: a wheeled base, track and guard, release, retraction, and a sensor.</p>
+    <p>When the millimeter wave (mmWave) sensor detects an object, the electronic rotary release activates and allows the guard to travel down the rails until it contacts the ground. After ensuring the mower is clear of obstructions, the guard can then be retracted to its original position with a stepper motor and ball screw assembly which pulls the guard up until the latch engages and then moves out of the way to resume operation.</p>
   </Section>
 
-  <Section id="mechanical" title="Mechanical design">
-    <p>The mock-up deck is 3/4" MDF so it stays rigid under the guard’s impact. The guard is a 30" × 5" sheet of 1/8" polycarbonate. Our calculations called for 1/4" aluminum in production to survive a 1,143 N impact, roughly an adult kick, but clear polycarbonate let us show the rail mechanism during demos.</p>
-    <p>The guard rides 7 mm linear rails on ball-bearing carriages. Any misalignment would cause binding during the 46 ms drop, so I machined the M2 mounting holes on the mill instead of hand-drilling them. Standoffs, spring housings and hard stops were printed in PETG.</p>
+  <Section id="sensing" title="Sensing">
+    <p>The final sensing system consists of a 24GHz mmWave radar sensor and an MPU-6050 IMU, both integrated with an ESP32 microcontroller. A Kalman filter is applied to the data gathered by the IMU to estimate the velocity of the mower, which is then used to calculate the true velocity of the detected object.</p>
   </Section>
 
   <Section id="testing" title="Testing">
-    <p>We timed every run with high-speed video. The guard dropped in 46 ms on average, and total response from a person entering the zone to the guard hitting the ground averaged 284 ms. The system leaned toward false positives on purpose: it deployed when someone walked across the mower’s path and stayed up when the mower drove away from a person standing still.</p>
-    <div class="mt-6 overflow-x-auto">
-      <table class="w-full max-w-[36rem] border-y-2 border-ink font-mono text-[0.9rem]">
-        <thead><tr class="text-left text-steel"><th class="py-2.5 font-normal">Stage</th><th class="py-2.5 font-normal text-right">Average time</th></tr></thead>
+    <div class="overflow-x-auto">
+      <table class="w-full font-mono text-[0.9rem]">
         <tbody>
-          <tr class="border-t border-rule"><td class="py-2.5">Sensor processing</td><td class="py-2.5 text-right whitespace-nowrap">238 ms ± 10 ms</td></tr>
-          <tr class="border-t border-rule"><td class="py-2.5">Mechanical drop</td><td class="py-2.5 text-right whitespace-nowrap">46 ms ± 7 ms</td></tr>
-          <tr class="border-t-2 border-ink font-semibold"><td class="py-2.5">Total response</td><td class="py-2.5 text-right whitespace-nowrap">284 ms</td></tr>
+          <tr class="border-t border-ink"><td class="py-3">Detection time</td><td class="py-3 text-right whitespace-nowrap">238 ms ± 10 ms</td></tr>
+          <tr class="border-t border-rule"><td class="py-3">Drop time</td><td class="py-3 text-right whitespace-nowrap">46 ms ± 7.07 ms</td></tr>
+          <tr class="border-y-[3px] border-ink font-semibold"><td class="py-3">Total time</td><td class="py-3 text-right whitespace-nowrap">284 ms ± 7.07 ms</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="mt-8">One of our specifications was that we wanted this device to be biased towards false positives, so although it is not working exactly how we expected it to, it is erring on the side of safety, which still meets the intent of our project.</p>
   </Section>
 
-  <Section id="iteration" title="What I’d change">
-    <p>The retraction motor sits off-center, and that moment made the guard rack on its rails on the way up. For testing we removed the downforce springs so it could reset. In a second revision I would drive the guard from the center with a belt, or use two synchronized steppers, so the load stays symmetric.</p>
+  <Section id="future" title="Future work">
+    <p>The racking issue could be solved by using two motors for symmetrical load distribution or adding a third rail for alignment. Other future work includes incorporating a multi-sensor system to increase detection coverage on all sides and ensure better sensor reliability.</p>
   </Section>
 
   <Section id="documents" title="Documents">

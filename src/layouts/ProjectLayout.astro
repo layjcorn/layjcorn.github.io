@@ -1,6 +1,6 @@
 ---
-// A project "sheet": boxed hero (title + model), key figures, then sections
-// in one open column.
+// A project page: title with the model beside it, key figures, then sections,
+// all in one open column.
 import Base from './Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -26,19 +26,16 @@ const next = projects[(i + 1) % projects.length];
 <Base title={p.title} description={description} image={`/og/${slug}.png`}>
   <Nav compact />
   <main id="main">
-    <section class="hero-sheet" aria-label={p.title}>
-      <div class="sheet-box">
-        <h1 class="display sheet-title">{p.title.toUpperCase()}</h1>
-        <div class="sheet-model">{model ? <CadModel src={model.src} alt={model.alt} orbit={model.orbit} fov={model.fov} exposure={model.exposure} interactive eager /> : <slot name="view" />}</div>
-        <div class="sheet-foot font-mono">
-          <span>{p.context}, {p.dates}</span>
-          <span class="text-steel hidden md:inline" aria-hidden="true">Scroll</span>
-        </div>
+    <section class="pwrap grid items-center gap-10 pt-16 pb-8 sm:pt-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" aria-label={p.title}>
+      <div>
+        <h1 class="display text-[clamp(2.6rem,5.4vw,4.6rem)]">{p.title.toUpperCase()}</h1>
+        <p class="mt-6 font-mono text-[0.8rem] uppercase">{p.context}, {p.dates}</p>
       </div>
+      {model && <div class="hidden md:block h-[420px]"><CadModel src={model.src} alt={model.alt} orbit={model.orbit} fov={model.fov} exposure={model.exposure} interactive eager /></div>}
     </section>
 
     {figures.length > 0 && (
-      <section class="wrap py-24 sm:py-32" aria-label="Key figures">
+      <section class="pwrap py-20 sm:py-28" aria-label="Key figures">
         <dl class="grid grid-cols-2 gap-y-12 md:grid-cols-4">
           {figures.map((f) => (
             <div>
@@ -50,7 +47,7 @@ const next = projects[(i + 1) % projects.length];
       </section>
     )}
 
-    <div class="wrap pb-32 space-y-32">
+    <div class="pwrap pb-32 space-y-28">
       <slot />
     </div>
 
@@ -72,13 +69,6 @@ const next = projects[(i + 1) % projects.length];
 
 
 <style>
-  .sheet-box { position: relative; margin: 16px; height: calc(100svh - 4rem - 32px); min-height: 560px; border: 1px solid var(--ink); }
-  .sheet-title { position: absolute; z-index: 2; left: clamp(20px, 3vw, 40px); top: clamp(20px, 3vw, 40px); font-size: clamp(2.4rem, 5vw, 4.6rem); max-width: 14ch; pointer-events: none; }
-  .sheet-model { position: absolute; inset: 0; z-index: 1; }
-  .sheet-foot { position: absolute; z-index: 2; inset: auto clamp(20px, 3vw, 40px) clamp(18px, 2.6vw, 32px); display: flex; justify-content: space-between; font-size: .8rem; text-transform: uppercase; pointer-events: none; }
-  @media (max-width: 767px) {
-    .sheet-box { margin: 0; border: 0; height: auto; min-height: 0; display: flex; flex-direction: column; padding: 28px max(1.25rem, 4vw) 0; }
-    .sheet-title, .sheet-foot { position: static; }
-    .sheet-model { position: relative; height: 48svh; }
-  }
+  /* one column for the whole page, so text spans it with no dead space beside it */
+  .pwrap { width: 100%; max-width: 1000px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
 </style>
