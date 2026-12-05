@@ -1,0 +1,28 @@
+---
+// Iso-view stand-in for the orbit project: the reference orbit, sampled
+// fixes, and a craft that moves at true relative speed (fast at periapsis).
+---
+<svg data-orbit-view viewBox="-14500 -14500 29000 29000" class="absolute inset-0 h-full w-full p-6" role="img" aria-label="The reference orbit around Earth with sampled telemetry fixes"></svg>
+<script>
+  import { rk4, Q0, T_END } from '../lib/orbit-math';
+  import { animate } from 'motion';
+  const svg = document.querySelector<SVGSVGElement>('[data-orbit-view]');
+  if (svg) {
+    const r = rk4(Q0, 0, T_END, 600);
+    const pts = r.u.map((q: number[]) => [q[0], -q[1]]);
+    const d = 'M' + pts.map((p: number[]) => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`).join('L') + 'Z';
+    svg.innerHTML =
+      `<circle r="6378" fill="#e4e7ea" stroke="#111" stroke-width="60"/>` +
+      `<path d="${d}" fill="none" stroke="#111" stroke-width="50" stroke-dasharray="260 180"/>` +
+      pts.filter((_: unknown, i: number) => i % 30 === 0).map((p: number[]) => `<circle cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="150" fill="#111"/>`).join('') +
+      `<circle id="craft" r="360" cx="${pts[0][0]}" cy="${pts[0][1]}" fill="var(--accent)"/>`;
+    const craft = svg.querySelector('#craft')!;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const s = { i: 0 };
+      animate(s, { i: pts.length - 1 }, {
+        duration: 14, repeat: Infinity, ease: 'linear',
+        onUpdate: () => { const q = pts[Math.floor(s.i)]; craft.setAttribute('cx', String(q[0])); craft.setAttribute('cy', String(q[1])); },
+      });
+    }
+  }
+</script>

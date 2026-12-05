@@ -1,0 +1,29 @@
+---
+import { site } from '../data/site';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const links = [
+  { href: '/#work', label: 'Work' },
+  { href: '/#about', label: 'About' },
+  { href: site.resume, label: 'Resume', ext: true },
+  { href: '/#contact', label: 'Contact' },
+];
+---
+{compact ? (
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-rule">
+    <div class="wrap flex items-center justify-between h-16 gap-4">
+      <a href="/" class="display text-[1.05rem] sm:text-[1.6rem] leading-none whitespace-nowrap" aria-label="Richard Townsley, home">RICHARD TOWNSLEY</a>
+      <nav aria-label="Primary" class="flex gap-3.5 sm:gap-8 uppercase text-[0.74rem] sm:text-[inherit]">
+        {links.map((l) => (
+          <a class={`navlink ${l.label === 'About' ? 'hidden sm:inline' : ''}`} href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>{l.label}</a>
+        ))}
+      </nav>
+    </div>
+  </header>
+) : (
+  <nav aria-label="Primary" class="flex flex-col items-end gap-1 sm:flex-row sm:gap-8 uppercase">
+    {links.map((l) => (
+      <a class="navlink" href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>{l.label}</a>
+    ))}
+  </nav>
+)}

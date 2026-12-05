@@ -1,0 +1,68 @@
+---
+// Cam profile vs. a proportional-controlled servo and a microstepped stepper.
+// Curves are simulated from the firmware's velocity law, not measured.
+---
+<figure class="camchart">
+  <div class="relative h-[340px] sm:h-[380px] border border-rule bg-paper">
+    <svg class="absolute inset-0 h-full w-full" data-cam role="img" aria-label="Displacement over two cam cycles: target profile, servo response and stepper response"></svg>
+  </div>
+  <figcaption class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[0.9rem] text-steel">
+    <span><i class="key" style="background:#9aa1a8"></i>Target cam profile</span>
+    <span><i class="key" style="background:var(--ink)"></i>Servo, proportional control</span>
+    <span><i class="key" style="background:var(--accent)"></i>Stepper, microstepping</span>
+    <span class="basis-full">Simulated from the firmware’s velocity law and step sizes, not measured data.</span>
+  </figcaption>
+</figure>
+
+<script>
+  const cam = (t: number) => {
+    let x = t % 2;
+    let y = 0;
+    if (x < 0.5) y = 0.45 * Math.sin(Math.PI * x);
+    else if (x < 5 / 6) y = 0.45 + 0.05 * (1 - Math.cos(3 * Math.PI * (x - 0.5)));
+    else if (x < 4 / 3) y = 0.55 + 0.45 * (1 - Math.cos(Math.PI * (x - 5 / 6)));
+    else y = 0.5 * (1 + Math.cos((Math.PI * (x - 4 / 3)) / (2 / 3)));
+    return y * 20;
+  };
+  const dt = 0.01, Kp = 4.5;
+  const T: number[] = [], tgt: number[] = [], servo: number[] = [], step: number[] = [];
+  let s = 0;
+  for (let t = 0; t <= 4.0001; t += dt) {
+    const y = cam(t);
+    T.push(t); tgt.push(y);
+    s += Kp * (y - s) * dt; servo.push(s);
+    const x = t % 2, yn = y / 20;
+    let v: number;
+    if (x < 0.5) v = 3.14159 * Math.sqrt(Math.max(0, 0.2025 - yn * yn));
+    else if (x < 5 / 6) { const k = 1 - (yn - 0.45) / 0.05; v = 0.47124 * Math.sqrt(Math.max(0, 1 - k * k)); }
+    else if (x < 4 / 3) { const k = 1 - (yn - 0.55) / 0.45; v = 1.4137 * Math.sqrt(Math.max(0, 1 - k * k)); }
+    else { const k = 2 * yn - 1; v = 2.35619 * Math.sqrt(Math.max(0, 1 - k * k)); }
+    const wait = Math.floor(1500 / Math.max(v, 0.1));
+    const size = wait < 300 ? 8 : wait < 600 ? 4 : wait < 1200 ? 2 : 1;
+    const res = size * (20 / 3200);
+    step.push(Math.round(y / res) * res);
+  }
+  document.querySelectorAll<SVGSVGElement>('[data-cam]').forEach((svg) => {
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight, L = 44, R = 12, Tp = 24, B = 34;
+      const X = (t: number) => L + (t / 4) * (W - L - R);
+      const Y = (v: number) => Tp + (1 - (v + 1) / 23) * (H - Tp - B);
+      const path = (arr: number[]) => 'M' + arr.map((v, i) => `${X(T[i]).toFixed(1)} ${Y(v).toFixed(1)}`).join('L');
+      let g = '';
+      for (let v = 0; v <= 20; v += 5) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eceef0"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
+      for (let t = 0; t <= 4; t += W < 520 ? 1 : 0.5) g += `<text x="${X(t)}" y="${H - 12}" text-anchor="middle" class="ax">${t}</text>`;
+      g += `<text x="${L - 8}" y="${Tp - 10}" text-anchor="end" class="ax">mm</text><text x="${W - R}" y="${Tp - 10}" text-anchor="end" class="ax">x: cam cycles</text>`;
+      g += `<path d="${path(tgt)}" fill="none" stroke="#9aa1a8" stroke-width="5" stroke-linecap="round"/>`;
+      g += `<path d="${path(servo)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+      g += `<path d="${path(step)}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+      svg.innerHTML = g;
+    };
+    const camObserver = new ResizeObserver(draw);
+    camObserver.observe(svg);
+  });
+</script>
+
+<style>
+  .camchart :global(.ax) { font: 11px var(--font-mono); fill: var(--steel); }
+  .key { display: inline-block; width: 14px; height: 3px; margin-right: .45rem; vertical-align: .25rem; }
+</style>

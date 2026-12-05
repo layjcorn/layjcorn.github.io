@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description: string;
+  image?: string;
+  path?: string;
+}
+const { title, description, image = '/og/home.png', path = Astro.url.pathname } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Mechanical & Mechatronics Engineer`;
+const url = new URL(path, Astro.site).href;
+const img = new URL(image, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/png" href="/icons/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={img} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preload" href="/fonts/Ransom.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body class="bg-paper text-ink">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-white focus:px-3 focus:py-2">Skip to content</a>
+    <slot />
+  </body>
+</html>

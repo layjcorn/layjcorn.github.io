@@ -1,0 +1,80 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import Section from '../../components/Section.astro';
+import OrbitView from '../../components/OrbitView.astro';
+import OrbitBench from '../../components/OrbitBench.astro';
+const contents = [
+  { id: 'problem', label: 'Problem' },
+  { id: 'model', label: 'Model' },
+  { id: 'benchmark', label: 'Benchmark' },
+  { id: 'findings', label: 'Findings' },
+  { id: 'code', label: 'Implementation' },
+];
+---
+<ProjectLayout
+  slug="orbital-sim"
+  description="Rebuilding an eccentric Earth orbit from sparse telemetry: 4th-order Runge-Kutta vs. cubic splines vs. least squares, written in Julia and re-run live in the browser."
+  summary="When a spacecraft’s telemetry drops out, how well can its path be rebuilt from what’s left? I compared integrating the physics forward against fitting curves through the surviving fixes."
+  block={[
+    { label: 'Context', value: 'UVA Computational Methods course' },
+    { label: 'Language', value: 'Julia' },
+    { label: 'Methods', value: 'RK4, natural cubic spline, least squares' },
+    { label: 'Orbit', value: 'Eccentricity 0.30, period ≈ 9,841 s' },
+  ]}
+  figures={[
+    { label: 'Methods compared', value: '3' },
+    { label: 'Periapsis radius', value: '6,950 km' },
+    { label: 'Apoapsis radius', value: '12,900 km' },
+    { label: 'Spline error, 10% data', value: '57 km' },
+  ]}
+  contents={contents}
+>
+  <OrbitView slot="view" />
+
+  <Section id="problem" title="Problem">
+    <p>Spacecraft state estimation depends on a steady stream of position fixes. Dropouts, latency and hardware faults leave gaps. Interpolation (natural cubic splines and least-squares fits) treats the surviving fixes as data and draws a curve through them. Integration (4th-order Runge-Kutta) ignores the gaps and propagates the equations of motion from a known state.</p>
+  </Section>
+
+  <Section id="model" title="Model">
+    <p>The state is <code class="inline">q = [x, y, z, vx, vy, vz]</code> under two-body gravity with <code class="inline">μ = 398,600 km³/s²</code>. Starting from <code class="inline">q₀ = [−5312.7, 9201.9, 0, −5.7533, −1.3287, 0]</code>, the orbit dips to about 6,950 km from Earth’s center and swings out to about 12,900 km. One revolution (0 to 9,841 s) is the test window, and 100% telemetry means 101 evenly spaced fixes.</p>
+  </Section>
+
+  <Section id="benchmark" title="Benchmark" lede="Drag the slider to throw away telemetry and watch each method cope.">
+    <OrbitBench />
+  </Section>
+
+  <Section id="findings" title="Findings">
+    <p>With half or more of the telemetry, splines and RK4 both track the orbit to about a kilometer RMS. A single degree-7 polynomial can’t bend around a closed ellipse and stays 250 to 300 km off at every level.</p>
+    <p>Below about 30% the leaders split. Coarse RK4 steps carry their error forward, so it compounds into along-track drift, and the worst miss lands late in the revolution (about 1,400 km at 10%). A spline has no memory between fixes, so its error stays local: about 57 km RMS at 10%, against 350 km for coarse RK4.</p>
+    <p>The integrator’s real strength is that it needs only one known state. Given a fine step, it reproduces the orbit with no telemetry at all, which is why it serves as the reference curve here.</p>
+  </Section>
+
+  <Section id="code" title="Implementation">
+    <div class="code max-w-[46rem]">
+      <div class="code-head">rk4.jl</div>
+<pre><code><span class="c"># 4th-order Runge-Kutta and the two-body system</span>
+<span class="k">function</span> <span class="f">rk4</span>(ivp, n)
+    a, b = ivp.tspan
+    h = (b - a) / n
+    t = [a + i*h <span class="k">for</span> i <span class="k">in</span> 0:n]
+    u = fill(float(ivp.u0), n + 1)
+
+    <span class="k">for</span> i <span class="k">in</span> 1:n
+        k₁ = h * ivp.f(u[i],        ivp.p, t[i])
+        k₂ = h * ivp.f(u[i] + k₁/2, ivp.p, t[i] + h/2)
+        k₃ = h * ivp.f(u[i] + k₂/2, ivp.p, t[i] + h/2)
+        k₄ = h * ivp.f(u[i] + k₃,   ivp.p, t[i] + h)
+        u[i+1] = u[i] + (k₁ + 2(k₂ + k₃) + k₄) / 6
+    <span class="k">end</span>
+    <span class="k">return</span> t, u
+<span class="k">end</span>
+
+<span class="k">function</span> <span class="f">system</span>(q, p, t)
+    μ = <span class="n">398600</span>
+    r³ = sqrt(q[1]^2 + q[2]^2 + q[3]^2)^3
+    <span class="k">return</span> [q[4], q[5], q[6],
+            -μ*q[1]/r³, -μ*q[2]/r³, -μ*q[3]/r³]
+<span class="k">end</span></code></pre>
+    </div>
+  </Section>
+</ProjectLayout>

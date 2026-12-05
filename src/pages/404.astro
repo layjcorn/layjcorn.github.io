@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+---
+<Base title="Sheet not found" description="This page doesn't exist.">
+  <Nav compact />
+  <main id="main" class="wrap py-28">
+    <p class="font-mono text-steel">Error 404</p>
+    <h1 class="display mt-3 text-[clamp(2.6rem,7vw,5rem)]">SHEET NOT FOUND</h1>
+    <p class="mt-6 max-w-[48ch] text-[1.1rem]">This page isn’t in the drawing set. It may have moved when the site was rebuilt.</p>
+    <a class="link mt-8 inline-block font-medium" href="/">Back to the portfolio</a>
+  </main>
+</Base>

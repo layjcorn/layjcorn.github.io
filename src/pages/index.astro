@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroSheet from '../components/HeroSheet.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Footer from '../components/Footer.astro';
+import WorkIndex from '../components/WorkIndex';
+import Experience from '../components/Experience';
+import { projects } from '../data/projects';
+import { experience, education } from '../data/experience';
+import { skills } from '../data/skills';
+import { site } from '../data/site';
+---
+<Base description="Richard Townsley, UVA mechanical engineer (B.S. 2026, CSWA). Mechanical design, fabrication and embedded controls, shown through interactive CAD and live engineering models.">
+  <HeroSheet />
+
+  <main id="main">
+    <section id="work" class="wrap py-20 sm:py-28" aria-labelledby="work-h">
+      <SectionHead id="work-h" title="SELECTED WORK" note="Each project opens a full sheet with the CAD model, test data and the decisions behind it." />
+      <WorkIndex client:visible projects={projects} />
+    </section>
+
+    <section id="about" class="bg-sheet" aria-labelledby="about-h">
+      <div class="wrap py-20 sm:py-28">
+        <SectionHead id="about-h" title="ABOUT" />
+        <div class="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div class="max-w-[62ch] space-y-5 text-[1.08rem]">
+            <p class="text-[1.4rem] leading-snug font-medium">I'm a mechanical engineer who likes the point where hardware meets code.</p>
+            <p>I graduated from the University of Virginia in May 2026 with a B.S. in Mechanical Engineering. My best work starts in SOLIDWORKS, moves to the mill, lathe or printer, and ends with the wiring and firmware that make the part move. My senior capstone, a radar-triggered blade guard for riding mowers, used all of it on a team of eight.</p>
+            <p>Right now I keep the CNC machines and 3D printers running at Blue Ridge Boost in Charlottesville, where I also teach robotics, and I'm rebuilding the Jefferson School Foundation's website as a volunteer.</p>
+          </div>
+          <dl class="border-t-2 border-ink">
+            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Education</dt><dd>{education.degree}, {education.school}, {education.date}</dd></div>
+            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Certified</dt><dd>Certified SOLIDWORKS Associate (CSWA)</dd></div>
+            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Coursework</dt><dd>{education.coursework.join(', ')}</dd></div>
+            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Based in</dt><dd>{site.location}</dd></div>
+          </dl>
+        </div>
+
+        <h3 class="mt-20 mb-8 text-[1.25rem] font-semibold border-b-2 border-ink pb-3">Experience</h3>
+        <Experience client:visible roles={experience} />
+      </div>
+    </section>
+
+    <section id="skills" class="wrap py-20 sm:py-28" aria-labelledby="skills-h">
+      <SectionHead id="skills-h" title="SKILLS" note="Underlined skills link to the project where I used them." />
+      <div class="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {skills.map((g) => (
+          <div>
+            <h3 class="border-b-2 border-ink pb-2 text-[1.05rem] font-semibold">{g.group}</h3>
+            <ul>
+              {g.items.map((s) => (
+                <li class="border-b border-rule py-3">
+                  {s.proof ? (
+                    <a class="link" href={s.proof} target={s.proof.startsWith('http') || s.proof.endsWith('.pdf') ? '_blank' : undefined} rel="noopener">{s.name}</a>
+                  ) : (
+                    <span>{s.name}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<style is:global>
+  /* timeline geometry: a dashed construction line that inks in on scroll */
+  .tl-seg { position: absolute; left: 5px; width: 1px; border-left: 1px dashed #b9bec3; }
+  @media (min-width: 768px) { .tl-seg { left: calc(11rem + 2.5rem + 5px); } }
+  .tl-ink { position: absolute; left: -1px; top: 0; width: 2px; background: var(--ink); }
+  .tl-dot { position: absolute; left: 0; top: .45rem; width: 11px; height: 11px; border-radius: 50%; background: var(--sheet); border: 2px solid var(--ink); }
+  .tl-dot-now { background: var(--accent); border-color: var(--accent); }
+  .tl-rev { display: inline-block; margin-left: .6rem; padding: 0 .45rem; font: 600 .7rem/1.5rem var(--font-mono); color: var(--accent-text); border: 1.5px solid var(--accent); border-radius: 3px; vertical-align: .2rem; }
+</style>
