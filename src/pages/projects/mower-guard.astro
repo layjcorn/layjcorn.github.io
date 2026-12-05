@@ -1,6 +1,8 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import Section from '../../components/Section.astro';
+import SystemDiagram from '../../components/SystemDiagram.astro';
+import diagrams from '../../data/diagrams.json';
 const contents = [
   { id: 'problem', label: 'Problem' },
   { id: 'design', label: 'How it works' },
@@ -40,6 +42,9 @@ const contents = [
   <Section id="design" title="How it works">
     <p>The core mechanisms can be categorized into five systems: a wheeled base, track and guard, release, retraction, and a sensor.</p>
     <p>When the millimeter wave (mmWave) sensor detects an object, the electronic rotary release activates and allows the guard to travel down the rails until it contacts the ground. After ensuring the mower is clear of obstructions, the guard can then be retracted to its original position with a stepper motor and ball screw assembly which pulls the guard up until the latch engages and then moves out of the way to resume operation.</p>
+    <div class="mt-12">
+      <SystemDiagram label="Control system" intro="" viewBox="0 0 540 450" nodes={diagrams.mower.nodes} links={diagrams.mower.links} />
+    </div>
   </Section>
 
   <Section id="sensing" title="Sensing">

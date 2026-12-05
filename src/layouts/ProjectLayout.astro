@@ -1,5 +1,5 @@
 ---
-// A project page: title with the model beside it, key figures, then sections,
+// A project page: title with the model beside it, then sections,
 // all in one open column.
 import Base from './Base.astro';
 import Nav from '../components/Nav.astro';
@@ -26,42 +26,21 @@ const next = projects[(i + 1) % projects.length];
 <Base title={p.title} description={description} image={`/og/${slug}.png`}>
   <Nav compact />
   <main id="main">
-    <section class="pwrap grid items-center gap-10 pt-16 pb-8 sm:pt-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" aria-label={p.title}>
+    <section class="pwrap grid items-center gap-10 py-10 md:h-[40svh] md:min-h-[300px] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" aria-label={p.title}>
       <div>
-        <h1 class="display text-[clamp(2.6rem,5.4vw,4.6rem)]">{p.title.toUpperCase()}</h1>
-        <p class="mt-6 font-mono text-[0.8rem] uppercase">{p.context}, {p.dates}</p>
+        <h1 class="display text-[clamp(2.2rem,4vw,3.4rem)]">{p.title.toUpperCase()}</h1>
+        <p class="mt-4 font-mono text-[0.8rem] uppercase">{p.context}, {p.dates}</p>
       </div>
-      {model && <div class="hidden md:block h-[420px]"><CadModel src={model.src} alt={model.alt} orbit={model.orbit} fov={model.fov} exposure={model.exposure} interactive eager /></div>}
+      {model && <div class="hidden md:block h-full"><CadModel src={model.src} alt={model.alt} orbit={model.orbit} fov={model.fov} exposure={model.exposure} interactive eager /></div>}
     </section>
 
-    {figures.length > 0 && (
-      <section class="pwrap py-20 sm:py-28" aria-label="Key figures">
-        <dl class="grid grid-cols-2 gap-y-12 md:grid-cols-4">
-          {figures.map((f) => (
-            <div>
-              <dd class="text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-tight leading-none">{f.value}</dd>
-              <dt class="mt-3 font-mono text-[0.78rem] text-steel">{f.label}</dt>
-            </div>
-          ))}
-        </dl>
-      </section>
-    )}
-
-    <div class="pwrap pb-32 space-y-28">
+    <div class="pwrap pt-12 pb-28 space-y-28">
       <slot />
     </div>
 
-    <nav aria-label="More projects" class="border-t border-rule">
-      <div class="wrap grid grid-cols-2 gap-6 py-10">
-        <a href={`/projects/${prev.slug}/`} class="group">
-          <span class="font-mono text-[0.78rem] text-steel">Previous sheet</span>
-          <span class="display mt-1 block text-[clamp(1.4rem,2.8vw,2.2rem)] group-hover:text-accent-text transition-colors">{prev.title.toUpperCase()}</span>
-        </a>
-        <a href={`/projects/${next.slug}/`} class="group text-right">
-          <span class="font-mono text-[0.78rem] text-steel">Next sheet</span>
-          <span class="display mt-1 block text-[clamp(1.4rem,2.8vw,2.2rem)] group-hover:text-accent-text transition-colors">{next.title.toUpperCase()}</span>
-        </a>
-      </div>
+    <nav aria-label="More projects" class="pwrap flex justify-between gap-6 pb-12 font-mono text-[0.78rem] uppercase text-steel">
+      <a href={`/projects/${prev.slug}/`} class="hover:text-accent-text transition-colors">&larr; {prev.title}</a>
+      <a href={`/projects/${next.slug}/`} class="text-right hover:text-accent-text transition-colors">{next.title} &rarr;</a>
     </nav>
   </main>
   <Footer />
