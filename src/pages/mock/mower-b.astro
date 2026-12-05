@@ -12,13 +12,14 @@ const orbits: Record<string, string> = {
 ---
 <Shell>
   {[problem].map((c) => (
-    <section id={c.id} class="col py-24 sm:py-32">
-      <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+    <section id={c.id} class="border-t-[3px] border-ink bg-sheet">
+      <div class="col pt-12 pb-24 sm:pb-32"><div><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
       {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} wide={false} /></div>)}
+      </div>
     </section>
   ))}
 
-  <section id={design.id} class="bg-sheet py-24 sm:py-32">
+  <section id={design.id} class="py-24 sm:py-32">
     <div class="px-[max(1.25rem,4vw)]">
       <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{design.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
       <div class="pin-grid">
@@ -62,7 +63,7 @@ const orbits: Record<string, string> = {
   .pin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4rem; }
   .pin-text { max-width: 620px; }
   .pin-panel { position: relative; }
-  .pin-box { position: sticky; top: 5rem; height: calc(100svh - 7rem); border: 1px solid var(--ink); background: var(--paper); }
+  .pin-box { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
   .pin-label { position: absolute; z-index: 2; left: 1rem; top: .8rem; font-size: .75rem; text-transform: uppercase; color: var(--steel); }
   .pin-box :global(model-viewer) { --progress-bar-height: 0; }
   @media (max-width: 899px) { .pin-grid { grid-template-columns: 1fr; } .pin-panel { order: -1; } .pin-box { position: relative; top: 0; height: 50svh; } }

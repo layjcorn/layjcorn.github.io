@@ -9,7 +9,7 @@ const p = projects.find((x) => x.slug === 'mower-guard')!;
 <Base title={p.title} description="Mock-up">
   <Nav compact />
   <main id="main">
-    <section class="flex flex-col justify-end gap-4 px-[max(1.25rem,4vw)] pt-16 pb-12 md:min-h-[34svh]" aria-label={p.title}>
+    <section class="flex flex-col justify-end gap-4 px-[max(1.25rem,4vw)] pt-16 pb-10 md:min-h-[30svh]" aria-label={p.title}>
       <h1 class="display text-[clamp(2.6rem,6vw,5.6rem)] max-w-[18ch]">{p.title.toUpperCase()}</h1>
       <p class="font-mono text-[0.8rem] uppercase">{p.context}, {p.dates}</p>
     </section>
