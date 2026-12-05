@@ -3,33 +3,30 @@
 import Shell from '../../components/mock/Shell.astro';
 import Blocks from '../../components/mock/Blocks.astro';
 import CadModel from '../../components/CadModel.astro';
+import DesignCards, { type Card } from '../../components/mock/DesignCards';
 import { chapters } from '../../data/mower-guard';
 const [problem, design, ...rest] = chapters;
 const orbits: Record<string, string> = {
   overview: '45deg 60deg 100%', base: '135deg 70deg 100%', guard: '0deg 80deg 80%',
   release: '20deg 55deg 70%', retraction: '-20deg 55deg 70%',
 };
+const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits[p.id], blocks: p.blocks })) as Card[];
 ---
 <Shell>
   {[problem].map((c) => (
-    <section id={c.id} class="border-t-[3px] border-ink bg-sheet">
-      <div class="col pt-12 pb-24 sm:pb-32"><div><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+    <section id={c.id} class="band">
+      <div class="col pt-16 pb-16"><div><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
       {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} wide={false} /></div>)}
       </div>
     </section>
   ))}
 
-  <section id={design.id} class="py-24 sm:py-32">
+  <section id={design.id} class="pt-12 pb-8">
     <div class="px-[max(1.25rem,4vw)]">
       <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{design.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
-      <div class="pin-grid">
+      <div class="pin-grid mt-10">
         <div class="pin-text">
-          {design.parts.map((p) => (
-            <div id={p.id} class="pin-step" data-orbit={orbits[p.id]} data-label={p.title}>
-              <h3 class="part-h">{p.title}</h3>
-              <Blocks blocks={p.blocks} wide={false} />
-            </div>
-          ))}
+          <DesignCards client:load cards={cards} num={design.num} />
         </div>
         <div class="pin-panel" aria-label="3D model">
           <div class="pin-box">
@@ -42,29 +39,34 @@ const orbits: Record<string, string> = {
   </section>
 
   {rest.map((c) => (
-    <section id={c.id} class="col py-24 sm:py-32">
+    <section id={c.id} class="col pt-8 pb-4">
       <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
       {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} /></div>)}
     </section>
   ))}
 </Shell>
-<script>
-  const mv = document.querySelector<HTMLElement & { cameraOrbit: string }>('.pin-box model-viewer');
-  const label = document.querySelector('[data-pin-label]');
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting || !mv) return;
-    const el = e.target as HTMLElement;
-    mv.cameraOrbit = el.dataset.orbit!;
-    if (label) label.textContent = el.dataset.label!;
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('.pin-step').forEach((s) => io.observe(s));
-</script>
+
 <style>
   .pin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4rem; }
-  .pin-text { max-width: 620px; }
+  .pin-text { max-width: 640px; }
+  /* Hero flows into the Problem band through a soft fade instead of a hard edge. */
+  .band { background: linear-gradient(to bottom, var(--paper), var(--sheet) 9rem, var(--sheet) calc(100% - 6rem), var(--paper)); }
   .pin-panel { position: relative; }
   .pin-box { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
   .pin-label { position: absolute; z-index: 2; left: 1rem; top: .8rem; font-size: .75rem; text-transform: uppercase; color: var(--steel); }
   .pin-box :global(model-viewer) { --progress-bar-height: 0; }
+    :global(.pin-text .h-full > .dcard) { height: calc(100% - 4.5rem); overflow: hidden; }
+  :global(.dcard) { background: var(--paper); border: 1px solid var(--ink); padding: 1.6rem 2rem 1.8rem; box-shadow: 0 18px 40px -28px rgba(0,0,0,.45); }
+  :global(.dcard-head) { display: flex; justify-content: space-between; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .72rem; text-transform: uppercase; color: var(--steel); }
+  :global(.dcard-title) { font-size: 1.5rem; font-weight: 600; margin: 1.2rem 0 1rem; }
+  :global(.dcard-p) { font-size: 1.05rem; line-height: 1.7; margin-bottom: 1rem; }
+  :global(.fig-btn) { width: 100%; display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; text-align: left; cursor: zoom-in; }
+  :global(.fig-btn span:last-child) { color: var(--accent-text); }
+  :global(.fig-btn:hover) { color: var(--accent-text); }
+  :global(.fig-lightbox) { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 4vh 4vw; background: rgba(17,17,17,.82); cursor: zoom-out; }
+  :global(.fig-lightbox figure) { max-width: min(1200px, 92vw); background: var(--paper); padding: 1rem; cursor: default; }
+  :global(.fig-lightbox img) { max-height: 80vh; width: auto; margin-inline: auto; }
+  :global(.fig-lightbox figcaption) { display: flex; justify-content: space-between; gap: 1rem; padding-top: .8rem; font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; }
+  :global(.fig-lightbox figcaption button:hover) { color: var(--accent-text); }
   @media (max-width: 899px) { .pin-grid { grid-template-columns: 1fr; } .pin-panel { order: -1; } .pin-box { position: relative; top: 0; height: 50svh; } }
 </style>

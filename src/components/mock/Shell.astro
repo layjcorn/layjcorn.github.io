@@ -14,7 +14,7 @@ const p = projects.find((x) => x.slug === 'mower-guard')!;
       <p class="font-mono text-[0.8rem] uppercase">{p.context}, {p.dates}</p>
     </section>
     <slot />
-    <section class="col py-24" aria-labelledby="docs-h">
+    <section class="col pt-16 pb-16" aria-labelledby="docs-h">
       <h2 id="docs-h" class="display text-[clamp(2rem,4vw,3rem)]">DOCUMENTS</h2>
       <ul class="mt-8 grid gap-4 sm:grid-cols-2">
         <li><a class="doc" href="/documents/Townsley_Richard_TechnicalReport.pdf" target="_blank" rel="noopener"><span class="font-semibold">Technical report</span><span class="text-steel text-[0.9rem]">PDF, 3.4 MB</span></a></li>
@@ -33,5 +33,5 @@ const p = projects.find((x) => x.slug === 'mower-guard')!;
   .doc { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem; border: 1px solid var(--ink); transition: background .2s, color .2s; }
   .doc:hover { background: var(--ink); color: #fff; }
   .doc:hover span { color: #fff; }
-  .part-h { font-size: 1.5rem; font-weight: 600; margin: 3.5rem 0 1.2rem; }
+  .part-h { font-size: 1.5rem; font-weight: 600; margin: 2.75rem 0 1.1rem; }
 </style>

@@ -1,0 +1,103 @@
+// The design chapter as a deck of stacking cards. As each card settles, the
+// pinned model beside the deck turns to that subsystem.
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useMotionValueEvent } from 'motion/react';
+import StackingCards, { StackingCardItem, useStackingCardsContext } from '@/components/ui/stacking-cards';
+
+type Block = { t: 'p'; text: string } | { t: 'fig'; src: string; caption: string };
+export type Card = { id: string; title: string; orbit: string; blocks: Block[] };
+
+function turnModel(card: Card) {
+  const mv = document.querySelector<HTMLElement & { cameraOrbit: string }>('.pin-box model-viewer');
+  if (mv) mv.cameraOrbit = card.orbit;
+  const label = document.querySelector('[data-pin-label]');
+  if (label) label.textContent = card.title;
+}
+
+/** Watches deck progress and turns the model when the top card changes. */
+function ModelSync({ cards }: { cards: Card[] }) {
+  const { progress } = useStackingCardsContext();
+  const [active, setActive] = useState(0);
+  useMotionValueEvent(progress, 'change', (v) => {
+    const i = Math.min(cards.length - 1, Math.max(0, Math.floor(v * cards.length + 0.15)));
+    if (i !== active) setActive(i);
+  });
+  useEffect(() => turnModel(cards[active]), [active, cards]);
+  return null;
+}
+
+function Figure({ src, caption }: { src: string; caption: string }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [open]);
+  return (
+    <>
+      <button type="button" className="fig-btn" onClick={() => setOpen(true)}>
+        <span>{caption}</span><span aria-hidden="true">+</span>
+      </button>
+      {open && createPortal(
+        <div className="fig-lightbox" role="dialog" aria-label={caption} onClick={() => setOpen(false)}>
+          <figure onClick={(e) => e.stopPropagation()}>
+            <img src={src} alt={caption} />
+            <figcaption>
+              <span>{caption}</span>
+              <button type="button" onClick={() => setOpen(false)}>Close ✕</button>
+            </figcaption>
+          </figure>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+function CardBody({ card, index, total, num }: { card: Card; index: number; total: number; num: string }) {
+  return (
+    <article id={card.id} className="dcard">
+      <header className="dcard-head">
+        <span>{num}.{index + 1}</span>
+        <span>{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+      </header>
+      <h3 className="dcard-title">{card.title}</h3>
+      {card.blocks.map((b, i) => b.t === 'p'
+        ? <p key={i} className="dcard-p">{b.text}</p>
+        : <Figure key={i} src={b.src} caption={b.caption} />)}
+    </article>
+  );
+}
+
+export default function DesignCards({ cards, num }: { cards: Card[]; num: string }) {
+  // Phones get a plain list: a sticky deck of long cards does not fit a small screen.
+  const [deck, setDeck] = useState(true);
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 900px)');
+    const set = () => setDeck(mq.matches);
+    set();
+    mq.addEventListener('change', set);
+    return () => mq.removeEventListener('change', set);
+  }, []);
+
+  if (!deck) {
+    return (
+      <div className="flex flex-col gap-6">
+        {cards.map((c, i) => <CardBody key={c.id} card={c} index={i} total={cards.length} num={num} />)}
+      </div>
+    );
+  }
+
+  return (
+    <StackingCards totalCards={cards.length} scaleMultiplier={0.04}>
+      <ModelSync cards={cards} />
+      {cards.map((c, i) => (
+        <StackingCardItem key={c.id} index={i} topPosition={`${i * 14}px`} className="top-24 h-[calc(100svh-7rem)]">
+          <CardBody card={c} index={i} total={cards.length} num={num} />
+        </StackingCardItem>
+      ))}
+    </StackingCards>
+  );
+}
