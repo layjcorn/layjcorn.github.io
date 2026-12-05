@@ -1,0 +1,66 @@
+// Everything shown in the homepage work list, projects and jobs together.
+// tier 1 = featured, 2 = notable, 3 = smaller work. Order within a tier is
+// the order on the page. Leave `summary` empty until Richard supplies it.
+export type Work = {
+  slug: string;
+  tier: 1 | 2 | 3;
+  title: string;
+  org: string;
+  dates: string;
+  summary: string;
+  href?: string;   // own page, when it exists
+  thumb?: string;  // render or photo in /public
+};
+
+export const work: Work[] = [
+  {
+    slug: 'mower-guard', tier: 1,
+    title: 'Radar-Actuated Mower Guard', org: 'Senior capstone, UVA', dates: '2025–26',
+    summary: 'A retrofit blade guard for riding mowers that drops in 46 ms when mmWave radar sees a person, with no input from the operator. Prototype built for under 20% of the mower’s cost.',
+    href: '/projects/mower-guard/', thumb: '/renders/mower-guard.png',
+  },
+  {
+    slug: 'blue-ridge-boost', tier: 1,
+    title: 'Machine Technician & Robotics Instructor', org: 'Blue Ridge Boost', dates: 'Oct 2026 – now',
+    summary: 'Diagnose, repair and maintain the shop’s rapid prototyping machines, including CNC and 3D printers. Program the machines through CAD/CAM to produce robotics components for students.',
+  },
+  {
+    slug: 'uva-dine', tier: 1,
+    title: 'Green Dining Intern, Operations & Logistics', org: 'UVA Dine (Aramark)', dates: 'Sep 2024 – May 2026',
+    summary: 'Tracked 5,000+ reusable units across three dining locations. Ran weekly waste audits (100+ lb of samples) that informed procurement, and helped bring in a new asset-tracking system.',
+  },
+  {
+    slug: 'mechatronics', tier: 2,
+    title: 'Mechatronics & Embedded Systems', org: 'Mechatronics coursework', dates: '2025',
+    summary: 'Three Propeller 2 builds: a hands-free valve that detects and clears its own jams from motor current, a stepper vs. servo cam-tracking study, and a multi-core VGA game.',
+    href: '/projects/mechatronics/', thumb: '/renders/mechatronics.png',
+  },
+  {
+    slug: 'jsf-website', tier: 2,
+    title: 'Website Technical Updates (volunteer)', org: 'Jefferson School Foundation', dates: 'Oct 2026 – now',
+    summary: 'Overhauling and modernizing the foundation’s website, saving it an estimated $3,757.',
+  },
+  {
+    slug: 'insulated-cup', tier: 2,
+    title: 'Insulated Cup', org: 'Group ECHO', dates: '',
+    summary: '',
+  },
+  {
+    slug: 'to-go-ambassador', tier: 2,
+    title: 'Reusable To-Go Program Ambassador', org: 'UVA Dine', dates: 'Jan 2025 – May 2026',
+    summary: 'Tested container materials for impact and heat degradation. Built life-cycle cost models in Julia and surveyed 50+ students to shape the program.',
+  },
+  {
+    slug: 'orbital-sim', tier: 3,
+    title: 'Orbital Mechanics Simulation', org: 'Computational methods coursework', dates: '2025',
+    summary: 'Rebuilding an eccentric Earth orbit from sparse telemetry, comparing 4th-order Runge-Kutta with cubic splines and least squares. The benchmark runs live on the page.',
+    href: '/projects/orbital-sim/', thumb: '/renders/orbital-sim.png',
+  },
+  { slug: 'fdm-materials', tier: 3, title: 'FDM Materials', org: '', dates: '', summary: '' },
+  {
+    slug: 'cavalier-daily', tier: 3,
+    title: 'Staff Writer, Arts & Entertainment', org: 'The Cavalier Daily', dates: 'Feb 2025 – May 2026',
+    summary: 'Pitched, researched and wrote analytical articles on deadline.',
+  },
+  { slug: 'costco', tier: 3, title: 'Costco', org: 'Costco', dates: 'Sep 2026 – now', summary: '' },
+];
