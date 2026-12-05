@@ -96,7 +96,7 @@
 .table-row { display: flex; justify-content: space-between; padding: 1rem 1.5rem; border-bottom: 1px solid #eaeaea; font-family: 'Noto Sans Mono', monospace; font-size: 0.9rem; color: #444; }
 .table-row:last-child { border-bottom: none; }
 .table-row.header { background: #111; color: #fff; font-weight: 700; }
-.table-row.highlight { background: var(--color-accent-light); color: var(--color-accent); font-weight: 700; border-top: 1px solid var(--color-accent); }
+.table-row.highlight { background: var(--color-accent-light); color: var(--color-accent-text); font-weight: 700; border-top: 1px solid var(--color-accent); }
 
 /* --- Interactive Diagrams & Chart --- */
 .diagram-column { width: 100%; display: flex; justify-content: center; align-items: center; }
@@ -112,7 +112,7 @@
 .signal-line { stroke: #111; stroke-width: 2px; fill: none; }
 
 .arch-panel { margin-top: 2rem; padding: 1.5rem; background: #ffffff; border-left: 4px solid var(--color-accent); box-shadow: 0 4px 12px rgba(0,0,0,0.05); min-height: 140px; }
-.panel-label { font-family: 'Noto Sans Mono', monospace; font-size: 0.7rem; color: var(--color-accent); font-weight: 700; letter-spacing: 1px; display: block; margin-bottom: 0.5rem; }
+.panel-label { font-family: 'Noto Sans Mono', monospace; font-size: 0.7rem; color: var(--color-accent-text); font-weight: 700; letter-spacing: 1px; display: block; margin-bottom: 0.5rem; }
 .arch-panel h3 { font-family: 'Arial', sans-serif; font-size: 1.1rem; color: #111; margin-bottom: 0.5rem; }
 .arch-panel p { font-size: 0.95rem; color: #444; margin: 0; line-height: 1.5; }
 
@@ -162,8 +162,8 @@ code { font-family: 'Noto Sans Mono', monospace; color: #eee; }
 
 .comment { color: #888; font-style: italic; }
 .keyword { color: #fff; font-weight: 600; }
-.function { color: #fecaca; }
-.number { color: #c53f3f; }
+.function { color: var(--color-accent-on-dark); }
+.number { color: var(--color-accent-on-dark); }
 
 .hidden-code { display: none; }
 .active-code { display: block; animation: fadeIn 0.3s ease-in-out; }
@@ -209,5 +209,5 @@ code { font-family: 'Noto Sans Mono', monospace; color: #eee; }
     font-family: 'Noto Sans Mono', monospace;
     font-size: 0.9em; 
     font-weight: 600;
-    color: var(--color-accent); /* Clean dark gray */
+    color: var(--color-accent-text); 
 }

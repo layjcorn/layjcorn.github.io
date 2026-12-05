@@ -21,7 +21,7 @@
     font-family: 'Noto Sans Mono', monospace;
     font-size: 0.9rem;
     font-weight: 700;
-    color: var(--color-accent); 
+    color: var(--color-accent-text); 
     text-decoration: none;
     padding: 8px 16px;
     border-radius: 4px;
@@ -148,7 +148,7 @@
 
 .table-row.highlight {
     background: var(--color-accent-light);
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     font-weight: 700;
     border-top: 1px solid var(--color-accent);
 }
@@ -389,7 +389,7 @@
 .panel-label {
     font-family: 'Noto Sans Mono', monospace;
     font-size: 0.7rem;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     font-weight: 700;
     letter-spacing: 1px;
     display: block;
@@ -415,5 +415,5 @@
     font-family: 'Noto Sans Mono', monospace;
     font-size: 0.9em; 
     font-weight: 600;
-    color: var(--color-accent); /* Clean dark gray */
+    color: var(--color-accent-text); 
 }

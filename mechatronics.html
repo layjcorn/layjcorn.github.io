@@ -4,14 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mechatronics & Embedded Systems | Richard Townsley</title>
+    <meta name="description" content="Three Propeller 2 embedded systems projects: a sensor-actuated valve with jam recovery, stepper vs. servo cam-profile tracking, and a multi-core VGA game.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Mechatronics & Embedded Systems | Richard Townsley">
+    <meta property="og:description" content="Three Propeller 2 embedded systems projects: a sensor-actuated valve with jam recovery, stepper vs. servo cam-profile tracking, and a multi-core VGA game.">
+    <meta property="og:image" content="https://layjcorn.github.io/assets/og/mechatronics.png">
+    <meta property="og:url" content="https://layjcorn.github.io/mechatronics.html">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="assets/icons/favicon.png">
     
+    <link rel="stylesheet" href="assets/css/theme.css">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="mechatronics.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 </head>
 <body class="project-page">
 
@@ -23,8 +31,8 @@
 
         <nav class="corner top-right">
             <a href="index.html#projects">PROJECTS</a>
-            <a href="https://www.linkedin.com/in/richard-townsley/" target="_blank">ABOUT</a>
-            <a href="assets/documents/Richard_Townsley_Resume_2026.pdf" target="_blank">RESUME</a>
+            <a href="index.html#about">ABOUT</a>
+            <a href="assets/documents/Richard_Townsley_Resume_2026.pdf" target="_blank" rel="noopener">RESUME</a>
         </nav>
 
         <div class="hero-left-content">
@@ -183,8 +191,8 @@
                             </g>
 
                             <g class="arch-node logic-node" data-target="code-fault" data-links="link-shunt-fault,link-shunt-both" transform="translate(360, 410)">
-                                <rect width="140" height="40" rx="20" fill="#fee2e2" stroke="#c53f3f" />
-                                <text x="70" y="25" text-anchor="middle" fill="#c53f3f">Fault & Halt</text>
+                                <rect width="140" height="40" rx="20" style="fill: var(--color-accent-light); stroke: var(--color-accent);" />
+                                <text x="70" y="25" text-anchor="middle" style="fill: var(--color-accent-text);">Fault & Halt</text>
                             </g>
                         </g>
                     </svg>
@@ -317,7 +325,7 @@
                     <h3>TEST METHODOLOGY & RESULTS</h3>
                     <p>This project evaluated motor type (Stepper vs. Servo) as the independent variable against profile tracking accuracy. The stepper motor produced 93% lower RMS error.</p>
                     <div class="callout-block" style="margin-top: 1rem; padding: 1rem; background: var(--color-accent-light); border-left: 4px solid var(--color-accent);">
-                        <strong style="color: var(--color-accent);">Result:</strong> Stepper motor microstepping provided superior non-linear tracking resolution.
+                        <strong style="color: var(--color-accent-text);">Result:</strong> Stepper motor microstepping provided superior non-linear tracking resolution.
                     </div>
                 </div>
             </div>
@@ -328,15 +336,16 @@
             <div class="text-content">
                 <p>The Propeller 2 is a multi-core microcontroller featuring eight independent parallel processors. Moving beyond standard single-core embedded applications, this project implemented a "Whack-a-Mole" style game by distributing concurrent hardware input handling, game state logic, and VGA display rendering across separate physical cores. This architecture avoids standard interrupt-driven timing conflicts and introduces complex considerations for inter-core communication and shared memory access.</p>
                 <p>Work was divided efficiently: Core 0 was dedicated exclusively to generating the VGA timing signals, Core 1 maintained the authoritative game state and scoring, and Core 2 acted as an autonomous input driver, reading HID data over I2C and dropping sanitized player coordinates into a shared memory register.</p>
-                <a href="https://github.com/layjcorn/mechatronics-video-game" class="view-project-btn" target="_blank" style="margin-top: 1rem;">View Code Repository ↗</a>
+                <a href="https://github.com/layjcorn/mechatronics-video-game" class="view-project-btn inline-link" target="_blank" rel="noopener" style="margin-top: 1rem; display: inline-block;">View Code Repository ↗</a>
             </div>
         </section>
 
     </main>
 
     <div class="section-container" style="display: flex; justify-content: space-between; padding-bottom: 2rem; border-bottom: 1px solid #eaeaea; margin-bottom: 2rem; padding-top: 0;">
-        <a href="uva-dine.html" class="contact-link" style="font-size: 0.85rem;">← PREVIOUS PROJECT</a>
-        <a href="orbital-sim.html" class="contact-link" style="font-size: 0.85rem;">NEXT PROJECT →</a>
+        <a href="mower-guard.html" class="contact-link" style="font-size: 0.85rem;">← MOWER GUARD</a>
+        <a href="index.html#projects" class="contact-link" style="font-size: 0.85rem;">ALL PROJECTS</a>
+        <a href="orbital-sim.html" class="contact-link" style="font-size: 0.85rem;">ORBITAL SIM →</a>
     </div>
 
     <footer id="contact" class="section-container contact-strip" style="border-top: none; padding-top: 0;">
@@ -349,8 +358,8 @@
             <div class="contact-right">
                 <div class="contact-links">
                     <a href="mailto:richard.b.townsley@gmail.com" class="contact-link">Email ↗</a>
-                    <a href="https://linkedin.com/in/richard-townsley" target="_blank" class="contact-link">LinkedIn ↗</a>
-                    <a href="https://github.com/richard-townsley" target="_blank" class="contact-link">GitHub ↗</a>
+                    <a href="https://linkedin.com/in/richard-townsley" target="_blank" rel="noopener" class="contact-link">LinkedIn ↗</a>
+                    <a href="https://github.com/layjcorn" target="_blank" rel="noopener" class="contact-link">GitHub ↗</a>
                 </div>
             </div>
         </div>
@@ -360,6 +369,7 @@
         </div>
     </footer>
 
+    <script src="assets/vendor/motion.js"></script>
     <script src="script.js"></script>
     <script src="mechatronics.js"></script>
 </body>

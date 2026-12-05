@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Updated colors to match the Mower Guard red theme
         const colorTarget = '#9ca3af'; // Gray
         const colorServo = '#111111';  // Black
-        const colorStepper = '#c53f3f'; // Red Accent
+        const colorStepper = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#fc035d'; // Site accent (assets/css/theme.css)
 
         const labels = [];
         const dataTarget = [];

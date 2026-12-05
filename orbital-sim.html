@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbital Mechanics Simulation | Richard Townsley</title>
+    <meta name="description" content="Spacecraft trajectory reconstruction from sparse telemetry: RK4 propagation vs. cubic splines vs. least squares, written in Julia and re-run live in the browser.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Orbital Mechanics Simulation | Richard Townsley">
+    <meta property="og:description" content="Reconstructing an eccentric Earth orbit from sparse telemetry with RK4, cubic splines and least squares.">
+    <meta property="og:image" content="https://layjcorn.github.io/assets/og/orbital-sim.png">
+    <meta property="og:url" content="https://layjcorn.github.io/orbital-sim.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mower.css">
+    <link rel="stylesheet" href="orbital-sim.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="project-page theme-orbit">
+
+    <div class="hero-container">
+        <nav class="corner top-left">
+            <a href="index.html">← BACK TO PORTFOLIO</a>
+        </nav>
+
+        <nav class="corner top-right">
+            <a href="index.html#projects">PROJECTS</a>
+            <a href="index.html#about">ABOUT</a>
+            <a href="assets/documents/Richard_Townsley_Resume_2026.pdf" target="_blank" rel="noopener">RESUME</a>
+        </nav>
+
+        <div class="hero-left-content">
+            <h1>ORBITAL<br>MECHANICS<br>SIMULATION</h1>
+            <p>Reconstructing an eccentric Earth orbit from sparse telemetry. 4th-order Runge-Kutta propagation benchmarked against cubic splines and least-squares fits.</p>
+        </div>
+
+        <div class="corner bottom-right" id="scroll-indicator">
+            <p>SCROLL DOWN</p>
+        </div>
+
+        <div class="orbit-hero" aria-hidden="true">
+            <svg id="hero-orbit" viewBox="-14000 -14000 28000 28000" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+    </div>
+
+    <main class="project-container">
+
+        <section class="project-section intro-stats">
+            <div class="stat-strip">
+                <div class="stat-box">
+                    <span class="stat-label">METHODS COMPARED</span>
+                    <span class="stat-value">3</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">ECCENTRICITY</span>
+                    <span class="stat-value" id="stat-ecc">0.30</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">PERIOD</span>
+                    <span class="stat-value">≈ 9,841 s</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">LANGUAGE</span>
+                    <span class="stat-value">Julia</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-section dual-text-columns">
+            <div class="text-column">
+                <h2 class="section-title">PROBLEM</h2>
+                <div class="text-content">
+                    <p>Spacecraft state estimation leans on a steady stream of telemetry. Sensor dropouts, transmission latency and hardware faults leave gaps, and the question becomes how well the trajectory can be rebuilt from what is left.</p>
+                    <p>This project compares two families of answers. Interpolation (natural cubic splines and least-squares polynomial fits) treats the surviving positions as data points and draws a curve through them. Numerical integration (4th-order Runge-Kutta) ignores the gaps and propagates the equations of motion forward from a known state.</p>
+                </div>
+            </div>
+            <div class="text-column">
+                <h2 class="section-title">MODEL</h2>
+                <div class="text-content">
+                    <p>The state vector is <span class="inline-code">q = [x, y, z, vx, vy, vz]</span> under two-body gravity with Earth's gravitational parameter <span class="inline-code">μ = 398,600 km³/s²</span>. The initial state <span class="inline-code">q₀ = [−5312.7, 9201.9, 0, −5.7533, −1.3287, 0]</span> gives an orbit that dips to about 6,950 km from Earth's centre at periapsis and swings out to about 12,900 km.</p>
+                    <p>One full revolution (0 to 9,841 s) is the test window. "100% telemetry" means 101 evenly spaced position fixes across it.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-section">
+            <h2 class="section-title">SPARSE TELEMETRY BENCHMARK</h2>
+            <div class="bench">
+                <div class="bench-controls">
+                    <label for="keep" class="control-label">Telemetry kept <output id="keep-val" for="keep">20%</output></label>
+                    <input type="range" id="keep" min="10" max="100" step="10" value="20">
+                    <p class="control-note"><span id="node-count">21</span> position fixes over one orbit</p>
+
+                    <div class="err-list" role="group" aria-label="Show method">
+                        <button type="button" class="err-row" data-m="spline" aria-pressed="true">
+                            <span class="err-name"><i class="sw sw-spline"></i>Cubic spline</span>
+                            <span class="err-bar"><b></b></span>
+                            <span class="err-val">–</span>
+                        </button>
+                        <button type="button" class="err-row" data-m="rk4" aria-pressed="true">
+                            <span class="err-name"><i class="sw sw-rk4"></i>RK4, one step per gap</span>
+                            <span class="err-bar"><b></b></span>
+                            <span class="err-val">–</span>
+                        </button>
+                        <button type="button" class="err-row" data-m="lsq" aria-pressed="true">
+                            <span class="err-name"><i class="sw sw-lsq"></i>Least squares, degree 7</span>
+                            <span class="err-bar"><b></b></span>
+                            <span class="err-val">–</span>
+                        </button>
+                    </div>
+                    <p class="control-note">RMS position error against a 1,000-step RK4 reference. Tap a method to hide or show it.</p>
+                </div>
+                <div class="bench-plot">
+                    <svg id="plot" role="img" aria-label="Orbit plot comparing reconstructions to the reference trajectory"></svg>
+                </div>
+            </div>
+            <p class="live-note">Computed live in your browser from the same initial state and equations as the Julia model.</p>
+        </section>
+
+        <section class="project-section dual-text-columns">
+            <div class="text-column">
+                <h2 class="section-title">WHAT THE NUMBERS SAY</h2>
+                <div class="text-content" id="findings">
+                    <p>With half or more of the telemetry intact, splines and RK4 both track the orbit to about a kilometre RMS. A single degree-7 polynomial cannot bend around a closed ellipse and sits roughly 250 to 300 km off at every level.</p>
+                    <p>Below about 30% the two leaders split. Coarse RK4 steps carry their error forward, so it compounds into along-track drift and the worst miss lands late in the revolution (about 1,400 km at 10%). A spline has no memory between fixes, so its error stays local: about 57 km RMS at 10%, against 350 km for coarse RK4.</p>
+                    <p>The integrator's real strength is that it needs only one known state, not the fixes. Given a fine step it reproduces the orbit with no telemetry at all, which is why it is the reference curve here.</p>
+                </div>
+            </div>
+            <div class="text-column">
+                <h2 class="section-title">IMPLEMENTATION</h2>
+                <div class="code-wrapper">
+                    <div class="code-header">rk4.jl</div>
+<pre><code><span class="comment"># 4th-order Runge-Kutta and two-body system</span>
+<span class="keyword">function</span> <span class="function">rk4</span>(ivp, n)
+    a, b = ivp.tspan
+    h = (b - a) / n
+    t = [a + i*h <span class="keyword">for</span> i <span class="keyword">in</span> 0:n]
+    u = fill(float(ivp.u0), n + 1)
+
+    <span class="keyword">for</span> i <span class="keyword">in</span> 1:n
+        k₁ = h * ivp.f(u[i],        ivp.p, t[i])
+        k₂ = h * ivp.f(u[i] + k₁/2, ivp.p, t[i] + h/2)
+        k₃ = h * ivp.f(u[i] + k₂/2, ivp.p, t[i] + h/2)
+        k₄ = h * ivp.f(u[i] + k₃,   ivp.p, t[i] + h)
+        u[i+1] = u[i] + (k₁ + 2(k₂ + k₃) + k₄) / 6
+    <span class="keyword">end</span>
+    <span class="keyword">return</span> t, u
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> <span class="function">system</span>(q, p, t)
+    μ = <span class="number">398600</span>
+    r³ = sqrt(q[1]^2 + q[2]^2 + q[3]^2)^3
+    <span class="keyword">return</span> [q[4], q[5], q[6],
+            -μ*q[1]/r³, -μ*q[2]/r³, -μ*q[3]/r³]
+<span class="keyword">end</span></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <nav class="project-pager" aria-label="More projects">
+            <a href="mechatronics.html" class="contact-link">← MECHATRONICS</a>
+            <a href="index.html#projects" class="contact-link">ALL PROJECTS</a>
+            <a href="mower-guard.html" class="contact-link">MOWER GUARD →</a>
+        </nav>
+    </main>
+
+    <footer id="contact" class="section-container contact-strip">
+        <div class="contact-grid">
+            <div class="contact-left">
+                <h2 class="contact-title">GET IN TOUCH</h2>
+                <p class="status-line">CURRENTLY SEEKING FULL-TIME MECHANICAL ENGINEERING ROLES.</p>
+            </div>
+            <div class="contact-right">
+                <div class="contact-links">
+                    <a href="mailto:richard.b.townsley@gmail.com" class="contact-link">Email ↗</a>
+                    <a href="https://linkedin.com/in/richard-townsley" target="_blank" rel="noopener" class="contact-link">LinkedIn ↗</a>
+                    <a href="https://github.com/layjcorn" target="_blank" rel="noopener" class="contact-link">GitHub ↗</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            <p>&copy; 2026 Richard B. Townsley. Built from scratch.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/orbit-math.js"></script>
+    <script src="assets/vendor/motion.js"></script>
+    <script src="script.js"></script>
+    <script src="orbital-sim.js"></script>
+</body>
+</html>
