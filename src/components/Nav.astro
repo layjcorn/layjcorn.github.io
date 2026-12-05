@@ -1,7 +1,8 @@
 ---
 import { site } from '../data/site';
-interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
+interface Props { compact?: boolean; reveal?: boolean }
+// reveal: fixed header that stays hidden until the hero script adds .on
+const { compact = false, reveal = false } = Astro.props;
 const links = [
   { href: '/#work', label: 'Work' },
   { href: '/#about', label: 'About' },
@@ -10,7 +11,7 @@ const links = [
 ];
 ---
 {compact ? (
-  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-rule">
+  <header id={reveal ? 'site-hdr' : undefined} class:list={['top-0 z-40 bg-paper border-b', reveal ? 'hdr-reveal fixed inset-x-0 border-ink' : 'sticky border-rule']}>
     <div class="wrap flex items-center justify-between h-16 gap-4">
       <a href="/" class="display text-[1.05rem] sm:text-[1.6rem] leading-none whitespace-nowrap" aria-label="Richard Townsley, home">RICHARD TOWNSLEY</a>
       <nav aria-label="Primary" class="flex gap-3.5 sm:gap-8 uppercase text-[0.74rem] sm:text-[inherit]">
@@ -27,3 +28,8 @@ const links = [
     ))}
   </nav>
 )}
+
+<style>
+  .hdr-reveal { transform: translateY(-101%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  :global(#site-hdr.on) { transform: none; }
+</style>
