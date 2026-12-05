@@ -55,10 +55,13 @@ const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits
   .pin-box { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
   .pin-label { position: absolute; z-index: 2; left: 1rem; top: .8rem; font-size: .75rem; text-transform: uppercase; color: var(--steel); }
   .pin-box :global(model-viewer) { --progress-bar-height: 0; }
-    :global(.pin-text .h-full > .dcard) { height: calc(100% - 4.5rem); overflow: hidden; }
+    :global(.dcard-deck) { max-height: 100%; overflow: hidden; }
+  /* Once a card is covered it fades away, so a taller card never peeks out from under a shorter one. */
+  :global(.dcard-deck) { transition: opacity .4s ease; }
+  :global(.dcard-deck.is-buried) { opacity: 0; }
   :global(.dcard) { background: var(--paper); border: 1px solid var(--ink); padding: 1.4rem 2rem 1.4rem; box-shadow: 0 18px 40px -28px rgba(0,0,0,.45); }
   :global(.dcard-head) { display: flex; justify-content: space-between; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .72rem; text-transform: uppercase; color: var(--steel); }
-  :global(.dcard-title) { font-size: 1.5rem; font-weight: 600; margin: 1.2rem 0 1rem; }
+  :global(.dcard-title) { font-family: 'B612 Mono', monospace; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: 1.2rem 0 1rem; }
   :global(.dcard-p) { font-size: var(--card-fs, 1.05rem); line-height: 1.65; margin-bottom: .9em; }
   :global(.fig-btn) { width: 100%; margin-bottom: .9em; display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; text-align: left; cursor: zoom-in; }
   :global(.fig-btn span:last-child) { color: var(--accent-text); }

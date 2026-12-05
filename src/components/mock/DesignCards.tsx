@@ -16,11 +16,13 @@ function turnModel(card: Card) {
 }
 
 /** Watches deck progress and turns the model when the top card changes. */
-function ModelSync({ cards }: { cards: Card[] }) {
+function ModelSync({ cards, active, setActive }: { cards: Card[]; active: number; setActive: (i: number) => void }) {
   const { progress } = useStackingCardsContext();
-  const [active, setActive] = useState(0);
-  useMotionValueEvent(progress, 'change', (v) => {
-    const i = Math.min(cards.length - 1, Math.max(0, Math.floor(v * cards.length + 0.15)));
+  // A card counts as on top once its sticky slot has docked under the header.
+  useMotionValueEvent(progress, 'change', () => {
+    const slots = document.querySelectorAll<HTMLElement>('[data-card-slot]');
+    let i = 0;
+    slots.forEach((el, k) => { if (el.getBoundingClientRect().top <= parseFloat(getComputedStyle(el).top) + 2) i = k; });
     if (i !== active) setActive(i);
   });
   useEffect(() => turnModel(cards[active]), [active, cards]);
@@ -77,11 +79,11 @@ function useFitText(ref: React.RefObject<HTMLElement | null>, active: boolean) {
   }, [ref, active]);
 }
 
-function CardBody({ card, index, total, num, fit = false }: { card: Card; index: number; total: number; num: string; fit?: boolean }) {
+function CardBody({ card, index, total, num, fit = false, buried = false }: { card: Card; index: number; total: number; num: string; fit?: boolean; buried?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useFitText(ref, fit);
   return (
-    <article id={card.id} className="dcard" ref={ref}>
+    <article id={card.id} className={`dcard${fit ? ' dcard-deck' : ''}${buried ? ' is-buried' : ''}`} ref={ref} aria-hidden={buried || undefined}>
       <header className="dcard-head">
         <span>{num}.{index + 1}</span>
         <span>{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
@@ -97,6 +99,7 @@ function CardBody({ card, index, total, num, fit = false }: { card: Card; index:
 export default function DesignCards({ cards, num }: { cards: Card[]; num: string }) {
   // Phones get a plain list: a sticky deck of long cards does not fit a small screen.
   const [deck, setDeck] = useState(true);
+  const [active, setActive] = useState(0);
   useEffect(() => {
     const mq = matchMedia('(min-width: 900px)');
     const set = () => setDeck(mq.matches);
@@ -115,10 +118,13 @@ export default function DesignCards({ cards, num }: { cards: Card[]; num: string
 
   return (
     <StackingCards totalCards={cards.length} scaleMultiplier={0.04}>
-      <ModelSync cards={cards} />
+      <ModelSync cards={cards} active={active} setActive={setActive} />
       {cards.map((c, i) => (
-        <StackingCardItem key={c.id} index={i} topPosition={`${i * 14}px`} className="top-24 h-[calc(100svh-7rem)]">
-          <CardBody card={c} index={i} total={cards.length} num={num} fit />
+        <StackingCardItem key={c.id} index={i} topPosition={`${i * 14}px`} className="top-24 h-[calc(100svh-7rem)]" data-card-slot="">
+          {/* Each card hugs its text and sits centred in the viewport. */}
+          <div className="flex h-full flex-col justify-center pb-[4.5rem]">
+            <CardBody card={c} index={i} total={cards.length} num={num} fit buried={i < active} />
+          </div>
         </StackingCardItem>
       ))}
     </StackingCards>
