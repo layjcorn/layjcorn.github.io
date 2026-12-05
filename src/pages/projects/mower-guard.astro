@@ -33,22 +33,72 @@ const contents = [
   ]}
   contents={contents}
 >
-  <!-- All section text is quoted verbatim from the team's final report (April 28, 2026). -->
+  <!-- All section text, figures and captions come verbatim from the team's final report (April 28, 2026). -->
   <Section id="problem" title="Problem">
     <p>Lawnmower-related injuries are the third leading cause of traumatic amputation among children. An estimated 9,000 pediatric injuries are reported annually. Riding lawnmowers are responsible for 76.1% of these injuries.</p>
     <p>Our primary concern is reducing injuries resulting from ride-over accidents where a bystander ends up underneath the mower and is injured by the blades.</p>
   </Section>
 
+  <Section id="requirements" title="Requirements">
+    <p>The team also collectively produced ten key specifications that allowed us to score each idea with an objective lens.</p>
+    <ol class="specs mt-8">
+      <li><span class="font-mono text-[0.8rem] text-steel">01</span><span>Design entirely prevents 100% of user contact with the cutting instrument of the lawn mower to avoid injury in optimal conditions.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">02</span><span>Must not destroy lawn mower when activated and must be reusable and resettable.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">03</span><span>Must be activated from start-up to shut-down.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">04</span><span>Does not impact operation, maneuverability, or effectiveness of the lawn mower.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">05</span><span>Does not require extra input from the users such as new buttons, options, features, etc.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">06</span><span>Electrically and mechanically robust enough for typical industry standard lawn mowing conditions, including wet grass. Must last a typical lawn mower life cycle of 5-15 years.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">07</span><span>Must not make maintenance considerably more difficult, complex, or time consuming compared to original maintenance.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">08</span><span>Does not cost more than 20% of the average riding mower price of $3,940.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">09</span><span>The average person should be able to maintain lawn mower system using simple manual tools and readily available parts.</span></li>
+      <li><span class="font-mono text-[0.8rem] text-steel">10</span><span>Must be biased towards false positives but must not trigger incorrectly more than two times per hour.</span></li>
+    </ol>
+  </Section>
+
+  <Section id="concept" title="Concept selection">
+    <p>In the ideation stage, the team decided to individually produce ten ideas each to tackle the issue of lawnmower blade injury prevention.</p>
+    <p>Ultimately, after scoring, the team picked the “Trapdoor” idea as the most feasible design as it ranked amongst the highest in both technical feasibility and ease of manufacturing. Additionally, this design was scored as being the most impactful and the largest improvement over the control.</p>
+  </Section>
+
   <Section id="design" title="How it works">
     <p>The core mechanisms can be categorized into five systems: a wheeled base, track and guard, release, retraction, and a sensor.</p>
     <p>When the millimeter wave (mmWave) sensor detects an object, the electronic rotary release activates and allows the guard to travel down the rails until it contacts the ground. After ensuring the mower is clear of obstructions, the guard can then be retracted to its original position with a stepper motor and ball screw assembly which pulls the guard up until the latch engages and then moves out of the way to resume operation.</p>
-    <div class="mt-12">
-      <SystemDiagram label="Control system" intro="" viewBox="0 0 540 450" nodes={diagrams.mower.nodes} links={diagrams.mower.links} />
-    </div>
+    <figure class="mt-12 ">
+      <img src="/images/mower-guard/assembly-drawing.png" alt="Figure A-1. Assembly Drawing" loading="lazy" class="w-full border border-ink" />
+      <figcaption class="mt-3 font-mono text-[0.75rem] text-steel">Figure A-1. Assembly Drawing</figcaption>
+    </figure>
+  </Section>
+
+  <Section id="guard" title="Guard and rails">
+    <p>Our initial plan was to make our guard out of aluminum, but we eventually opted to use polycarbonate. This was for demonstration purposes, as the material’s transparency allows viewers to see the rail system behind the guard.</p>
+    <p>The team first chose to calculate the force produced by an adult kick. We further applied a dynamic load factor of 2.0, giving a peak force of 1143N. The max deflection was 3.8mm for a ¼” aluminum guard, which is the best material for the environment as it resists rust and is fairly lightweight.</p>
+    <figure class="mt-12 ">
+      <img src="/images/mower-guard/guard-deflection.png" alt="Figure 3. Deflection of guard under dynamic impact" loading="lazy" class="w-full border border-ink" />
+      <figcaption class="mt-3 font-mono text-[0.75rem] text-steel">Figure 3. Deflection of guard under dynamic impact</figcaption>
+    </figure>
+    <p class="mt-12">To control the vertical movement of the guard, we opted to use a linear rail system. We chose 7mm rails and corresponding ball-bearing carriages because they were the cheapest options we could find and were designed for low friction.</p>
+  </Section>
+
+  <Section id="release" title="Release">
+    <p>For the latch mechanism, an electronic rotary latch was selected due to its ability to resist vibrations compared to linear latches. We decided on a 1m detection radius with an individual traveling at 3.5m/s, representing a person walking quickly toward a mower also being pushed quickly.</p>
+    <p>The calculations were subsequently revised using updated loading conditions and using a more accurate calculation method treating the spring as a harmonic oscillator, yielding a new allowable maximum spring force of 55.7N split between two springs, and an estimated drop time of 31.7ms.</p>
+  </Section>
+
+  <Section id="retraction" title="Retraction">
+    <p>Upon activation of a button, the motor spins the nut vertically upwards, contacting the linkage, which pulls the guard up until the latch clicks into place.</p>
+    <p>The stepper motor is a NEMA 17 with 42N*cm of torque run at its maximum 24V, and was chosen for precise positional control, high torque at low speeds without needing gear reductions, and low cost. By default, the motor uses StealthChop, which reduces the noise produced, but also limits the torque. Through the UART interface, we disabled this, enabling SpreadCycle instead to achieve better torque and finer stepping.</p>
   </Section>
 
   <Section id="sensing" title="Sensing">
     <p>The final sensing system consists of a 24GHz mmWave radar sensor and an MPU-6050 IMU, both integrated with an ESP32 microcontroller. A Kalman filter is applied to the data gathered by the IMU to estimate the velocity of the mower, which is then used to calculate the true velocity of the detected object.</p>
+    <p>All electronics are powered from a single 12V battery using buck and boost converters to supply the required voltages.</p>
+    <div class="mt-12">
+      <SystemDiagram label="Control system" intro="" viewBox="0 0 540 450" nodes={diagrams.mower.nodes} links={diagrams.mower.links} />
+    </div>
+    <figure class="mt-12 ">
+      <img src="/images/mower-guard/electronics-overview.jpg" alt="Figure C-5. Electronics and Sensing System Overview" loading="lazy" class="w-full border border-ink" />
+      <figcaption class="mt-3 font-mono text-[0.75rem] text-steel">Figure C-5. Electronics and Sensing System Overview</figcaption>
+    </figure>
   </Section>
 
   <Section id="testing" title="Testing">
@@ -61,7 +111,12 @@ const contents = [
         </tbody>
       </table>
     </div>
-    <p class="mt-8">One of our specifications was that we wanted this device to be biased towards false positives, so although it is not working exactly how we expected it to, it is erring on the side of safety, which still meets the intent of our project.</p>
+    <p class="mt-8">In the first scenario, we had a person stand still while the lawn mower moved toward them, and in the second scenario, a person moved toward the lawn mower while the lawn mower remained still. We ran five trials of each scenario, and the guard correctly dropped every single time.</p>
+    <p>One of our specifications was that we wanted this device to be biased towards false positives, so although it is not working exactly how we expected it to, it is erring on the side of safety, which still meets the intent of our project.</p>
+  </Section>
+
+  <Section id="cost" title="Cost">
+    <p>The prototype also proved to be highly cost-effective, costing less than $600 to produce. This is well below 20% the cost of an average riding mower ($3,940).</p>
   </Section>
 
   <Section id="future" title="Future work">
@@ -77,6 +132,9 @@ const contents = [
 </ProjectLayout>
 
 <style>
+  .specs { border-top: 1px solid var(--ink); }
+  .specs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.6; }
+  .specs li span:first-child { padding-top: .2rem; }
   .doc { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem; border: 1px solid var(--ink); transition: background .2s, color .2s; }
   .doc:hover { background: var(--ink); color: #fff; }
   .doc:hover span { color: #fff; }
