@@ -1,12 +1,19 @@
 ---
-// Mock-up page frame: header, full-width title band, slot, documents, prev/next, footer.
-import Base from '../../layouts/Base.astro';
-import Nav from '../Nav.astro';
-import Footer from '../Footer.astro';
-import { projects } from '../../data/projects';
-const p = projects.find((x) => x.slug === 'mower-guard')!;
+// Project page frame: header, full-width title band, chapters (slot),
+// documents, quiet prev/next links and footer.
+import Base from './Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { projects } from '../data/projects';
+interface Doc { label: string; meta: string; href: string }
+interface Props { slug: string; description: string; docs?: Doc[] }
+const { slug, description, docs = [] } = Astro.props;
+const i = projects.findIndex((x) => x.slug === slug);
+const p = projects[i];
+const prev = projects[(i - 1 + projects.length) % projects.length];
+const next = projects[(i + 1) % projects.length];
 ---
-<Base title={p.title} description="Mock-up">
+<Base title={p.title} description={description}>
   <Nav compact />
   <main id="main">
     <section class="flex flex-col justify-end gap-4 px-[max(1.25rem,4vw)] pt-16 pb-10 md:min-h-[30svh]" aria-label={p.title}>
@@ -14,16 +21,15 @@ const p = projects.find((x) => x.slug === 'mower-guard')!;
       <p class="font-mono text-[0.8rem] uppercase">{p.context}, {p.dates}</p>
     </section>
     <slot />
-    <section class="col pt-16 pb-16" aria-labelledby="docs-h">
+    {docs.length > 0 && <section class="col pt-16 pb-16" aria-labelledby="docs-h">
       <h2 id="docs-h" class="display text-[clamp(2rem,4vw,3rem)]">DOCUMENTS</h2>
       <ul class="mt-8 grid gap-4 sm:grid-cols-2">
-        <li><a class="doc" href="/documents/Townsley_Richard_TechnicalReport.pdf" target="_blank" rel="noopener"><span class="font-semibold">Technical report</span><span class="text-steel text-[0.9rem]">PDF, 3.4 MB</span></a></li>
-        <li><a class="doc" href="/documents/RALPH.step"><span class="font-semibold">CAD assembly</span><span class="text-steel text-[0.9rem]">STEP, 10 MB</span></a></li>
+        {docs.map((d) => <li><a class="doc" href={d.href} target="_blank" rel="noopener"><span class="font-semibold">{d.label}</span><span class="text-steel text-[0.9rem]">{d.meta}</span></a></li>)}
       </ul>
-    </section>
+    </section>}
     <nav aria-label="More projects" class="col flex justify-between gap-6 pb-12 font-mono text-[0.78rem] uppercase text-steel">
-      <a href="/projects/orbital-sim/" class="hover:text-accent-text">&larr; Orbital Mechanics Simulation</a>
-      <a href="/projects/mechatronics/" class="text-right hover:text-accent-text">Mechatronics &amp; Embedded Systems &rarr;</a>
+      <a href={`/projects/${prev.slug}/`} class="hover:text-accent-text">&larr; {prev.title}</a>
+      <a href={`/projects/${next.slug}/`} class="text-right hover:text-accent-text">{next.title} &rarr;</a>
     </nav>
   </main>
   <Footer />

@@ -1,141 +1,83 @@
 ---
-import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import Section from '../../components/Section.astro';
-import SystemDiagram from '../../components/SystemDiagram.astro';
-import diagrams from '../../data/diagrams.json';
-const contents = [
-  { id: 'problem', label: 'Problem' },
-  { id: 'design', label: 'How it works' },
-  { id: 'sensing', label: 'Sensing' },
-  { id: 'testing', label: 'Testing' },
-  { id: 'future', label: 'Future work' },
-  { id: 'documents', label: 'Documents' },
-];
+// Mower guard project page. All copy is verbatim from the team's final
+// report (src/data/mower-guard.ts). The design chapter is a deck of stacking
+// cards beside a pinned model that turns to each subsystem.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+import Blocks from '../../components/project/Blocks.astro';
+import CadModel from '../../components/CadModel.astro';
+import DesignCards, { type Card } from '../../components/project/DesignCards';
+import { chapters } from '../../data/mower-guard';
+const [problem, design, ...rest] = chapters;
+const orbits: Record<string, string> = {
+  // Radius stays at 105% so the whole assembly always fits the viewer.
+  overview: '45deg 60deg 105%', base: '0deg 140deg 105%', guard: '-45deg 70deg 105%',
+  release: '0deg 80deg 105%', retraction: '45deg 70deg 105%',
+};
+const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits[p.id], blocks: p.blocks })) as Card[];
 ---
-<ProjectLayout
+<ProjectSheet
   slug="mower-guard"
   description="Radar-actuated blade guard for riding mowers: mmWave detection, ESP32 control and a 46 ms gravity drop. UVA senior capstone, team of eight."
-  summary="Lawn mowers are a leading cause of amputation injuries in children, who often approach while the operator can’t see them. Our team built a retrofit guard that drops in front of the blades the moment radar sees a person, with nothing for the operator to press."
-  model={{ src: '/models/master.glb', alt: 'CAD assembly of the mower deck mock-up with the polycarbonate guard, linear rails, latch and stepper retraction', orbit: '45deg 60deg 100%' }}
-  block={[
-    { label: 'Context', value: 'UVA senior capstone' },
-    { label: 'Team', value: '8 engineers' },
-    { label: 'My role', value: 'Mechanical assemblies, rapid prototyping lead' },
-    { label: 'Dates', value: 'Aug 2025 – May 2026' },
-    { label: 'Tools', value: 'SOLIDWORKS, ESP32, mill, 3D printing' },
-    { label: 'DOI', value: '10.18130/pec5-5015', href: 'https://doi.org/10.18130/pec5-5015' },
+  docs={[
+    { label: 'Technical report', meta: 'PDF, 3.4 MB', href: '/documents/Townsley_Richard_TechnicalReport.pdf' },
+    { label: 'CAD assembly', meta: 'STEP, 10 MB', href: '/documents/RALPH.step' },
   ]}
-  figures={[
-    { label: 'Guard drop', value: '46 ms' },
-    { label: 'Detection to deploy', value: '284 ms' },
-    { label: 'Impact design load', value: '1,143 N' },
-    { label: 'Cost vs. mower', value: '< 20%' },
-  ]}
-  contents={contents}
 >
-  <!-- All section text, figures and captions come verbatim from the team's final report (April 28, 2026). -->
-  <Section id="problem" title="Problem">
-    <p>Lawnmower-related injuries are the third leading cause of traumatic amputation among children. An estimated 9,000 pediatric injuries are reported annually. Riding lawnmowers are responsible for 76.1% of these injuries.</p>
-    <p>Our primary concern is reducing injuries resulting from ride-over accidents where a bystander ends up underneath the mower and is injured by the blades.</p>
-  </Section>
+  {[problem].map((c) => (
+    <section id={c.id} class="band">
+      <div class="col pt-16 pb-16"><div><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} wide={false} /></div>)}
+      </div>
+    </section>
+  ))}
 
-  <Section id="requirements" title="Requirements">
-    <p>The team also collectively produced ten key specifications that allowed us to score each idea with an objective lens.</p>
-    <ol class="specs mt-8">
-      <li><span class="font-mono text-[0.8rem] text-steel">01</span><span>Design entirely prevents 100% of user contact with the cutting instrument of the lawn mower to avoid injury in optimal conditions.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">02</span><span>Must not destroy lawn mower when activated and must be reusable and resettable.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">03</span><span>Must be activated from start-up to shut-down.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">04</span><span>Does not impact operation, maneuverability, or effectiveness of the lawn mower.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">05</span><span>Does not require extra input from the users such as new buttons, options, features, etc.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">06</span><span>Electrically and mechanically robust enough for typical industry standard lawn mowing conditions, including wet grass. Must last a typical lawn mower life cycle of 5-15 years.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">07</span><span>Must not make maintenance considerably more difficult, complex, or time consuming compared to original maintenance.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">08</span><span>Does not cost more than 20% of the average riding mower price of $3,940.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">09</span><span>The average person should be able to maintain lawn mower system using simple manual tools and readily available parts.</span></li>
-      <li><span class="font-mono text-[0.8rem] text-steel">10</span><span>Must be biased towards false positives but must not trigger incorrectly more than two times per hour.</span></li>
-    </ol>
-  </Section>
-
-  <Section id="concept" title="Concept selection">
-    <p>In the ideation stage, the team decided to individually produce ten ideas each to tackle the issue of lawnmower blade injury prevention.</p>
-    <p>Ultimately, after scoring, the team picked the “Trapdoor” idea as the most feasible design as it ranked amongst the highest in both technical feasibility and ease of manufacturing. Additionally, this design was scored as being the most impactful and the largest improvement over the control.</p>
-  </Section>
-
-  <Section id="design" title="How it works">
-    <p>The core mechanisms can be categorized into five systems: a wheeled base, track and guard, release, retraction, and a sensor.</p>
-    <p>When the millimeter wave (mmWave) sensor detects an object, the electronic rotary release activates and allows the guard to travel down the rails until it contacts the ground. After ensuring the mower is clear of obstructions, the guard can then be retracted to its original position with a stepper motor and ball screw assembly which pulls the guard up until the latch engages and then moves out of the way to resume operation.</p>
-    <figure class="mt-12 ">
-      <img src="/images/mower-guard/assembly-drawing.png" alt="Figure A-1. Assembly Drawing" loading="lazy" class="w-full border border-ink" />
-      <figcaption class="mt-3 font-mono text-[0.75rem] text-steel">Figure A-1. Assembly Drawing</figcaption>
-    </figure>
-  </Section>
-
-  <Section id="guard" title="Guard and rails">
-    <p>Our initial plan was to make our guard out of aluminum, but we eventually opted to use polycarbonate. This was for demonstration purposes, as the material’s transparency allows viewers to see the rail system behind the guard.</p>
-    <p>The team first chose to calculate the force produced by an adult kick. We further applied a dynamic load factor of 2.0, giving a peak force of 1143N. The max deflection was 3.8mm for a ¼” aluminum guard, which is the best material for the environment as it resists rust and is fairly lightweight.</p>
-    <figure class="mt-12 ">
-      <img src="/images/mower-guard/guard-deflection.png" alt="Figure 3. Deflection of guard under dynamic impact" loading="lazy" class="w-full border border-ink" />
-      <figcaption class="mt-3 font-mono text-[0.75rem] text-steel">Figure 3. Deflection of guard under dynamic impact</figcaption>
-    </figure>
-    <p class="mt-12">To control the vertical movement of the guard, we opted to use a linear rail system. We chose 7mm rails and corresponding ball-bearing carriages because they were the cheapest options we could find and were designed for low friction.</p>
-  </Section>
-
-  <Section id="release" title="Release">
-    <p>For the latch mechanism, an electronic rotary latch was selected due to its ability to resist vibrations compared to linear latches. We decided on a 1m detection radius with an individual traveling at 3.5m/s, representing a person walking quickly toward a mower also being pushed quickly.</p>
-    <p>The calculations were subsequently revised using updated loading conditions and using a more accurate calculation method treating the spring as a harmonic oscillator, yielding a new allowable maximum spring force of 55.7N split between two springs, and an estimated drop time of 31.7ms.</p>
-  </Section>
-
-  <Section id="retraction" title="Retraction">
-    <p>Upon activation of a button, the motor spins the nut vertically upwards, contacting the linkage, which pulls the guard up until the latch clicks into place.</p>
-    <p>The stepper motor is a NEMA 17 with 42N*cm of torque run at its maximum 24V, and was chosen for precise positional control, high torque at low speeds without needing gear reductions, and low cost. By default, the motor uses StealthChop, which reduces the noise produced, but also limits the torque. Through the UART interface, we disabled this, enabling SpreadCycle instead to achieve better torque and finer stepping.</p>
-  </Section>
-
-  <Section id="sensing" title="Sensing">
-    <p>The final sensing system consists of a 24GHz mmWave radar sensor and an MPU-6050 IMU, both integrated with an ESP32 microcontroller. A Kalman filter is applied to the data gathered by the IMU to estimate the velocity of the mower, which is then used to calculate the true velocity of the detected object.</p>
-    <p>All electronics are powered from a single 12V battery using buck and boost converters to supply the required voltages.</p>
-    <div class="mt-12">
-      <SystemDiagram label="Control system" intro="" viewBox="0 0 540 450" nodes={diagrams.mower.nodes} links={diagrams.mower.links} />
+  <section id={design.id} class="pt-12 pb-8">
+    <div class="px-[max(1.25rem,4vw)]">
+      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
+      <div class="pin-grid mt-10">
+        <div class="pin-text">
+          <DesignCards client:load cards={cards} />
+        </div>
+        <div class="pin-panel" aria-label="3D model">
+          <div class="pin-box">
+            <CadModel src="/models/master.glb" alt="CAD assembly of the mower deck mock-up" orbit="45deg 60deg 100%" interactive zoom={false} eager />
+          </div>
+        </div>
+      </div>
     </div>
-    <figure class="mt-12 ">
-      <img src="/images/mower-guard/electronics-overview.jpg" alt="Figure C-5. Electronics and Sensing System Overview" loading="lazy" class="w-full border border-ink" />
-      <figcaption class="mt-3 font-mono text-[0.75rem] text-steel">Figure C-5. Electronics and Sensing System Overview</figcaption>
-    </figure>
-  </Section>
+  </section>
 
-  <Section id="testing" title="Testing">
-    <div class="overflow-x-auto">
-      <table class="w-full font-mono text-[0.9rem]">
-        <tbody>
-          <tr class="border-t border-ink"><td class="py-3">Detection time</td><td class="py-3 text-right whitespace-nowrap">238 ms ± 10 ms</td></tr>
-          <tr class="border-t border-rule"><td class="py-3">Drop time</td><td class="py-3 text-right whitespace-nowrap">46 ms ± 7.07 ms</td></tr>
-          <tr class="border-y-[3px] border-ink font-semibold"><td class="py-3">Total time</td><td class="py-3 text-right whitespace-nowrap">284 ms ± 7.07 ms</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="mt-8">In the first scenario, we had a person stand still while the lawn mower moved toward them, and in the second scenario, a person moved toward the lawn mower while the lawn mower remained still. We ran five trials of each scenario, and the guard correctly dropped every single time.</p>
-    <p>One of our specifications was that we wanted this device to be biased towards false positives, so although it is not working exactly how we expected it to, it is erring on the side of safety, which still meets the intent of our project.</p>
-  </Section>
-
-  <Section id="cost" title="Cost">
-    <p>The prototype also proved to be highly cost-effective, costing less than $600 to produce. This is well below 20% the cost of an average riding mower ($3,940).</p>
-  </Section>
-
-  <Section id="future" title="Future work">
-    <p>The racking issue could be solved by using two motors for symmetrical load distribution or adding a third rail for alignment. Other future work includes incorporating a multi-sensor system to increase detection coverage on all sides and ensure better sensor reliability.</p>
-  </Section>
-
-  <Section id="documents" title="Documents">
-    <ul class="grid gap-4 sm:grid-cols-2 max-w-[44rem]">
-      <li><a class="doc" href="/documents/Townsley_Richard_TechnicalReport.pdf" target="_blank" rel="noopener"><span class="font-semibold">Technical report</span><span class="text-steel text-[0.9rem]">PDF, 3.4 MB</span></a></li>
-      <li><a class="doc" href="/documents/RALPH.step"><span class="font-semibold">CAD assembly</span><span class="text-steel text-[0.9rem]">STEP, 10 MB</span></a></li>
-    </ul>
-  </Section>
-</ProjectLayout>
+  {rest.map((c) => (
+    <section id={c.id} class="col pt-8 pb-4">
+      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} /></div>)}
+    </section>
+  ))}
+</ProjectSheet>
 
 <style>
-  .specs { border-top: 1px solid var(--ink); }
-  .specs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.6; }
-  .specs li span:first-child { padding-top: .2rem; }
-  .doc { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem; border: 1px solid var(--ink); transition: background .2s, color .2s; }
-  .doc:hover { background: var(--ink); color: #fff; }
-  .doc:hover span { color: #fff; }
+  .pin-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; }
+  .pin-text { max-width: 720px; }
+  /* Hero flows into the Problem band through a soft fade instead of a hard edge. */
+  .band { background: linear-gradient(to bottom, var(--paper), var(--sheet) 9rem, var(--sheet) calc(100% - 6rem), var(--paper)); }
+  .pin-panel { position: relative; }
+  .pin-box { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
+  .pin-box :global(model-viewer) { --progress-bar-height: 0; }
+    :global(.dcard-deck) { max-height: 100%; overflow: hidden; }
+  /* Once a card is covered it fades away, so a taller card never peeks out from under a shorter one. */
+  :global(.dcard-deck) { transition: opacity .4s ease; }
+  :global(.dcard-deck.is-buried) { opacity: 0; }
+  :global(.dcard) { background: var(--paper); border: 1px solid var(--ink); padding: 1.4rem 2rem 1.4rem; box-shadow: 0 18px 40px -28px rgba(0,0,0,.45); }
+  :global(.dcard-head) { display: flex; justify-content: space-between; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .72rem; text-transform: uppercase; color: var(--steel); }
+  :global(.dcard-title) { font-family: 'B612 Mono', monospace; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: .2rem 0 1rem; }
+  :global(.dcard-p) { font-size: var(--card-fs, 1.05rem); line-height: 1.65; margin-bottom: .9em; }
+  :global(.fig-btn) { width: 100%; margin-bottom: .9em; display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; text-align: left; cursor: zoom-in; }
+  :global(.fig-btn span:last-child) { color: var(--accent-text); }
+  :global(.fig-btn:hover) { color: var(--accent-text); }
+  :global(.fig-lightbox) { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 4vh 4vw; background: rgba(17,17,17,.82); cursor: zoom-out; }
+  :global(.fig-lightbox figure) { max-width: min(1200px, 92vw); background: var(--paper); padding: 1rem; cursor: default; }
+  :global(.fig-lightbox img) { max-height: 80vh; width: auto; margin-inline: auto; }
+  :global(.fig-lightbox figcaption) { display: flex; justify-content: space-between; gap: 1rem; padding-top: .8rem; font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; }
+  :global(.fig-lightbox figcaption button:hover) { color: var(--accent-text); }
+  @media (max-width: 899px) { .pin-grid { grid-template-columns: 1fr; } .pin-panel { order: -1; } .pin-box { position: relative; top: 0; height: 50svh; } }
 </style>

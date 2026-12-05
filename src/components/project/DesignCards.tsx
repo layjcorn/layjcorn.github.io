@@ -1,5 +1,5 @@
-// The design chapter as a deck of stacking cards. As each card settles, the
-// pinned model beside the deck turns to that subsystem.
+// The design chapter as a deck of stacking cards (21st.dev "Stacking Cards" by
+// Khoa Phan). As each card settles, the pinned model beside it turns to that subsystem.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMotionValueEvent } from 'motion/react';

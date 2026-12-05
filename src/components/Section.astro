@@ -3,15 +3,15 @@ interface Props { id: string; title: string; lede?: string }
 const { id, title, lede } = Astro.props;
 ---
 <section id={id} aria-labelledby={`${id}-h`} class="scroll-mt-24">
-  <h2 id={`${id}-h`} class="display text-[clamp(2.2rem,4.4vw,3.4rem)]">{title.toUpperCase()}</h2>
-  {lede && <p class="mt-8 text-[1.3rem] leading-relaxed max-w-[62ch] font-medium">{lede}</p>}
-  <div class="mt-8 prose-sheet">
+  <h2 id={`${id}-h`} class="display text-[clamp(2rem,4vw,3rem)] border-b-2 border-ink pb-3">{title.toUpperCase()}</h2>
+  {lede && <p class="mt-5 text-[1.15rem] leading-relaxed max-w-[62ch] font-medium">{lede}</p>}
+  <div class="mt-6 prose-sheet">
     <slot />
   </div>
 </section>
 
 <style>
-  .prose-sheet :global(p) { margin-bottom: 1.3rem; font-size: 1.15rem; line-height: 1.75; }
+  .prose-sheet :global(p) { max-width: 68ch; margin-bottom: 1.1rem; }
   .prose-sheet :global(h3) { font-size: 1.15rem; font-weight: 600; margin: 2rem 0 .6rem; }
   .prose-sheet :global(code.inline) { font-family: var(--font-mono); font-size: .88em; background: var(--sheet); padding: .1rem .35rem; border-radius: 3px; overflow-wrap: anywhere; }
 </style>
