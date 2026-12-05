@@ -1,83 +1,83 @@
 ---
-import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import Section from '../../components/Section.astro';
-import SystemDiagram from '../../components/SystemDiagram.astro';
-import diagrams from '../../data/diagrams.json';
-const contents = [
-  { id: 'problem', label: 'Problem' },
-  { id: 'electronics', label: 'Electronics & controls' },
-  { id: 'mechanical', label: 'Mechanical design' },
-  { id: 'testing', label: 'Testing' },
-  { id: 'iteration', label: 'What I’d change' },
-  { id: 'documents', label: 'Documents' },
-];
+// Mower guard project page. All copy is verbatim from the team's final
+// report (src/data/mower-guard.ts). The design chapter is a deck of stacking
+// cards beside a pinned model that turns to each subsystem.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+import Blocks from '../../components/project/Blocks.astro';
+import CadModel from '../../components/CadModel.astro';
+import DesignCards, { type Card } from '../../components/project/DesignCards';
+import { chapters } from '../../data/mower-guard';
+const [problem, design, ...rest] = chapters;
+const orbits: Record<string, string> = {
+  // Radius stays at 105% so the whole assembly always fits the viewer.
+  overview: '45deg 60deg 105%', base: '0deg 140deg 105%', guard: '-45deg 70deg 105%',
+  release: '0deg 80deg 105%', retraction: '45deg 70deg 105%',
+};
+const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits[p.id], blocks: p.blocks })) as Card[];
 ---
-<ProjectLayout
+<ProjectSheet
   slug="mower-guard"
   description="Radar-actuated blade guard for riding mowers: mmWave detection, ESP32 control and a 46 ms gravity drop. UVA senior capstone, team of eight."
-  summary="Lawn mowers are a leading cause of amputation injuries in children, who often approach while the operator can’t see them. Our team built a retrofit guard that drops in front of the blades the moment radar sees a person, with nothing for the operator to press."
-  model={{ src: '/models/master.glb', alt: 'CAD assembly of the mower deck mock-up with the polycarbonate guard, linear rails, latch and stepper retraction', orbit: '45deg 60deg 100%' }}
-  block={[
-    { label: 'Context', value: 'UVA senior capstone' },
-    { label: 'Team', value: '8 engineers' },
-    { label: 'My role', value: 'Mechanical assemblies, rapid prototyping lead' },
-    { label: 'Dates', value: 'Aug 2025 – May 2026' },
-    { label: 'Tools', value: 'SOLIDWORKS, ESP32, mill, 3D printing' },
-    { label: 'DOI', value: '10.18130/pec5-5015', href: 'https://doi.org/10.18130/pec5-5015' },
+  docs={[
+    { label: 'Technical report', meta: 'PDF, 3.4 MB', href: '/documents/Townsley_Richard_TechnicalReport.pdf' },
+    { label: 'CAD assembly', meta: 'STEP, 10 MB', href: '/documents/RALPH.step' },
   ]}
-  figures={[
-    { label: 'Guard drop', value: '46 ms' },
-    { label: 'Detection to deploy', value: '284 ms' },
-    { label: 'Impact design load', value: '1,143 N' },
-    { label: 'Cost vs. mower', value: '< 20%' },
-  ]}
-  contents={contents}
 >
-  <Section id="problem" title="Problem" lede="Mower safety features depend on the operator noticing the danger first. We wanted one that doesn’t.">
-    <p>The goal was a retrofit that works without input. A millimeter-wave radar watches a 1.0 m zone ahead of the deck. When it sees a person, an ESP32 releases a latch and a polycarbonate guard falls in front of the blades. The design follows ANSI B71.1 safety requirements and had to cost a small fraction of the mower.</p>
-  </Section>
+  {[problem].map((c) => (
+    <section id={c.id} class="band">
+      <div class="col pt-16 pb-16"><div><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} wide={false} /></div>)}
+      </div>
+    </section>
+  ))}
 
-  <Section id="electronics" title="Electronics & controls">
-    <p>The whole system runs off the mower’s 12 V battery. Buck and boost converters split it into 5 V for the ESP32, 3.3 V for the sensors and 24 V for the stepper motor.</p>
-    <p>Retraction uses a NEMA 17 stepper driving an 8 mm ballscrew through a TMC2209 driver. Over UART we switched the driver from <code class="inline">StealthChop</code> to <code class="inline">SpreadCycle</code> to get the pulling force needed against the 55.7 N spring load. Once the rotary latch catches the guard, a limit switch tells the ESP32 to reverse the motor and free the nut.</p>
-    <div class="mt-10">
-      <SystemDiagram label="Control system" intro="Power flows up from the 12 V battery; signals meet at the ESP32." viewBox="0 0 540 450" nodes={diagrams.mower.nodes} links={diagrams.mower.links} />
+  <section id={design.id} class="pt-12 pb-8">
+    <div class="px-[max(1.25rem,4vw)]">
+      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
+      <div class="pin-grid mt-10">
+        <div class="pin-text">
+          <DesignCards client:load cards={cards} />
+        </div>
+        <div class="pin-panel" aria-label="3D model">
+          <div class="pin-box">
+            <CadModel src="/models/master.glb" alt="CAD assembly of the mower deck mock-up" orbit="45deg 60deg 100%" interactive zoom={false} eager />
+          </div>
+        </div>
+      </div>
     </div>
-  </Section>
+  </section>
 
-  <Section id="mechanical" title="Mechanical design">
-    <p>The mock-up deck is 3/4" MDF so it stays rigid under the guard’s impact. The guard is a 30" × 5" sheet of 1/8" polycarbonate. Our calculations called for 1/4" aluminum in production to survive a 1,143 N impact, roughly an adult kick, but clear polycarbonate let us show the rail mechanism during demos.</p>
-    <p>The guard rides 7 mm linear rails on ball-bearing carriages. Any misalignment would cause binding during the 46 ms drop, so I machined the M2 mounting holes on the mill instead of hand-drilling them. Standoffs, spring housings and hard stops were printed in PETG.</p>
-  </Section>
-
-  <Section id="testing" title="Testing">
-    <p>We timed every run with high-speed video. The guard dropped in 46 ms on average, and total response from a person entering the zone to the guard hitting the ground averaged 284 ms. The system leaned toward false positives on purpose: it deployed when someone walked across the mower’s path and stayed up when the mower drove away from a person standing still.</p>
-    <div class="mt-6 overflow-x-auto">
-      <table class="w-full max-w-[36rem] border-y-2 border-ink font-mono text-[0.9rem]">
-        <thead><tr class="text-left text-steel"><th class="py-2.5 font-normal">Stage</th><th class="py-2.5 font-normal text-right">Average time</th></tr></thead>
-        <tbody>
-          <tr class="border-t border-rule"><td class="py-2.5">Sensor processing</td><td class="py-2.5 text-right whitespace-nowrap">238 ms ± 10 ms</td></tr>
-          <tr class="border-t border-rule"><td class="py-2.5">Mechanical drop</td><td class="py-2.5 text-right whitespace-nowrap">46 ms ± 7 ms</td></tr>
-          <tr class="border-t-2 border-ink font-semibold"><td class="py-2.5">Total response</td><td class="py-2.5 text-right whitespace-nowrap">284 ms</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </Section>
-
-  <Section id="iteration" title="What I’d change">
-    <p>The retraction motor sits off-center, and that moment made the guard rack on its rails on the way up. For testing we removed the downforce springs so it could reset. In a second revision I would drive the guard from the center with a belt, or use two synchronized steppers, so the load stays symmetric.</p>
-  </Section>
-
-  <Section id="documents" title="Documents">
-    <ul class="grid gap-4 sm:grid-cols-2 max-w-[44rem]">
-      <li><a class="doc" href="/documents/Townsley_Richard_TechnicalReport.pdf" target="_blank" rel="noopener"><span class="font-semibold">Technical report</span><span class="text-steel text-[0.9rem]">PDF, 3.4 MB</span></a></li>
-      <li><a class="doc" href="/documents/RALPH.step"><span class="font-semibold">CAD assembly</span><span class="text-steel text-[0.9rem]">STEP, 10 MB</span></a></li>
-    </ul>
-  </Section>
-</ProjectLayout>
+  {rest.map((c) => (
+    <section id={c.id} class="col pt-8 pb-4">
+      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} /></div>)}
+    </section>
+  ))}
+</ProjectSheet>
 
 <style>
-  .doc { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem; border: 1px solid var(--ink); transition: background .2s, color .2s; }
-  .doc:hover { background: var(--ink); color: #fff; }
-  .doc:hover span { color: #fff; }
+  .pin-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; }
+  .pin-text { max-width: 720px; }
+  /* Hero flows into the Problem band through a soft fade instead of a hard edge. */
+  .band { background: linear-gradient(to bottom, var(--paper), var(--sheet) 9rem, var(--sheet) calc(100% - 6rem), var(--paper)); }
+  .pin-panel { position: relative; }
+  .pin-box { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
+  .pin-box :global(model-viewer) { --progress-bar-height: 0; }
+    :global(.dcard-deck) { max-height: 100%; overflow: hidden; }
+  /* Once a card is covered it fades away, so a taller card never peeks out from under a shorter one. */
+  :global(.dcard-deck) { transition: opacity .4s ease; }
+  :global(.dcard-deck.is-buried) { opacity: 0; }
+  :global(.dcard) { background: var(--paper); border: 1px solid var(--ink); padding: 1.4rem 2rem 1.4rem; box-shadow: 0 18px 40px -28px rgba(0,0,0,.45); }
+  :global(.dcard-head) { display: flex; justify-content: space-between; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .72rem; text-transform: uppercase; color: var(--steel); }
+  :global(.dcard-title) { font-family: 'B612 Mono', monospace; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: .2rem 0 1rem; }
+  :global(.dcard-p) { font-size: var(--card-fs, 1.05rem); line-height: 1.65; margin-bottom: .9em; }
+  :global(.fig-btn) { width: 100%; margin-bottom: .9em; display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; text-align: left; cursor: zoom-in; }
+  :global(.fig-btn span:last-child) { color: var(--accent-text); }
+  :global(.fig-btn:hover) { color: var(--accent-text); }
+  :global(.fig-lightbox) { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 4vh 4vw; background: rgba(17,17,17,.82); cursor: zoom-out; }
+  :global(.fig-lightbox figure) { max-width: min(1200px, 92vw); background: var(--paper); padding: 1rem; cursor: default; }
+  :global(.fig-lightbox img) { max-height: 80vh; width: auto; margin-inline: auto; }
+  :global(.fig-lightbox figcaption) { display: flex; justify-content: space-between; gap: 1rem; padding-top: .8rem; font-family: 'B612 Mono', monospace; font-size: .75rem; text-transform: uppercase; }
+  :global(.fig-lightbox figcaption button:hover) { color: var(--accent-text); }
+  @media (max-width: 899px) { .pin-grid { grid-template-columns: 1fr; } .pin-panel { order: -1; } .pin-box { position: relative; top: 0; height: 50svh; } }
 </style>
