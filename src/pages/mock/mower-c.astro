@@ -1,0 +1,41 @@
+---
+// Draft C: a bento overview of the project up front, then the chapters in one column.
+import Shell from '../../components/mock/Shell.astro';
+import Blocks from '../../components/mock/Blocks.astro';
+import CadModel from '../../components/CadModel.astro';
+import { chapters, figs } from '../../data/mower-guard';
+---
+<Shell>
+  <section class="bento px-[max(1.25rem,4vw)]" aria-label="Overview">
+    <div class="tile t-model"><CadModel src="/models/master.glb" alt="CAD assembly of the mower deck mock-up" orbit="45deg 60deg 100%" interactive eager /></div>
+    <figure class="tile t-asm"><img src={figs.assembly.src} alt={figs.assembly.caption} /><figcaption>{figs.assembly.caption}</figcaption></figure>
+    <figure class="tile t-fea"><img src={figs.fea.src} alt={figs.fea.caption} /><figcaption>{figs.fea.caption}</figcaption></figure>
+    <figure class="tile t-elec"><img src={figs.electronics.src} alt={figs.electronics.caption} /><figcaption>{figs.electronics.caption}</figcaption></figure>
+    <nav class="tile t-nav" aria-label="Chapters">
+      {chapters.map((c) => <a href={`#${c.id}`}><span class="font-mono text-[0.75rem] text-steel">{c.num}</span><span class="display text-[clamp(1.3rem,2vw,1.8rem)]">{c.title.toUpperCase()}</span></a>)}
+    </nav>
+  </section>
+  {chapters.map((c) => (
+    <section id={c.id} class="col py-24 sm:py-28">
+      <div class="flex items-baseline gap-5 border-t-[3px] border-ink pt-6">
+        <span class="font-mono text-[0.85rem] text-steel">{c.num}</span>
+        <h2 class="display text-[clamp(2.6rem,5.4vw,4.4rem)]">{c.title.toUpperCase()}</h2>
+      </div>
+      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks.filter((b) => b.t !== 'fig')} /></div>)}
+    </section>
+  ))}
+</Shell>
+<style>
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 260px; gap: 12px; }
+  .tile { border: 1px solid var(--ink); background: var(--paper); position: relative; overflow: hidden; margin: 0; }
+  .t-model { grid-column: span 2; grid-row: span 2; background: var(--sheet); }
+  .t-asm { grid-column: span 2; grid-row: span 2; }
+  .t-fea, .t-elec { grid-column: span 1; }
+  .t-nav { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; }
+  .t-nav a { display: flex; flex-direction: column; justify-content: space-between; padding: 1rem 1.1rem; border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); transition: background .2s; }
+  .t-nav a:nth-child(odd) { border-left: 0; } .t-nav a:nth-child(-n+2) { border-top: 0; }
+  .t-nav a:hover { background: var(--accent-wash); }
+  .tile img { width: 100%; height: 100%; object-fit: contain; padding: 1rem 1rem 2.2rem; }
+  .tile figcaption { position: absolute; left: .9rem; bottom: .6rem; font: .7rem var(--font-mono); color: var(--steel); }
+  @media (max-width: 899px) { .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: 200px; } .t-model, .t-asm, .t-nav { grid-column: span 2; } }
+</style>

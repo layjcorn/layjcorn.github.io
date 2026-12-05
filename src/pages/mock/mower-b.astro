@@ -1,0 +1,69 @@
+---
+// Draft B: the design chapter scrolls past a pinned model that turns to each subsystem.
+import Shell from '../../components/mock/Shell.astro';
+import Blocks from '../../components/mock/Blocks.astro';
+import CadModel from '../../components/CadModel.astro';
+import { chapters } from '../../data/mower-guard';
+const [problem, design, ...rest] = chapters;
+const orbits: Record<string, string> = {
+  overview: '45deg 60deg 100%', base: '135deg 70deg 100%', guard: '0deg 80deg 80%',
+  release: '20deg 55deg 70%', retraction: '-20deg 55deg 70%',
+};
+---
+<Shell>
+  {[problem].map((c) => (
+    <section id={c.id} class="col py-24 sm:py-32">
+      <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} wide={false} /></div>)}
+    </section>
+  ))}
+
+  <section id={design.id} class="bg-sheet py-24 sm:py-32">
+    <div class="px-[max(1.25rem,4vw)]">
+      <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{design.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
+      <div class="pin-grid">
+        <div class="pin-text">
+          {design.parts.map((p) => (
+            <div id={p.id} class="pin-step" data-orbit={orbits[p.id]} data-label={p.title}>
+              <h3 class="part-h">{p.title}</h3>
+              <Blocks blocks={p.blocks} wide={false} />
+            </div>
+          ))}
+        </div>
+        <div class="pin-panel" aria-label="3D model">
+          <div class="pin-box">
+            <span class="pin-label font-mono" data-pin-label>How it works</span>
+            <CadModel src="/models/master.glb" alt="CAD assembly of the mower deck mock-up" orbit="45deg 60deg 100%" interactive eager />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {rest.map((c) => (
+    <section id={c.id} class="col py-24 sm:py-32">
+      <div class="border-t-[3px] border-ink pt-6"><p class="font-mono text-[0.85rem] text-steel">{c.num}</p><h2 class="display mt-2 text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
+      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} /></div>)}
+    </section>
+  ))}
+</Shell>
+<script>
+  const mv = document.querySelector<HTMLElement & { cameraOrbit: string }>('.pin-box model-viewer');
+  const label = document.querySelector('[data-pin-label]');
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting || !mv) return;
+    const el = e.target as HTMLElement;
+    mv.cameraOrbit = el.dataset.orbit!;
+    if (label) label.textContent = el.dataset.label!;
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('.pin-step').forEach((s) => io.observe(s));
+</script>
+<style>
+  .pin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4rem; }
+  .pin-text { max-width: 620px; }
+  .pin-panel { position: relative; }
+  .pin-box { position: sticky; top: 5rem; height: calc(100svh - 7rem); border: 1px solid var(--ink); background: var(--paper); }
+  .pin-label { position: absolute; z-index: 2; left: 1rem; top: .8rem; font-size: .75rem; text-transform: uppercase; color: var(--steel); }
+  .pin-box :global(model-viewer) { --progress-bar-height: 0; }
+  @media (max-width: 899px) { .pin-grid { grid-template-columns: 1fr; } .pin-panel { order: -1; } .pin-box { position: relative; top: 0; height: 50svh; } }
+</style>
