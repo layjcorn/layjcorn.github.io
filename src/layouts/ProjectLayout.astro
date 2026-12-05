@@ -1,5 +1,6 @@
 ---
-// A project "sheet": hero (drafts), key figures, then sections.
+// A project "sheet": boxed hero (title + model), key figures, then sections
+// in one open column.
 import Base from './Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -25,92 +26,32 @@ const next = projects[(i + 1) % projects.length];
 <Base title={p.title} description={description} image={`/og/${slug}.png`}>
   <Nav compact />
   <main id="main">
-    <!-- Hero drafts (mock-up): html[data-hero] picks one; delete the rest once chosen. -->
-    <section class="ph-hero ph-sheet" aria-label="Project overview">
+    <section class="hero-sheet" aria-label={p.title}>
       <div class="sheet-box">
-        <div class="sheet-top">
-          <div>
-            <p class="font-mono text-[0.78rem] text-steel">Sheet {i + 2} of {projects.length + 1}</p>
-            <h1 class="display mt-3 text-[clamp(2.4rem,4.4vw,4.2rem)]">{p.title.toUpperCase()}</h1>
-          </div>
-          <p class="max-w-[36ch] text-[1.02rem] leading-relaxed">{summary}</p>
-        </div>
+        <h1 class="display sheet-title">{p.title.toUpperCase()}</h1>
         <div class="sheet-model">{model ? <CadModel src={model.src} alt={model.alt} orbit={model.orbit} fov={model.fov} exposure={model.exposure} interactive eager /> : <slot name="view" />}</div>
-        <dl class="sheet-strip font-mono text-[0.78rem]">
-          {block.map((r) => (
-            <div><dt class="text-steel">{r.label}</dt><dd>{r.href ? <a class="link" href={r.href} target="_blank" rel="noopener">{r.value}</a> : r.value}</dd></div>
-          ))}
-        </dl>
-      </div>
-    </section>
-
-    <section class="ph-hero ph-split" aria-label="Project overview">
-      <div class="wrap grid gap-10 pt-12 pb-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:min-h-[calc(100svh-4rem)] lg:items-center">
-        <div>
-          <p class="font-mono text-[0.78rem] text-steel">Sheet {i + 2} of {projects.length + 1}</p>
-          <h1 class="display mt-3 text-[clamp(2.4rem,4.2vw,4rem)]">{p.title.toUpperCase()}</h1>
-          <p class="mt-6 max-w-[52ch] text-[1.12rem] leading-relaxed">{summary}</p>
-          <dl class="mt-8 border-t-[3px] border-ink font-mono text-[0.8rem]">
-            {block.map((r) => (
-                  <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-rule py-2">
-                    <dt class="text-steel">{r.label}</dt>
-                    <dd>{r.href ? <a class="link" href={r.href} target="_blank" rel="noopener">{r.value}</a> : r.value}</dd>
-                  </div>
-                ))}
-          </dl>
+        <div class="sheet-foot font-mono">
+          <span>{p.context}, {p.dates}</span>
+          <span class="text-steel hidden md:inline" aria-hidden="true">Scroll</span>
         </div>
-        <div class="relative h-[52svh] lg:h-[72svh]">{model ? <CadModel src={model.src} alt={model.alt} orbit={model.orbit} fov={model.fov} exposure={model.exposure} interactive eager /> : <slot name="view" />}</div>
-      </div>
-    </section>
-
-    <section class="ph-hero ph-stage" aria-label="Project overview">
-      <div class="relative h-[calc(100svh-4rem)] min-h-[560px] border-b border-ink">
-        <div class="absolute inset-x-0 top-0 bottom-[42%]">{model ? <CadModel src={model.src} alt={model.alt} orbit={model.orbit} fov={model.fov} exposure={model.exposure} interactive eager /> : <slot name="view" />}</div>
-        <div class="wrap pointer-events-none relative flex h-full flex-col justify-end pb-8">
-          <p class="font-mono text-[0.78rem] text-steel">Sheet {i + 2} of {projects.length + 1}</p>
-          <h1 class="display mt-3 max-w-[16ch] text-[clamp(2.8rem,6.4vw,5.8rem)]">{p.title.toUpperCase()}</h1>
-        </div>
-      </div>
-      <div class="wrap grid gap-8 py-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
-        <p class="max-w-[58ch] text-[1.15rem] leading-relaxed">{summary}</p>
-        <dl class="border-t border-ink font-mono text-[0.8rem]">
-          {block.map((r) => (
-                  <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-rule py-2">
-                    <dt class="text-steel">{r.label}</dt>
-                    <dd>{r.href ? <a class="link" href={r.href} target="_blank" rel="noopener">{r.value}</a> : r.value}</dd>
-                  </div>
-                ))}
-        </dl>
       </div>
     </section>
 
     {figures.length > 0 && (
-      <section class="wrap pb-14" aria-label="Key figures">
-        <dl class="grid grid-cols-2 border-y-[3px] border-ink md:grid-cols-4">
-          {figures.map((f, k) => (
-            <div class:list={['py-5 px-1 sm:px-4', { 'border-l border-rule': k % 2 === 1, 'md:border-l md:border-rule': k > 0, 'border-t border-rule md:border-t-0': k > 1 }]}>
-              <dt class="font-mono text-[0.78rem] text-steel">{f.label}</dt>
-              <dd class="mt-1 text-[clamp(1.5rem,2.6vw,2.1rem)] font-semibold tracking-tight">{f.value}</dd>
+      <section class="wrap py-24 sm:py-32" aria-label="Key figures">
+        <dl class="grid grid-cols-2 gap-y-12 md:grid-cols-4">
+          {figures.map((f) => (
+            <div>
+              <dd class="text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-tight leading-none">{f.value}</dd>
+              <dt class="mt-3 font-mono text-[0.78rem] text-steel">{f.label}</dt>
             </div>
           ))}
         </dl>
       </section>
     )}
 
-    <div class="wrap grid gap-10 pb-20 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
-      <nav aria-label="On this sheet" class="hidden lg:block">
-        <div class="sticky top-24">
-          <p class="font-mono text-[0.75rem] text-steel mb-3">Contents</p>
-          <ol class="space-y-2 text-[0.95rem]">
-            {contents.map((c, k) => (
-              <li><a class="toc-link" href={`#${c.id}`}><span class="font-mono text-steel mr-2">{String.fromCharCode(65 + k)}</span>{c.label}</a></li>
-            ))}
-          </ol>
-        </div>
-      </nav>
-      <div class="min-w-0 space-y-24">
-        <slot />
-      </div>
+    <div class="wrap pb-32 space-y-32">
+      <slot />
     </div>
 
     <nav aria-label="More projects" class="border-t border-rule">
@@ -129,33 +70,15 @@ const next = projects[(i + 1) % projects.length];
   <Footer />
 </Base>
 
-<script>
-  // Highlight the contents entry for the section in view.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')];
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      links.forEach((l) => l.classList.toggle('is-active', l.hash === `#${e.target.id}`));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  links.forEach((l) => { const s = document.querySelector(l.hash); if (s) io.observe(s); });
-</script>
 
 <style>
-  :global(html[data-hero]) .ph-hero { display: none; }
-  :global(html[data-hero="sheet"]) .ph-sheet, :global(html[data-hero="split"]) .ph-split, :global(html[data-hero="stage"]) .ph-stage { display: block; }
-  :global(html:not([data-hero])) .ph-split, :global(html:not([data-hero])) .ph-stage { display: none; }
-  .sheet-box { position: relative; margin: 10px; height: calc(100svh - 4rem - 20px); min-height: 600px; border: 1px solid var(--ink); display: flex; flex-direction: column; }
-  @media (min-width: 640px) { .sheet-box { margin: 16px; height: calc(100svh - 4rem - 32px); } }
-  .sheet-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.5rem 3rem; padding: clamp(18px, 2.6vw, 32px); position: relative; z-index: 2; pointer-events: none; }
-  .sheet-top > * { pointer-events: auto; }
+  .sheet-box { position: relative; margin: 16px; height: calc(100svh - 4rem - 32px); min-height: 560px; border: 1px solid var(--ink); }
+  .sheet-title { position: absolute; z-index: 2; left: clamp(20px, 3vw, 40px); top: clamp(20px, 3vw, 40px); font-size: clamp(2.4rem, 5vw, 4.6rem); max-width: 14ch; pointer-events: none; }
   .sheet-model { position: absolute; inset: 0; z-index: 1; }
-  .sheet-strip { margin-top: auto; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); border-top: 1px solid var(--ink); background: var(--paper); }
-  .sheet-strip > div { padding: .6rem .9rem; border-left: 1px solid var(--rule); }
-  .sheet-strip > div:first-child { border-left: 0; }
-  .sheet-strip dd { margin-top: .15rem; }
-  @media (max-width: 767px) { .sheet-top { grid-template-columns: 1fr; } .sheet-box { height: auto; min-height: 0; margin: 0; border: 0; } .sheet-model { position: relative; height: 46svh; } .sheet-strip { grid-template-columns: 1fr 1fr; } }
-  .toc-link { display: block; color: var(--steel); transition: color .2s; }
-  .toc-link:hover, .toc-link.is-active { color: var(--ink); }
-  .toc-link.is-active span { color: var(--accent-text); }
+  .sheet-foot { position: absolute; z-index: 2; inset: auto clamp(20px, 3vw, 40px) clamp(18px, 2.6vw, 32px); display: flex; justify-content: space-between; font-size: .8rem; text-transform: uppercase; pointer-events: none; }
+  @media (max-width: 767px) {
+    .sheet-box { margin: 0; border: 0; height: auto; min-height: 0; display: flex; flex-direction: column; padding: 28px max(1.25rem, 4vw) 0; }
+    .sheet-title, .sheet-foot { position: static; }
+    .sheet-model { position: relative; height: 48svh; }
+  }
 </style>
