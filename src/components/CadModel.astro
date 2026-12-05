@@ -8,11 +8,12 @@ interface Props {
   fov?: string;
   exposure?: number;
   interactive?: boolean;
+  zoom?: boolean;
   idle?: boolean;
   eager?: boolean;
   class?: string;
 }
-const { src, alt, orbit = '45deg 60deg 100%', fov, exposure = 0.7, interactive = false, idle = true, eager = false, class: cls = '' } = Astro.props;
+const { src, alt, orbit = '45deg 60deg 100%', fov, exposure = 0.7, interactive = false, zoom = true, idle = true, eager = false, class: cls = '' } = Astro.props;
 ---
 <model-viewer
   class:list={['cad', cls, { 'cad-idle': idle && !interactive }]}
@@ -28,7 +29,7 @@ const { src, alt, orbit = '45deg 60deg 100%', fov, exposure = 0.7, interactive =
   shadow-intensity="0"
   interaction-prompt="none"
   camera-controls={interactive ? '' : undefined}
-  disable-zoom={interactive ? undefined : ''}
+  disable-zoom={interactive && zoom ? undefined : ''}
   disable-pan=""
   touch-action="pan-y"
 ></model-viewer>
