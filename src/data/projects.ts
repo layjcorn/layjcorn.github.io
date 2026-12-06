@@ -32,6 +32,16 @@ export const projects: Project[] = [
     thumb: '/renders/mechatronics.png',
   },
   {
+    slug: 'smart-faucet',
+    title: 'Hands-Free Faucet Valve',
+    context: 'Propeller 2 build',
+    dates: 'Spring 2026',
+    summary: 'Opens when a hand is under the tap and closes when it leaves.',
+    disciplines: ['Circuit design', 'Spin2 firmware', 'Motor control'],
+    model: '/models/faucet/faucet.glb',
+    thumb: '/renders/mechatronics.png',
+  },
+  {
     slug: 'arcade-game',
     title: 'Romance of Three Kingdoms',
     context: 'Propeller 2 build, team of 2',
