@@ -30,10 +30,16 @@ export const work: Work[] = [
     summary: 'Tracked 5,000+ reusable units across three dining locations. Ran weekly waste audits (100+ lb of samples) that informed procurement, and helped bring in a new asset-tracking system.',
   },
   {
-    slug: 'mechatronics', tier: 2,
-    title: 'Mechatronics & Embedded Systems', org: 'Mechatronics coursework', dates: '2025',
-    summary: 'Three Propeller 2 builds: a hands-free valve that detects and clears its own jams from motor current, a stepper vs. servo cam-tracking study, and a multi-core VGA game.',
-    href: '/projects/mechatronics/', thumb: '/renders/mechatronics.png',
+    slug: 'smart-faucet', tier: 2,
+    title: 'Hands-Free Faucet Valve', org: 'Propeller 2 build', dates: 'Spring 2026',
+    summary: 'Opens when a hand is under the tap and closes when it leaves.',
+    href: '/projects/smart-faucet/',
+  },
+  {
+    slug: 'arcade-game', tier: 2,
+    title: 'Romance of Three Kingdoms', org: 'Propeller 2 build, team of 2', dates: 'Spring 2026',
+    summary: 'In this game, the two players must defend the lamps from incoming Wei soldiers. The game functions similar to whack-a-mole.',
+    href: '/projects/arcade-game/',
   },
   {
     slug: 'jsf-website', tier: 2,
@@ -61,5 +67,6 @@ export const work: Work[] = [
     slug: 'cavalier-daily', tier: 3,
     title: 'Staff Writer, Arts & Entertainment', org: 'The Cavalier Daily', dates: 'Feb 2025 – May 2026',
     summary: 'Pitched, researched and wrote analytical articles on deadline.',
+    href: 'https://www.cavalierdaily.com/staff/richard-townsley',
   },
 ];
