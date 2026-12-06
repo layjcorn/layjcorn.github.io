@@ -36,7 +36,8 @@
 }
 
 @layer base {
-  html { color: var(--ink); background: var(--paper); scroll-padding-top: 5rem; }
+  html { color: var(--ink); background: var(--paper); scroll-padding-top: 5rem; scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
   body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   ::selection { background: var(--accent); color: #fff; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

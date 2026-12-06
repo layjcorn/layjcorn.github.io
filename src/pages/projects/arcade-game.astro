@@ -85,7 +85,7 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
   @keyframes blink { 50% { opacity: 0; } }
 
   /* ---- the run: opening (scroll) -> TV room -> walk through into the rest ---- */
-  .run { position: relative; height: calc(240svh + 100svh + 210svh); }
+  .run { position: relative; height: calc(240svh + 100svh + 270svh); }
   .stage { position: sticky; top: 0; height: 100svh; z-index: 50; overflow: hidden; background-color: #000; background-image: var(--bloom); background-attachment: fixed; }
   .ofly, .tv-fly { will-change: transform, filter, opacity; }
 
@@ -340,7 +340,7 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
 
   function onScroll() {
     if (phone.matches) { pin(false); root.classList.add('hdr-on'); return; }
-    const h = innerHeight, OPEN = h * 2.4, HOLD = h * 0.9, D = h * 1.2;
+    const h = innerHeight, OPEN = h * 2.4, HOLD = h * 0.9, D = h * 1.2, POST = h * 0.6; // POST: the next section holds still a moment after the walk-through
     const s = scrollY - run.offsetTop;
     if (!base) measure();
     const q = clamp01(s / OPEN);
@@ -370,7 +370,7 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
     }
     tvFly.style.opacity = String(1 - fade);
     const inZoom = s2 > HOLD && s2 < HOLD + D;
-    pin(inZoom);
+    pin(s2 > HOLD && s2 < HOLD + D + POST);
     stage.style.backgroundImage = p > 0 ? 'none' : '';
     stage.style.backgroundColor = p > 0 ? 'transparent' : '';
     stage.style.visibility = p >= 1 ? 'hidden' : '';
