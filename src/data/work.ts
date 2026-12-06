@@ -67,5 +67,6 @@ export const work: Work[] = [
     slug: 'cavalier-daily', tier: 3,
     title: 'Staff Writer, Arts & Entertainment', org: 'The Cavalier Daily', dates: 'Feb 2025 – May 2026',
     summary: 'Pitched, researched and wrote analytical articles on deadline.',
+    href: 'https://www.cavalierdaily.com/staff/richard-townsley',
   },
 ];

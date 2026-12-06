@@ -63,6 +63,7 @@ export const experience: Role[] = [
     title: 'Staff Writer, Arts & Entertainment',
     org: 'The Cavalier Daily',
     points: ['Pitched, researched and wrote analytical articles on deadline.'],
+    link: { href: 'https://www.cavalierdaily.com/staff/richard-townsley', label: 'Staff page' },
   },
 ];
 
