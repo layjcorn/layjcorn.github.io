@@ -1,80 +1,133 @@
 ---
-import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import Section from '../../components/Section.astro';
-import OrbitView from '../../components/OrbitView.astro';
-import OrbitBench from '../../components/OrbitBench.astro';
-const contents = [
-  { id: 'problem', label: 'Problem' },
-  { id: 'model', label: 'Model' },
-  { id: 'benchmark', label: 'Benchmark' },
-  { id: 'findings', label: 'Findings' },
-  { id: 'code', label: 'Implementation' },
-];
+// Orbital mechanics simulation: one scroll = one orbit. The satellite flies the RK4 path as you
+// scroll (t = 0 to 9,841 s); each method takes one stretch of the orbit.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+import { problem, assumptions, methods } from '../../data/orbit-copy';
+import '@fontsource/major-mono-display';
 ---
-<ProjectLayout
-  slug="orbital-sim"
-  description="Rebuilding an eccentric Earth orbit from sparse telemetry: 4th-order Runge-Kutta vs. cubic splines vs. least squares, written in Julia and re-run live in the browser."
-  summary="When a spacecraft’s telemetry drops out, how well can its path be rebuilt from what’s left? I compared integrating the physics forward against fitting curves through the surviving fixes."
-  block={[
-    { label: 'Context', value: 'UVA Computational Methods course' },
-    { label: 'Language', value: 'Julia' },
-    { label: 'Methods', value: 'RK4, natural cubic spline, least squares' },
-    { label: 'Orbit', value: 'Eccentricity 0.30, period ≈ 9,841 s' },
-  ]}
-  figures={[
-    { label: 'Methods compared', value: '3' },
-    { label: 'Periapsis radius', value: '6,950 km' },
-    { label: 'Apoapsis radius', value: '12,900 km' },
-    { label: 'Spline error, 10% data', value: '57 km' },
-  ]}
-  contents={contents}
->
-  <OrbitView slot="view" />
-
-  <Section id="problem" title="Problem">
-    <p>Spacecraft state estimation depends on a steady stream of position fixes. Dropouts, latency and hardware faults leave gaps. Interpolation (natural cubic splines and least-squares fits) treats the surviving fixes as data and draws a curve through them. Integration (4th-order Runge-Kutta) ignores the gaps and propagates the equations of motion from a known state.</p>
-  </Section>
-
-  <Section id="model" title="Model">
-    <p>The state is <code class="inline">q = [x, y, z, vx, vy, vz]</code> under two-body gravity with <code class="inline">μ = 398,600 km³/s²</code>. Starting from <code class="inline">q₀ = [−5312.7, 9201.9, 0, −5.7533, −1.3287, 0]</code>, the orbit dips to about 6,950 km from Earth’s center and swings out to about 12,900 km. One revolution (0 to 9,841 s) is the test window, and 100% telemetry means 101 evenly spaced fixes.</p>
-  </Section>
-
-  <Section id="benchmark" title="Benchmark" lede="Drag the slider to throw away telemetry and watch each method cope.">
-    <OrbitBench />
-  </Section>
-
-  <Section id="findings" title="Findings">
-    <p>With half or more of the telemetry, splines and RK4 both track the orbit to about a kilometer RMS. A single degree-7 polynomial can’t bend around a closed ellipse and stays 250 to 300 km off at every level.</p>
-    <p>Below about 30% the leaders split. Coarse RK4 steps carry their error forward, so it compounds into along-track drift, and the worst miss lands late in the revolution (about 1,400 km at 10%). A spline has no memory between fixes, so its error stays local: about 57 km RMS at 10%, against 350 km for coarse RK4.</p>
-    <p>The integrator’s real strength is that it needs only one known state. Given a fine step, it reproduces the orbit with no telemetry at all, which is why it serves as the reference curve here.</p>
-  </Section>
-
-  <Section id="code" title="Implementation">
-    <div class="code max-w-[46rem]">
-      <div class="code-head">rk4.jl</div>
-<pre><code><span class="c"># 4th-order Runge-Kutta and the two-body system</span>
-<span class="k">function</span> <span class="f">rk4</span>(ivp, n)
-    a, b = ivp.tspan
-    h = (b - a) / n
-    t = [a + i*h <span class="k">for</span> i <span class="k">in</span> 0:n]
-    u = fill(float(ivp.u0), n + 1)
-
-    <span class="k">for</span> i <span class="k">in</span> 1:n
-        k₁ = h * ivp.f(u[i],        ivp.p, t[i])
-        k₂ = h * ivp.f(u[i] + k₁/2, ivp.p, t[i] + h/2)
-        k₃ = h * ivp.f(u[i] + k₂/2, ivp.p, t[i] + h/2)
-        k₄ = h * ivp.f(u[i] + k₃,   ivp.p, t[i] + h)
-        u[i+1] = u[i] + (k₁ + 2(k₂ + k₃) + k₄) / 6
-    <span class="k">end</span>
-    <span class="k">return</span> t, u
-<span class="k">end</span>
-
-<span class="k">function</span> <span class="f">system</span>(q, p, t)
-    μ = <span class="n">398600</span>
-    r³ = sqrt(q[1]^2 + q[2]^2 + q[3]^2)^3
-    <span class="k">return</span> [q[4], q[5], q[6],
-            -μ*q[1]/r³, -μ*q[2]/r³, -μ*q[3]/r³]
-<span class="k">end</span></code></pre>
+<ProjectSheet slug="orbital-sim" description={problem} bare>
+  <section class="run" aria-label="One orbit">
+    <div class="stage">
+      <div id="stage3d"></div>
+      <span class="apx" id="perigee"></span><span class="apx" id="apogee"></span>
+      <div class="panels">
+        <div class="panel on" data-k="0">
+          <h1 class="otitle">ORBITAL MECHANICS SIMULATION</h1>
+          <p class="meta">Julia, team of four, April 2025</p>
+          <p class="lead">{problem}</p>
+        </div>
+        {methods.map((m, i) => (
+          <div class="panel" data-k={i + 1}>
+            <h2 class="ph hfont">{m.title}</h2>
+            <p class="eq">{m.eq}</p>
+            <p class="txt">{m.text[0]}</p>
+            <svg data-fig={m.fig} class="inset"></svg>
+          </div>
+        ))}
+      </div>
+      <div class="sky">
+        <dl class="read">
+          <div><dt>t</dt><dd id="rt">0 s</dd></div>
+          <div><dt>r</dt><dd id="rr">–</dd></div>
+          <div><dt>θ</dt><dd id="rth">–</dd></div>
+        </dl>
+      </div>
     </div>
-  </Section>
-</ProjectLayout>
+  </section>
+
+  <section class="col pt-16 pb-6">
+    <h2 class="hfont sec-h">ASSUMPTIONS</h2>
+    <ul class="alist mt-6">{assumptions.map((a) => <li>{a}</li>)}</ul>
+    <h3 class="hfont sub-h">CODE</h3>
+    {methods.map((m) => <details class="fx"><summary>{m.title} (Julia)</summary><pre>{m.code}</pre></details>)}
+    <p class="credits">3D models: Earth and Hubble Space Telescope, NASA 3D Resources (public domain)</p>
+  </section>
+</ProjectSheet>
+<script>
+  import { data, figs } from '../../components/orbit/plot';
+  import { makeScene } from '../../components/orbit/scene3d';
+  import { startSpaceBloom, bloomAccent } from '../../components/orbit/spacebloom';
+  const H = document.documentElement; H.classList.add('space-page');
+  // Phones get a plain scroll: no 3D scene, no readouts.
+  const fancy = matchMedia('(min-width: 900px)').matches;
+  const st = fancy && makeScene(document.getElementById('stage3d')!, { sat: '/models/orbit/hubble.glb', satSize: 2.2, earth: '/models/orbit/earth.glb', shift: 0.2, dark: true });
+  startSpaceBloom();
+  // Page accent: ice blue. Charts are redrawn once the accent is set.
+  const ACCENT = '#7fd8ff';
+  H.style.setProperty('--accent', ACCENT); if (st) st.setAccent(ACCENT); bloomAccent(ACCENT);
+  document.querySelectorAll<SVGSVGElement>('svg[data-fig]').forEach((s) => figs[s.dataset.fig!](s, { w: 560, h: 300 }));
+  const rr = data.rk1000.r, ip = rr.indexOf(Math.min(...rr)), ia = rr.indexOf(Math.max(...rr));
+  const apx = [[ip, 'perigee'], [ia, 'apogee']] as const;
+  const placeAps = (i: number) => apx.forEach(([k, id]) => { const el = document.getElementById(id)!, s = st.screen(k); el.textContent = `${id} ${Math.round(rr[k]).toLocaleString('en-US')} km`; if (s) el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.classList.toggle('on', i >= k); });
+  const run = document.querySelector<HTMLElement>('.run')!, panels = [...document.querySelectorAll<HTMLElement>('.panel')];
+  const $ = (id: string) => document.getElementById(id)!;
+  const fmt = (v: number) => Math.round(v).toLocaleString('en-US');
+  function frame() {
+    if (!st) { H.classList.add('hdr-on'); return; }
+    const r = run.getBoundingClientRect(), span = r.height - innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / span)), i = Math.round(p * 1000);
+    st.set(p); placeAps(i);
+    $('rt').textContent = `${fmt(data.rk1000.t[i])} s`; $('rr').textContent = `${fmt(data.rk1000.r[i])} km`;
+    $('rth').textContent = `${Math.round(data.kepler.theta[Math.min(data.kepler.theta.length - 1, Math.round(i / 5))])}°`;
+    const k = p < 0.1 ? 0 : Math.min(4, 1 + Math.floor((p - 0.1) / 0.225));
+    panels.forEach((el) => el.classList.toggle('on', +el.dataset.k! === k));
+    H.classList.toggle('hdr-on', k > 0 || r.top < -span || innerWidth < 900);
+  }
+  addEventListener('scroll', frame, { passive: true }); frame();
+</script>
+<style>
+  /* Dark page: palette tokens flipped so header, charts and text follow. */
+  @font-face { font-family: 'Dark Nexis'; src: url(/fonts/dark-nexis.ttf) format('truetype'); font-display: swap; }
+  :global(html.space-page) { --paper: #04050b; --sheet: #0d1120; --ink: #e9ecf4; --steel: #9aa3b8; --rule: rgba(233, 236, 244, .16); --accent-text: color-mix(in srgb, var(--accent) 80%, #fff); background: #04050b; color: var(--ink); }
+  /* The moving gradient sits behind the whole page, fixed to the viewport. */
+  :global(html.space-page body) { background: var(--bloom), #04050b; background-attachment: fixed; color: var(--ink); }
+  /* Header: hidden on the hero, then slides in see-through (as on the game page). */
+  :global(html.space-page header) { position: fixed !important; left: 0; right: 0; top: 0; z-index: 60; transform: translateY(-101%); transition: transform .35s ease; background: transparent !important; border: 0 !important; }
+  :global(html.space-page.hdr-on header) { transform: none; }
+  /* Footer matches the header: see-through, no rule. */
+  :global(html.space-page footer) { background: transparent !important; border: 0 !important; }
+  :global(html.space-page footer .wrap) { max-width: none; margin: 0; padding-inline: max(1.25rem, 4vw); min-height: 4rem; font-size: 0.9rem; column-gap: 2rem; padding-block: 0; }
+  :global(html.space-page footer .display) { font-size: 1.6rem; }
+  .credits { margin-top: 3rem; font-family: 'B612 Mono', monospace; font-size: .72rem; color: var(--steel); }
+  .stage { position: sticky; }
+  #stage3d { position: absolute; inset: 0; z-index: 0; }
+  .panels, .sky { position: relative; z-index: 1; }
+  .sky { pointer-events: none; }
+  .otitle { font-family: 'Dark Nexis', sans-serif; font-weight: normal; font-size: clamp(2rem, 3.5vw, 3.6rem); line-height: 1.05; }
+  .hfont { font-family: var(--hf); font-weight: var(--hw, 700); letter-spacing: var(--ht, .04em); text-transform: uppercase; }
+  .sec-h { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+  .sub-h { font-size: 1.1rem; margin: 2.75rem 0 1rem; }
+  :global(html.space-page) { --hf: 'Major Mono Display', monospace; --hw: 400; --ht: 0; }
+  .run { height: 560vh; }
+  .stage { position: sticky; top: 0; height: 100svh; padding-top: 4rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
+  .panels { display: grid; }
+  .panel { grid-area: 1 / 1; align-self: center; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; max-width: 560px; }
+  .panel.on { opacity: 1; transform: none; pointer-events: auto; }
+  .meta { font-family: 'B612 Mono', monospace; font-size: .8rem; text-transform: uppercase; margin-top: .9rem; }
+  .lead { font-size: 1.15rem; line-height: 1.7; margin-top: 1.6rem; }
+  .ph { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  .eq { font-family: 'B612 Mono', monospace; color: var(--accent-text); font-size: .92rem; margin-top: .8rem; padding: .6rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .txt { font-size: 1.05rem; line-height: 1.7; margin-top: 1rem; }
+  .inset { width: 100%; margin-top: 1rem; }
+  .sky { height: 100%; }
+  #stage3d :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  .apx { position: absolute; left: 0; top: 0; z-index: 2; font-family: 'B612 Mono', monospace; font-size: .78rem; color: var(--steel); white-space: nowrap; padding-left: .8rem; margin-top: -.5rem; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .apx::before { content: ''; position: absolute; left: -3px; top: .35rem; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+  .apx.on { opacity: 1; }
+  .read { position: absolute; right: 0; bottom: 1.5rem; display: grid; gap: .2rem; font-family: 'B612 Mono', monospace; font-size: .9rem; min-width: 11rem; }
+  .read div { display: flex; justify-content: space-between; gap: 1.5rem; border-bottom: 1px solid var(--rule); padding: .25rem 0; }
+  .read dt { color: var(--steel); }
+  .alist { border-top: 1px solid var(--ink); }
+  .alist li { padding: .85rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.6; }
+  .fx { border-bottom: 1px solid var(--rule); }
+  .fx summary { cursor: pointer; list-style: none; padding: .85rem 0; font-family: 'B612 Mono', monospace; font-size: .78rem; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .fx summary::after { content: '+'; color: var(--accent-text); }
+  .fx[open] summary::after { content: '−'; }
+  .fx pre { font-family: 'B612 Mono', monospace; font-size: .84rem; line-height: 1.6; background: var(--sheet); padding: 1rem 1.2rem; margin-bottom: 1rem; overflow-x: auto; }
+  @media (max-width: 899px) {
+    .run { height: auto; } .stage { position: relative; top: 0; height: auto; grid-template-columns: minmax(0, 1fr); padding-block: 5.5rem 2rem; }
+    .panels { display: flex; flex-direction: column; gap: 3rem; min-width: 0; } #stage3d, .sky, .apx { display: none; } .eq { overflow-wrap: anywhere; } .otitle { font-size: 1.5rem; } .panel { max-width: 100%; } .panel { opacity: 1; transform: none; pointer-events: auto; } .sky { order: -1; } .read { position: static; }
+  }
+  @media (max-width: 899px) { :global(html.space-page header) { background: rgba(4, 5, 11, .92) !important; } }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
+</style>

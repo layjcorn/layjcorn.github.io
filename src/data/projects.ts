@@ -56,7 +56,7 @@ export const projects: Project[] = [
     title: 'Orbital Mechanics Simulation',
     context: 'Computational methods coursework',
     dates: '2025',
-    summary: 'Rebuilding an eccentric Earth orbit from sparse telemetry, comparing 4th-order Runge-Kutta with cubic splines and least squares. The benchmark runs live on the page.',
+    summary: '',
     disciplines: ['Numerical methods', 'Julia', 'Data visualization'],
     model: '',
     thumb: '/renders/orbital-sim.png',
