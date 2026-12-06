@@ -59,7 +59,7 @@ export const work: Work[] = [
   {
     slug: 'orbital-sim', tier: 3,
     title: 'Orbital Mechanics Simulation', org: 'Computational methods coursework', dates: '2025',
-    summary: 'Rebuilding an eccentric Earth orbit from sparse telemetry, comparing 4th-order Runge-Kutta with cubic splines and least squares. The benchmark runs live on the page.',
+    summary: '',
     href: '/projects/orbital-sim/', thumb: '/renders/orbital-sim.png',
   },
   { slug: 'fdm-materials', tier: 3, title: 'FDM Materials', org: '', dates: '', summary: '' },
