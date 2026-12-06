@@ -1,0 +1,385 @@
+---
+// "Romance of Three Kingdoms": the two-player Propeller 2 game, playable in the browser.
+// Quotes are verbatim from Richard's game write-up.
+// RULE: nothing may tie this page to the course, exam or professor.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+
+---
+<ProjectSheet slug="arcade-game" description="In this game, the two players must defend the lamps from incoming Wei soldiers. The game functions similar to whack-a-mole." bare>
+
+  <section id="game" class="run">
+    <div class="stage" id="stage">
+
+      <!-- The TV: alone, centred, bigger. The real game plays in a loop on its screen. Click to play. -->
+      <div class="tv-layer" id="tv-layer">
+        <div class="tv-fly" id="tv-fly">
+          <button type="button" class="tv-btn" id="tv-play" aria-label="Play the game">
+            <model-viewer id="tv-model" data-src="/models/tv.glb" alt="A vintage television playing the game" camera-orbit="14deg 80deg 86%" field-of-view="24deg" interaction-prompt="none" disable-zoom shadow-intensity="0" exposure="1.35" environment-image="neutral"></model-viewer>
+          </button>
+          <p class="tv-cta">CLICK THE TV TO PLAY</p>
+        </div>
+      </div>
+
+      <!-- Opening: the game's own sprites wander behind the title; scrolling walks each one off the
+           nearest edge (left, right or up). -->
+      <div class="open" aria-hidden="true">
+        <div class="cast" id="cast" data-sprites="/images/game/sprites/"></div>
+        <div class="open-center">
+          <h1 class="title ofly">ROMANCE OF<br />THREE KINGDOMS</h1>
+          <p class="blink ofly">SCROLL TO START</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="arcade-full" id="arcade-full" hidden>
+    <canvas id="arcade-canvas" aria-label="The game" data-sprites="/images/game/sprites/"></canvas>
+    <button type="button" class="arcade-close" id="arcade-close">ESC · CLOSE</button>
+  </div>
+
+  <div id="arc-after">
+    <section class="col pt-10 pb-6">
+      <div class="phone-only">
+        <h1 class="title">ROMANCE OF<br />THREE KINGDOMS</h1>
+        <img class="cap" src="/images/game/screen.png" alt="Game screen: seven lamps in a Big Dipper formation" />
+      </div>
+      <!-- Snippets: verbatim from the write-up -->
+      <div class="snips">
+        <figure><figcaption>THE STORY</figcaption><blockquote>Zhuge Liang arranged seven lamps in a Big Dipper (Ursa Major) formation. He stated that should the lamps continue to burn for seven days, he could live for another twelve years.</blockquote></figure>
+        <figure><figcaption>THE GAME</figcaption><blockquote>In this game, the two players must defend the lamps from incoming Wei soldiers. The game functions similar to whack-a-mole.</blockquote></figure>
+        <figure><figcaption>THE RELAY</figcaption><blockquote>When an enemy is “wacked” a signal is sent to a relay (P2) that will make a loud “CLICK!” sound every time an enemy is vanquished.</blockquote></figure>
+        <figure><figcaption>THE ENEMIES</figcaption><blockquote>…used to make the enemies wait a random amount of time before appearing and disappearing. It is also used to pick a random ‘hole’ (lamp) between 1-7.</blockquote></figure>
+      </div>
+      <div class="links mt-10">
+        <a class="dl" href="https://github.com/layjcorn/mechatronics-video-game" target="_blank" rel="noopener"><span>The code (GitHub)</span><span>VIEW ↗</span></a>
+        <a class="dl" href="/files/game-writeup.pdf" download><span>The full write-up (PDF)</span><span>DOWNLOAD ↓</span></a>
+      </div>
+      <details class="shot mt-8"><summary>Original screen capture</summary><img src="/images/game/screen.png" alt="Game screen: seven lamps in a Big Dipper formation" loading="lazy" /></details>
+    </section>
+  </div>
+
+</ProjectSheet>
+
+<!-- Old-TV look: scanlines, RGB phosphor mask, vignette, rounded glass corners, a slow rolling bar and
+     soft glare, all on one layer that ignores the mouse. The opening/TV room also bulges through an SVG
+     displacement filter. Desktop only. -->
+<div class="crt" aria-hidden="true"><i class="crt-mask"></i><i class="crt-lines"></i><i class="crt-roll"></i><i class="crt-glass"></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="crt-warp" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+    <feImage id="crt-map" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" />
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="0.045" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>
+
+<style>
+  /* ---- whole page dark: animated Bloom Field gradient, page accent in it ---- */
+  :global(html.dark-page) { --paper: #07070a; --sheet: #101015; --ink: #e9e9ec; --steel: #9a9aa4; --rule: #26262e; --accent-text: var(--accent-on-dark); --accent-wash: color-mix(in srgb, var(--accent) 12%, #07070a); background-color: #000; background-image: var(--bloom); background-attachment: fixed; color-scheme: dark; }
+  :global(html.dark-page body) { background-color: #000; background-image: var(--bloom); background-attachment: fixed; color: #e9e9ec; }
+  :global(html.dark-page header) { position: fixed !important; left: 0; right: 0; top: 0; z-index: 60; transform: translateY(-100%); transition: transform .35s ease; background: transparent !important; border: 0 !important; }
+  :global(html.dark-page.hdr-on header) { transform: none; }
+  :global(html.dark-page footer) { background: transparent !important; border: 0 !important; }
+
+  .title { font-family: 'Press Start 2P', monospace; font-size: clamp(2rem, 5.4vw, 4.8rem); line-height: 1.3; color: #ffd257; text-shadow: 6px 6px 0 var(--accent); text-align: center; }
+  .blink { font-family: 'Press Start 2P', monospace; font-size: .8rem; color: #fff; animation: blink 1.1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---- the run: opening (scroll) -> TV room -> walk through into the rest ---- */
+  .run { position: relative; height: calc(240svh + 100svh + 210svh); }
+  .stage { position: sticky; top: 0; height: 100svh; z-index: 50; overflow: hidden; background-color: #000; background-image: var(--bloom); background-attachment: fixed; }
+  .ofly, .tv-fly { will-change: transform, filter, opacity; }
+
+  .tv-layer { position: absolute; inset: 0; display: grid; place-items: center; }
+  .tv-fly { width: min(1250px, 94vw); height: 92svh; display: flex; flex-direction: column; align-items: center; }
+  .tv-btn { display: block; width: 100%; flex: 1; cursor: pointer; }
+  .tv-btn model-viewer { width: 100%; height: 100%; --progress-bar-height: 0; pointer-events: none; background: transparent; }
+  .tv-cta { padding-bottom: 1.5rem; font-family: 'Press Start 2P', monospace; font-size: .72rem; color: #ffd257; animation: blink 1.2s steps(2) infinite; }
+  .tv-btn:hover + .tv-cta { animation: none; color: #fff; }
+
+  .open { position: absolute; inset: 0; pointer-events: none; }
+  .open-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2rem; padding: 2rem; text-align: center; }
+
+  /* the cast */
+  .cast { position: absolute; inset: 0; overflow: hidden; opacity: calc(.4 * var(--k, 1)); filter: saturate(.8); }
+  .cast :global(.actor) { position: absolute; left: 0; top: 0; width: 96px; aspect-ratio: 1 / 1.5; will-change: transform; }
+  .cast :global(.actor img) { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; image-rendering: pixelated; }
+  .cast :global(.actor img.legs) { top: 33.3%; }
+  .cast :global(.actor.same img.legs) { top: 0; }
+  .open .open-center { background: radial-gradient(ellipse 60% 45% at center, rgba(0,0,0,.5), transparent 75%); }
+
+
+
+  /* ---- after the room ---- */
+  #arc-after { margin-top: -100svh; min-height: calc(100svh - 7.5rem); padding-top: 5rem; position: relative; z-index: 10; background: transparent; will-change: transform, filter; }
+  .phone-only { display: none; }
+  .arcade-full { position: fixed; inset: 0; z-index: 200; background: #000; display: grid; place-items: center; }
+  .arcade-full[hidden] { display: none; }
+  .arcade-full canvas { width: min(100vw, calc(100dvh * 1.2)); height: auto; aspect-ratio: 768 / 640; image-rendering: pixelated; }
+  .arcade-close { position: absolute; top: 1rem; right: 1rem; color: #aaa; border: 1px solid #444; padding: .45rem .8rem; font-family: 'Press Start 2P', monospace; font-size: .6rem; }
+  .arcade-close:hover { color: #fff; border-color: #fff; }
+  .snips { display: grid; gap: 2.6rem; }
+  #arc-after { font-family: 'VT323', monospace; font-size: 1.3rem; }
+  /* the project prev/next links under this page join the pixel style */
+  :global(html.dark-page nav[aria-label="More projects"]) { font-family: 'VT323', monospace; font-size: 1.2rem; }
+  .snips figcaption { font-family: 'Press Start 2P', monospace; font-size: .62rem; color: #ffd257; margin-bottom: .8rem; }
+  .snips blockquote { font-family: 'VT323', monospace; font-size: clamp(1.5rem, 2.3vw, 1.9rem); line-height: 1.25; color: #e9e9ec; border-left: 3px solid var(--accent); padding-left: 1.2rem; }
+  .links .dl + .dl { border-top: 0; }
+  .dl { display: flex; justify-content: space-between; padding: 1rem 0; border-block: 1px solid var(--ink); font-family: 'VT323', monospace; font-size: 1.35rem; text-transform: uppercase; }
+  .dl span:last-child { color: var(--accent-text); }
+  .shot { border-block: 1px solid var(--rule); }
+  .shot summary { list-style: none; cursor: pointer; padding: .85rem 0; font-family: 'VT323', monospace; font-size: 1.35rem; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .shot summary::after { content: '+'; color: var(--accent-text); }
+  .shot[open] summary::after { content: '−'; }
+  .shot img, .cap { margin-bottom: 1rem; image-rendering: pixelated; width: 100%; }
+
+
+  /* ---- old-TV look (desktop) ---- */
+  .crt { position: fixed; inset: 0; z-index: 260; pointer-events: none; }
+  .stage { filter: url(#crt-warp); }
+  .crt i { position: absolute; inset: 0; pointer-events: none; }
+  .crt-mask { background: repeating-linear-gradient(90deg, rgba(255,40,40,.05) 0 1px, rgba(40,255,90,.04) 1px 2px, rgba(60,90,255,.05) 2px 3px); mix-blend-mode: screen; }
+  .crt-lines { background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); animation: crt-flicker .12s steps(2) infinite; }
+  .crt-roll { background: linear-gradient(180deg, transparent, rgba(255,255,255,.035) 45%, rgba(255,255,255,.05) 50%, transparent); height: 22vh; inset: auto 0 auto 0; top: -22vh; animation: crt-roll 7s linear infinite; }
+  .crt-glass { border-radius: 2.4vw / 3.2vw; box-shadow: 0 0 0 3vw #000, inset 0 0 6vw 1.5vw rgba(0,0,0,.75), inset 0 0 1.5vw rgba(0,0,0,.9);
+    background: radial-gradient(ellipse 60% 40% at 28% 18%, rgba(255,255,255,.06), transparent 70%), radial-gradient(ellipse 85% 85% at 50% 50%, transparent 62%, rgba(0,0,0,.45)); }
+  @keyframes crt-flicker { 50% { opacity: .82; } }
+  @keyframes crt-roll { to { transform: translateY(calc(100vh + 22vh)); } }
+  @media (prefers-reduced-motion: reduce) { .crt-lines, .crt-roll { animation: none; } }
+  @media (max-width: 899px) { .crt { display: none !important; } }
+
+  /* Phones: no model, no opening, plain scroll. */
+  @media (max-width: 899px) {
+    .run { display: none; }
+    #arc-after { margin-top: 0; padding-top: 4rem; min-height: 0; }
+    .phone-only { display: block; margin-bottom: 2rem; } .phone-only .title { font-size: 1.6rem; margin-bottom: 1.5rem; text-align: left; }
+    .stage { filter: none; }
+  }
+</style>
+
+<script>
+  import '@google/model-viewer';
+  import '@fontsource/press-start-2p/latin-400.css';
+  import '@fontsource/vt323/latin-400.css';
+  import { startBloom } from '../../components/game/bloom';
+  import { createArcade } from '../../components/game/arcade';
+
+  const root = document.documentElement;
+  root.classList.add('dark-page');
+  startBloom();
+
+  const phone = matchMedia('(max-width: 899px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+  const ease = (p: number) => p * p * (3 - 2 * p);
+  const seg = (q: number, a: number, b: number) => ease(clamp01((q - a) / (b - a)));
+
+  // ---- the game, in attract mode, on the TV's screen ----
+  const sprites = '/images/game/sprites/';
+  const demoCanvas = document.createElement('canvas');
+  let paintScreen: (() => void) | null = null;
+  const demo = createArcade(demoCanvas, { spriteBase: (document.getElementById('arcade-canvas') as HTMLCanvasElement).dataset.sprites ?? sprites, demo: true, onFrame: () => paintScreen?.() });
+  if (!phone.matches) demo.start();
+
+  // ---- Opening: the game's sprites, dimmed behind the title. They move like the game does:
+  // straight lines only (no diagonals), in steps on the game's 75 ms clock, one sprite per grid cell
+  // so nobody overlaps, facing the way they walk. Once you start scrolling they all walk off the
+  // nearest edge (left, right or up), front one first; scroll back to the top and they walk back on. ----
+  const cast = (() => {
+    const box = document.getElementById('cast')!, base = box.dataset.sprites!;
+    const S = 96, CW = 132, CH = 168, TICK = 75, EXIT_STEP = 20;
+    const cols = Math.max(4, Math.floor(innerWidth / CW)), rows = Math.max(3, Math.floor(innerHeight / CH));
+    const offX = (innerWidth - cols * CW) / 2, offY = (innerHeight - rows * CH) / 2;
+    const taken = new Set<string>(); const key = (c: number, r: number) => c + ',' + r;
+    type A = { el: HTMLElement; c: number; r: number; x: number; y: number; dc: number; dr: number; run: number; step: number; face: number; rest: number; d: number; wait: number; o: number; far: number; moving: boolean; bob: number };
+    const px = (c: number) => offX + c * CW + (CW - S) / 2, py = (r: number) => offY + r * CH + (CH - S * 1.5) / 2;
+    const make = (top: number, legs: number, step: number, cls = '') => {
+      const el = document.createElement('div'); el.className = `actor ${cls}`;
+      el.innerHTML = `<img src="${base}${top}.png" alt=""><img class="legs" src="${base}${legs}.png" alt="">`;
+      box.appendChild(el);
+      let c = 0, r = 0;
+      do { c = Math.floor(Math.random() * cols); r = Math.floor(Math.random() * rows); } while (taken.has(key(c, r)));
+      taken.add(key(c, r));
+      return { el, c, r, x: px(c), y: py(r), dc: 0, dr: 0, run: 0, step, face: Math.random() < .5 ? 1 : 0, rest: Math.random() * 1500, d: 0, wait: 0, o: 0, far: 0, moving: false, bob: 0 } as A;
+    };
+    const actors: A[] = [
+      make(16, 17, 12), make(20, 21, 12),
+      ...Array.from({ length: 3 }, () => make(24, 25, 6, 'same')),
+      make(0, 1, 4),
+    ];
+    const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const choose = (a: A) => { const [dc, dr] = DIRS[Math.floor(Math.random() * 4)]; a.dc = dc; a.dr = dr; a.run = 1 + Math.floor(Math.random() * 4); };
+    let leaving = false, last = performance.now(), acc = 0;
+    const plan = () => { // nearest edge; within each edge the front sprite sets off first so nobody walks through anyone
+      for (const a of actors) { const l = a.x + S, r = innerWidth - a.x, u = a.y + S * 1.5; a.d = l < r && l < u ? 1 : r < u ? 2 : 3; a.far = (a.d === 1 ? l : a.d === 2 ? r : u) + 24; }
+      for (const d of [1, 2, 3]) actors.filter((a) => a.d === d).sort((p, q) => d === 1 ? p.x - q.x : d === 2 ? q.x - p.x : p.y - q.y).forEach((a, i) => (a.wait = i * 2));
+    };
+    const gameTick = () => {
+      for (const a of actors) {
+        a.moving = false;
+        if (leaving || a.o > 0) { // walking off (or back on)
+          if (leaving) { if (a.wait > 0) { a.wait--; continue; } if (a.o < a.far) { a.o = Math.min(a.far, a.o + EXIT_STEP); a.moving = true; } }
+          else { a.o = Math.max(0, a.o - EXIT_STEP); a.moving = true; }
+          if (a.d !== 3) a.face = (a.d === 1) === leaving ? 1 : 0;
+          continue;
+        }
+        const tx = px(a.c), ty = py(a.r);
+        if (a.x !== tx || a.y !== ty) { // walk toward the reserved cell, one step per frame
+          const dx = tx - a.x, dy = ty - a.y;
+          a.x += Math.sign(dx) * Math.min(Math.abs(dx), a.step); a.y += Math.sign(dy) * Math.min(Math.abs(dy), a.step);
+          a.moving = true;
+          if (a.x === tx && a.y === ty) a.run--;
+          continue;
+        }
+        if (a.rest > 0) { a.rest -= TICK; continue; }
+        if (a.run <= 0) { choose(a); if (Math.random() < .35) { a.rest = 400 + Math.random() * 1600; continue; } }
+        const nc = a.c + a.dc, nr = a.r + a.dr;
+        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows || taken.has(key(nc, nr))) { a.run = 0; continue; } // blocked: turn
+        taken.delete(key(a.c, a.r)); taken.add(key(nc, nr)); a.c = nc; a.r = nr;
+        if (a.dc) a.face = a.dc < 0 ? 1 : 0;
+      }
+      for (const a of actors) a.bob = a.moving ? a.bob ^ 1 : 0;
+    };
+    const tick = (now: number) => {
+      acc += Math.min(250, now - last); last = now;
+      while (acc >= TICK) { acc -= TICK; if (!still) gameTick(); }
+      for (const a of actors) {
+        const ox = a.d === 1 ? -a.o : a.d === 2 ? a.o : 0, oy = a.d === 3 ? -a.o : 0;
+        a.el.style.transform = `translate(${a.x + ox}px, ${a.y + oy - a.bob * 3}px) scaleX(${a.face ? -1 : 1})`;
+      }
+      requestAnimationFrame(tick);
+    };
+    if (!phone.matches) requestAnimationFrame(tick);
+    return { exit: (on: boolean) => { if (on && !leaving && actors.every((a) => a.o === 0)) plan(); leaving = on; } };
+  })();
+
+  // ---- TV model: live screen + idle sway (the homepage hero model's motion) ----
+  const mv = document.getElementById('tv-model') as any;
+  const path = mv.dataset.src!; mv.setAttribute('src', (window as any).__MODELS?.[path] ?? path);
+  let orbitTheta = 14;
+  mv.addEventListener('load', () => {
+    const mat = mv.model?.materials?.[0]; if (!mat) return;
+    const tex = mv.createCanvasTexture();
+    const cv = tex.source.element as HTMLCanvasElement; cv.width = cv.height = 1024;
+    const g = cv.getContext('2d')!; g.imageSmoothingEnabled = false;
+    g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024);
+    mat.emissiveTexture.setTexture(tex);
+    mat.setEmissiveFactor([1, 1, 1]);
+    // Screen area in the texture (from the Poly Haven atlas). Canvas textures are flipped vertically
+    // relative to the model's own, so the picture goes in mirrored left-right to read correctly.
+    const X0 = 46, Y0 = 1024 - 734 - 235, W = 303, H = 235;
+    paintScreen = () => {
+      g.save();
+      g.fillStyle = '#000'; g.fillRect(X0 - 10, Y0 - 4, W + 14, H + 10);
+      g.beginPath(); g.roundRect(X0 - 8, Y0, W + 8, H + 4, 22); g.clip();
+      g.translate(X0 + W - 12, Y0 + 12); g.scale(-1, 1);
+      g.drawImage(demoCanvas, 0, 0, W - 10, H - 10);
+      g.restore();
+      tex.source.update();
+    };
+  });
+  if (!still) {
+    const t0 = performance.now();
+    const sway = (now: number) => {
+      const t = (now - t0) / 1000;
+      mv.setAttribute('orientation', `${(Math.sin(t * 1.5) * 1.5).toFixed(2)}deg ${(Math.sin(t) * 3).toFixed(2)}deg ${(Math.sin(t * 1.2) * 1.5).toFixed(2)}deg`);
+      requestAnimationFrame(sway);
+    };
+    requestAnimationFrame(sway);
+  }
+
+
+  // ---- old-TV look: barrel-bulge displacement map ----
+  {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d')!, img = x.createImageData(256, 256);
+    for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+      const nx = i / 127.5 - 1, ny = j / 127.5 - 1, r2 = nx * nx + ny * ny, k = (i + j * 256) * 4;
+      img.data[k] = 128 + 127 * Math.max(-1, Math.min(1, nx * r2 / 2)); img.data[k + 1] = 128 + 127 * Math.max(-1, Math.min(1, ny * r2 / 2)); img.data[k + 2] = 128; img.data[k + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    document.getElementById('crt-map')!.setAttribute('href', c.toDataURL());
+  }
+  // ---- full game on click: fills the browser window, never forces full screen ----
+  {
+    const full = document.getElementById('arcade-full')!, canvas = document.getElementById('arcade-canvas') as HTMLCanvasElement;
+    const game = createArcade(canvas, { spriteBase: canvas.dataset.sprites! });
+    const open = () => { full.hidden = false; root.style.overflow = 'hidden'; demo.stop(); game.start(); };
+    const close = () => { game.stop(); full.hidden = true; root.style.overflow = ''; demo.start(); };
+    document.getElementById('tv-play')!.addEventListener('click', open);
+    document.getElementById('arcade-close')!.addEventListener('click', close);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !full.hidden) close(); });
+  }
+
+  // ---- scroll: opening -> TV room (hold) -> walk through into the rest of the page ----
+  const castBox = document.getElementById('cast')!;
+  const run = document.getElementById('game')!, stage = document.getElementById('stage')!;
+  const tvLayer = document.getElementById('tv-layer')!, tvFly = document.getElementById('tv-fly')!;
+  const after = document.getElementById('arc-after')!;
+  const ph = document.createElement('div'); ph.setAttribute('aria-hidden', 'true'); after.before(ph);
+  let base: { el: HTMLElement; dx: number; dy: number; r: number }[] | null = null, pinned: boolean | null = null;
+
+  const measure = () => {
+    const W = innerWidth, H = innerHeight;
+    const els = [...document.querySelectorAll<HTMLElement>('.open .ofly')];
+    base = els.map((el) => { const t = el.style.transform; el.style.transform = 'none'; const r = el.getBoundingClientRect(); el.style.transform = t;
+      const dx = r.left + r.width / 2 - W / 2, dy = r.top + r.height / 2 - H / 2;
+      return { el, dx, dy, r: Math.min(1, Math.hypot(dx / (W / 2), dy / (H / 2)) / 1.2) }; });
+  };
+  // Hero-style walk-through: each element flies outward from the centre and blurs.
+  const flyOut = (e: number) => base!.forEach((b) => {
+    const k = 1 + 0.5 * e * (1.6 + 2.6 * b.r * b.r);
+    b.el.style.transform = e ? `translate(${(b.dx * (k - 1)).toFixed(1)}px,${(b.dy * (k - 1)).toFixed(1)}px) scale(${k.toFixed(3)})` : '';
+    b.el.style.filter = e ? `blur(${(16 * e).toFixed(1)}px)` : '';
+    b.el.style.opacity = String(1 - e);
+  });
+  const pin = (on: boolean) => {
+    if (on === pinned) return; pinned = on;
+    if (on) { ph.style.height = after.offsetHeight + 'px'; ph.style.marginTop = '-100svh'; Object.assign(after.style, { position: 'fixed', top: '0', left: '0', right: '0', marginTop: '0' }); }
+    else { ph.style.height = '0'; ph.style.marginTop = '0'; Object.assign(after.style, { position: '', top: '', left: '', right: '', marginTop: '' }); }
+  };
+
+  function onScroll() {
+    if (phone.matches) { pin(false); root.classList.add('hdr-on'); return; }
+    const h = innerHeight, OPEN = h * 2.4, HOLD = h * 0.9, D = h * 1.2;
+    const s = scrollY - run.offsetTop;
+    if (!base) measure();
+    const q = clamp01(s / OPEN);
+
+    // Once you scroll, each sprite walks off its nearest edge; then the title flies apart.
+    cast.exit(q > 0.02);
+    castBox.style.setProperty('--k', String(1 - seg(q, 0.45, 0.6)));
+    const out = seg(q, 0.35, 0.62);
+    if (!still) flyOut(out);
+    // The TV arrives from behind as the opening clears (scale + blur, like the page waiting behind the hero).
+    const tin = seg(q, 0.55, 1);
+    tvLayer.style.opacity = String(tin);
+    tvLayer.style.transform = still ? '' : `scale(${(0.86 + 0.14 * tin).toFixed(4)})`;
+    tvLayer.style.filter = still || tin >= 1 ? '' : `blur(${(10 * (1 - tin)).toFixed(1)}px)`;
+    tvLayer.style.pointerEvents = tin > 0.9 ? '' : 'none';
+
+    // TV room, then the walk-through into the rest of the page (camera swings like the homepage hero).
+    const s2 = s - OPEN;
+    const p = clamp01((s2 - HOLD) / D), e = ease(p);
+    const fade = clamp01((p - 0.25) / 0.65);
+    orbitTheta = 14 + 60 * e;
+    mv.setAttribute('camera-orbit', `${orbitTheta.toFixed(1)}deg ${(80 - 14 * e).toFixed(1)}deg 86%`);
+    if (!still) {
+      const k = 1 + 0.9 * e;
+      tvFly.style.transform = e ? `scale(${k.toFixed(3)})` : '';
+      tvFly.style.filter = e > 0 && p < 1 ? `blur(${(10 * e).toFixed(1)}px)` : '';
+    }
+    tvFly.style.opacity = String(1 - fade);
+    const inZoom = s2 > HOLD && s2 < HOLD + D;
+    pin(inZoom);
+    stage.style.backgroundImage = p > 0 ? 'none' : '';
+    stage.style.backgroundColor = p > 0 ? 'transparent' : '';
+    stage.style.visibility = p >= 1 ? 'hidden' : '';
+    root.classList.toggle('hdr-on', q >= 0.97);
+    if (inZoom && !still) { after.style.transform = `scale(${(0.9 + 0.1 * e).toFixed(4)})`; after.style.filter = `blur(${(8 * (1 - p)).toFixed(1)}px)`; after.style.opacity = String(Math.min(1, 0.15 + fade)); }
+    else Object.assign(after.style, { transform: '', filter: '', opacity: '' });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { base = null; pinned = null; onScroll(); });
+  addEventListener('load', () => { base = null; onScroll(); });
+  onScroll();
+</script>

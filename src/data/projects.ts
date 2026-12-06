@@ -32,6 +32,16 @@ export const projects: Project[] = [
     thumb: '/renders/mechatronics.png',
   },
   {
+    slug: 'arcade-game',
+    title: 'Romance of Three Kingdoms',
+    context: 'Propeller 2 build, team of 2',
+    dates: 'Spring 2026',
+    summary: 'In this game, the two players must defend the lamps from incoming Wei soldiers. The game functions similar to whack-a-mole.',
+    disciplines: ['Spin2 firmware', 'Game logic'],
+    model: '/models/tv.glb',
+    thumb: '/renders/mechatronics.png',
+  },
+  {
     slug: 'orbital-sim',
     title: 'Orbital Mechanics Simulation',
     context: 'Computational methods coursework',

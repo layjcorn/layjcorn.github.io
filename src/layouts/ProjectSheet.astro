@@ -6,8 +6,8 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { projects } from '../data/projects';
 interface Doc { label: string; meta: string; href: string }
-interface Props { slug: string; description: string; docs?: Doc[] }
-const { slug, description, docs = [] } = Astro.props;
+interface Props { slug: string; description: string; docs?: Doc[]; bare?: boolean }
+const { slug, description, docs = [], bare = false } = Astro.props;
 const i = projects.findIndex((x) => x.slug === slug);
 const p = projects[i];
 const prev = projects[(i - 1 + projects.length) % projects.length];
@@ -16,10 +16,10 @@ const next = projects[(i + 1) % projects.length];
 <Base title={p.title} description={description}>
   <Nav compact />
   <main id="main">
-    <section class="flex flex-col justify-end gap-4 px-[max(1.25rem,4vw)] pt-16 pb-10 md:min-h-[30svh]" aria-label={p.title}>
+    {!bare && <section class="flex flex-col justify-end gap-4 px-[max(1.25rem,4vw)] pt-16 pb-10 md:min-h-[30svh]" aria-label={p.title}>
       <h1 class="display text-[clamp(2.6rem,6vw,5.6rem)] max-w-[18ch]">{p.title.toUpperCase()}</h1>
       <p class="font-mono text-[0.8rem] uppercase">{p.context}, {p.dates}</p>
-    </section>
+    </section>}
     <slot />
     {docs.length > 0 && <section class="col pt-16 pb-16" aria-labelledby="docs-h">
       <h2 id="docs-h" class="display text-[clamp(2rem,4vw,3rem)]">DOCUMENTS</h2>
