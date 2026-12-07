@@ -1,0 +1,107 @@
+// Team Echo cup (Richard's Blender model) in a three.js scene.
+// state(): turn, section cut (clipping plane, cut faces filled in the accent),
+// exploded view (lid up, steel cup up) and per-part focus (others ghosted).
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+export type PartKey = 'shell' | 'lid' | 'steel' | 'plugs';
+export type CupState = { turn?: number; tilt?: number; cut?: number; explode?: number; focus?: PartKey | null; zoom?: number };
+export type CupScene = { set: (s: CupState) => void; resize: () => void; setAccent: (c: string) => void; anchor: (k: PartKey) => { x: number; y: number } | null; ready: Promise<void> };
+
+const keyOf = (name: string): PartKey | null =>
+  /cap/i.test(name) ? 'lid' : /outershell/i.test(name) ? 'shell' : /innermetal/i.test(name) ? 'steel' : /plug/i.test(name) ? 'plugs' : null;
+
+export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; shift?: number; models?: Record<string, string> }): CupScene {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true;
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.01, 50);
+  scene.add(new THREE.HemisphereLight(0xffffff, opts.dark ? 0x30343c : 0xb7bcc4, opts.dark ? 1.6 : 2.0));
+  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(2, 3, 2.5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, opts.dark ? 1.4 : 0.6); rim.position.set(-3, 1, -2); scene.add(rim);
+
+  // Cut plane faces the camera side; constant slides it from outside the cup (no cut) to the axis.
+  const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1);
+  const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#fc035d');
+  const capMats: THREE.MeshBasicMaterial[] = [];
+
+  const root = new THREE.Group(); scene.add(root);
+  const parts: Record<PartKey, THREE.Object3D[]> = { shell: [], lid: [], steel: [], plugs: [] };
+  const base = new Map<THREE.Object3D, THREE.Vector3>();
+  const mats: { m: THREE.MeshStandardMaterial; k: PartKey }[] = [];
+  let H = 0.18;
+
+  const ready = new Promise<void>((res) => {
+    new GLTFLoader().load(opts.models?.[opts.src] ?? opts.src, (g) => {
+      const model = g.scene;
+      const box = new THREE.Box3().setFromObject(model), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+      model.position.sub(c); H = s.y;
+      root.add(model);
+      const meshes: THREE.Object3D[] = []; model.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o); });
+      meshes.forEach((o) => {
+        let k: PartKey | null = null; for (let p: THREE.Object3D | null = o; p && !k; p = p.parent) k = keyOf(p.name);
+        if (!k) return;
+        const mesh = o as THREE.Mesh;
+        const src = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
+        const fresh = src.map((m) => { const n = m.clone(); n.clippingPlanes = [plane]; n.side = THREE.FrontSide; n.transparent = true; mats.push({ m: n, k: k! }); return n; });
+        mesh.material = Array.isArray(mesh.material) ? fresh : fresh[0];
+        // Back faces drawn flat in the accent read as the cut face once the plane slices the part.
+        const cap = new THREE.MeshBasicMaterial({ color: accent, side: THREE.BackSide, clippingPlanes: [plane], transparent: true });
+        capMats.push(cap);
+        const back = new THREE.Mesh(mesh.geometry, cap); back.renderOrder = -1; mesh.add(back);
+        // Steel cup shows its brushed side even without a texture.
+        if (k === 'steel') fresh.forEach((m) => { m.metalness = 0.9; m.roughness = 0.35; m.color.set(0xb9bec4); });
+        // On white pages the white lid would vanish into the page: tone it a shade down.
+        if (k === 'lid' && !opts.dark) fresh.forEach((m) => m.color.multiplyScalar(0.85));
+        const top = mesh.parent && keyOf(mesh.parent.name) ? mesh.parent : mesh;
+        if (!parts[k].includes(top)) { parts[k].push(top); base.set(top, top.position.clone()); }
+      });
+      const env = new THREE.PMREMGenerator(renderer);
+      scene.environment = env.fromScene(new (class extends THREE.Scene { constructor() { super(); this.background = new THREE.Color(opts.dark ? 0x3a3f48 : 0xe9ecef); const l = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.position.set(0, 2, 0); l.scale.set(6, .1, 6); this.add(l); } })(), 0.04).texture;
+      draw(); res();
+    });
+  });
+
+  let W = 1, Hh = 1, st: Required<CupState> = { turn: 0, tilt: 0.18, cut: 0, explode: 0, focus: null, zoom: 1 };
+  const resize = () => {
+    W = host.clientWidth; Hh = host.clientHeight; renderer.setSize(W, Hh, false); cam.aspect = W / Hh;
+    if (opts.shift) cam.setViewOffset(W, Hh, -W * opts.shift, 0, W, Hh); else cam.clearViewOffset();
+    cam.updateProjectionMatrix(); draw();
+  };
+  function draw() {
+    root.rotation.set(0, st.turn, 0);
+    // Explode: lid lifts, steel cup rises out of the shell, plugs push out along their own direction.
+    const e = st.explode;
+    parts.lid.forEach((o) => o.position.copy(base.get(o)!).add(new THREE.Vector3(0, e * H * 0.5, 0)));
+    parts.steel.forEach((o) => o.position.copy(base.get(o)!).add(new THREE.Vector3(0, e * H * 0.3, 0)));
+    parts.plugs.forEach((o) => { const b = base.get(o)!; const d = new THREE.Vector3(b.x, 0, b.z); if (d.lengthSq() < 1e-8) d.set(1, 0, 0); d.normalize(); o.position.copy(b).addScaledVector(d, 0); });
+    // Cut plane in world space: normal points away from the camera, so the near half is removed.
+    plane.constant = 0.2 - st.cut * 0.2;
+    mats.forEach(({ m, k }) => { const a = st.focus && st.focus !== k ? 0.12 : 1; m.opacity = a; m.depthWrite = a > 0.5; });
+    capMats.forEach((m) => { m.opacity = st.cut > 0.01 ? 1 : 0; m.visible = st.cut > 0.01; });
+    const R = (H * 3.1) * (1 + st.explode * 0.45) / st.zoom;
+    const lift = st.explode * H * 0.22;
+    cam.position.set(0, Math.sin(st.tilt) * R + lift, Math.cos(st.tilt) * R);
+    cam.lookAt(0, lift, 0);
+    // Keep the plane facing the camera so the cut is always seen square on.
+    plane.normal.set(0, -Math.sin(st.tilt), -Math.cos(st.tilt)).normalize();
+    renderer.render(scene, cam);
+  }
+  addEventListener('resize', resize); resize();
+  return {
+    ready,
+    resize,
+    set: (s) => { st = { ...st, ...s }; draw(); },
+    setAccent: (c) => { accent.set(c); capMats.forEach((m) => m.color.set(c)); draw(); },
+    anchor: (k) => {
+      const o = parts[k][0]; if (!o) return null;
+      const b = new THREE.Box3().setFromObject(o), p = new THREE.Vector3((b.max.x + b.min.x) / 2, b.max.y, (b.max.z + b.min.z) / 2);
+      if (k === 'shell') p.set(b.max.x, (b.min.y + b.max.y) / 2, 0);
+      if (k === 'steel') p.set(b.max.x * 0.8, b.max.y - (b.max.y - b.min.y) * 0.3, 0);
+      p.project(cam); return { x: (p.x * 0.5 + 0.5) * W, y: (-p.y * 0.5 + 0.5) * Hh };
+    },
+  };
+}

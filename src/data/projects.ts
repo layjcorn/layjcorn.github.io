@@ -42,6 +42,16 @@ export const projects: Project[] = [
     thumb: '/renders/mechatronics.png',
   },
   {
+    slug: 'stanley-cup',
+    title: 'Stanley Cup Challenge',
+    context: 'Team Echo, team of six',
+    dates: 'Spring 2026',
+    summary: '',
+    disciplines: ['Heat transfer', 'CAD', 'Fabrication'],
+    model: '/models/cup/cup.glb',
+    thumb: '',
+  },
+  {
     slug: 'orbital-sim',
     title: 'Orbital Mechanics Simulation',
     context: 'Computational methods coursework',
