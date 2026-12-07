@@ -4,7 +4,7 @@
 // b = "Cutaway": white sheet, the hero scroll cuts the cup open and pulls it apart, labelled.
 // c = "Race day": the hero replays the measured 200 s run as you scroll.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
-import { title, meta, lead, constraints, inputs, layers, calc, assumptions, tests, takeaway, lesson, next } from '../../data/cup-copy';
+import { title, meta, lead, constraints, inputs, layers, calc, assumptions, tests, takeaway, lesson } from '../../data/cup-copy';
 import '@fontsource/chakra-petch/500';
 import '@fontsource/chakra-petch/700';
 import '@fontsource/big-shoulders-display/800';
@@ -20,8 +20,8 @@ const states: Record<string, object> = {
 };
 // Hero labels for the cutaway take (b): which layer, shown at which stage of the scroll.
 const tags = [
-  { k: 'shell', at: 0.25, l: layers[0] }, { k: 'foam', at: 0.3, l: layers[1] }, { k: 'ceramic', at: 0.35, l: layers[3] },
-  { k: 'steel', at: 0.65, l: layers[4] }, { k: 'lid', at: 0.7, l: layers[5] },
+  { k: 'shell', at: 0.08, l: layers[0] }, { k: 'foil', at: 0.16, l: layers[2] }, { k: 'foam', at: 0.24, l: layers[1] },
+  { k: 'ceramic', at: 0.32, l: layers[3] }, { k: 'steel', at: 0.55, l: layers[4] }, { k: 'lid', at: 0.7, l: layers[5] },
 ];
 ---
 <ProjectSheet slug="stanley-cup" description={lead} bare>
@@ -121,7 +121,6 @@ const tags = [
     <h3 class="sub-h">PHYSICAL TESTS</h3>
     <ul class="tests">{tests.map((t) => <li><span>{t.name}</span><span class:list={['res', { fail: !t.pass }]}>{t.pass ? 'Pass' : 'Fail'}</span></li>)}</ul>
     <p class="quote">{lesson}</p>
-    <p class="quote dim">{next}</p>
   </section>
   </div>
 </ProjectSheet>
@@ -142,12 +141,12 @@ const tags = [
   if (v === 'a') startHeatBloom();
 
   const chart = document.querySelector<SVGSVGElement>('#runChart');
-  if (chart) drawRun(chart, { w: 900, h: 380 });
+  if (chart) drawRun(chart, { w: 900, h: 400, others: true });
 
   // Idle sway on top of whatever state the scroll asks for.
   const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
   function animate(sc: CupScene, get: () => Record<string, number | string | null>) {
-    let cur: Record<string, number> = { turn: 0, tilt: 0.18, cut: 0, explode: 0 };
+    const w0 = get(); let cur: Record<string, number> = { turn: (w0.turn as number) ?? 0, tilt: (w0.tilt as number) ?? 0.18, cut: (w0.cut as number) ?? 0, explode: (w0.explode as number) ?? 0 };
     const loop = (now: number) => {
       const want = get(), t = now / 1000;
       for (const k of ['turn', 'tilt', 'cut', 'explode']) cur[k] = lerp(cur[k] ?? 0, (want[k] as number) ?? (k === 'tilt' ? 0.18 : 0), 0.08);
@@ -171,9 +170,9 @@ const tags = [
       const tagsEl = [...document.querySelectorAll<HTMLElement>('.tag')];
       let p = 0;
       const prog = () => { const r = run.getBoundingClientRect(); p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); return p; };
-      // 0-.15 whole cup turns; .15-.45 section cut sweeps in; .5-.85 parts pull apart.
+      // The hero only ever shows the half section. Scrolling turns it, then pulls the parts apart.
       const ease = (a: number, b: number) => { const k = Math.min(1, Math.max(0, (p - a) / (b - a))); return k * k * (3 - 2 * k); };
-      animate(sc, () => { prog(); return { turn: 0.6 - ease(0, 0.2) * 0.6, tilt: 0.12 + ease(0.5, 0.85) * 0.1, cut: ease(0.15, 0.4), explode: ease(0.5, 0.85) }; });
+      animate(sc, () => { prog(); return { turn: 0.55 - ease(0, 0.4) * 0.85, tilt: 0.14 + ease(0.45, 0.85) * 0.08, cut: 1, explode: ease(0.45, 0.85) }; });
       const place = () => {
         prog();
         tagsEl.forEach((el) => {
@@ -286,7 +285,8 @@ const tags = [
   /* ---------- B: Cutaway ---------- */
   .v-b { --tf: var(--font-display); --brief-bg: linear-gradient(to bottom, var(--paper), var(--sheet) 8rem, var(--sheet) calc(100% - 5rem), var(--paper)); }
   .run-b { height: 420vh; }
-  .stage-b { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) 19rem; gap: 2rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
+  .v-b .ttl { font-size: clamp(2.2rem, 4.4vw, 5rem); }
+  .stage-b { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) 18rem; gap: 2rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
   .hb-stage { height: 100svh; }
   .tags { display: flex; flex-direction: column; gap: 1rem; width: 18rem; pointer-events: none; }
   .tag { opacity: 0; transform: translateX(14px); transition: opacity .45s, transform .45s; border-left: 3px solid var(--accent); padding: .2rem 0 .2rem .9rem; }

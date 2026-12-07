@@ -32,7 +32,19 @@ export function drawRun(svg: SVGSVGElement, o: Opts) {
     if (upTo >= 120) el('text', { x: X(120) + 8, y: Y(predicted) + 4, fill: ink, 'font-size': 12, 'font-family': 'B612 Mono, monospace' }, `Predicted ${predicted} °C`);
   }
   const e = teams.Echo;
+  // Prediction is for 120 s: mark Echo's measured rise at that moment too.
+  if (o.predict !== false && upTo >= 120 && e[120] != null) {
+    el('line', { x1: X(120), x2: X(120), y1: Y(y0), y2: Y(predicted), stroke: rule, 'stroke-width': 1 });
+  }
+  if (o.others) {
+    el('line', { x1: w - pad.r + 10, x2: w - pad.r + 26, y1: pad.t + 30, y2: pad.t + 30, stroke: steel, 'stroke-opacity': .6 });
+    el('text', { x: w - pad.r + 32, y: pad.t + 34, fill: steel, 'font-size': 11, 'font-family': 'B612 Mono, monospace' }, 'Other teams');
+  }
   el('path', { d: path(e), fill: 'none', stroke: acc, 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+  if (o.predict !== false && upTo >= 120 && upTo < 200 + 1 && e[120] != null && Math.round(upTo) !== 120) {
+    el('circle', { cx: X(120), cy: Y(e[120]!), r: 3.5, fill: acc });
+    el('text', { x: X(120) + 8, y: Y(e[120]!) - 22, fill: acc, 'font-size': 12, 'font-family': 'B612 Mono, monospace' }, `${e[120]!.toFixed(2)} °C at 120 s`);
+  }
   const i = Math.min(T.length - 1, Math.max(0, Math.round(upTo)));
   if (e[i] != null) {
     el('circle', { cx: X(T[i]), cy: Y(e[i]!), r: 4, fill: acc });

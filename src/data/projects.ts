@@ -43,7 +43,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'stanley-cup',
-    title: 'Stanley Cup Challenge',
+    title: 'Insulated Cup Design',
     context: 'Team Echo, team of six',
     dates: 'Spring 2026',
     summary: '',

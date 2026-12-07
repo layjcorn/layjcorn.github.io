@@ -24,6 +24,8 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
   const rim = new THREE.DirectionalLight(0xffffff, opts.dark ? 1.4 : 0.6); rim.position.set(-3, 1, -2); scene.add(rim);
 
   // Cut plane faces the camera side; constant slides it from outside the cup (no cut) to the axis.
+  // Cut plane lives in the model's own frame (through its axis), so it turns with the cup.
+  const local = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1);
   const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#fc035d');
   const capMats: THREE.MeshBasicMaterial[] = [];
@@ -61,33 +63,47 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
       });
       const env = new THREE.PMREMGenerator(renderer);
       scene.environment = env.fromScene(new (class extends THREE.Scene { constructor() { super(); this.background = new THREE.Color(opts.dark ? 0x3a3f48 : 0xe9ecef); const l = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.position.set(0, 2, 0); l.scale.set(6, .1, 6); this.add(l); } })(), 0.04).texture;
+      // Fitting envelope: the cup at rest and fully pulled apart, so the camera never has to move in.
+      const env0 = new THREE.Box3().setFromObject(root);
+      st.explode = 1; place(); root.updateMatrixWorld(true);
+      const env1 = new THREE.Box3().setFromObject(root);
+      st.explode = 0; place();
+      fitBox.copy(env0).union(env1); c0.copy(env0.getCenter(new THREE.Vector3())); c1.copy(env1.getCenter(new THREE.Vector3()));
       draw(); res();
     });
   });
 
+  const fitBox = new THREE.Box3(), c0 = new THREE.Vector3(), c1 = new THREE.Vector3();
   let W = 1, Hh = 1, st: Required<CupState> = { turn: 0, tilt: 0.18, cut: 0, explode: 0, focus: null, zoom: 1 };
   const resize = () => {
     W = host.clientWidth; Hh = host.clientHeight; renderer.setSize(W, Hh, false); cam.aspect = W / Hh;
     if (opts.shift) cam.setViewOffset(W, Hh, -W * opts.shift, 0, W, Hh); else cam.clearViewOffset();
     cam.updateProjectionMatrix(); draw();
   };
-  function draw() {
-    root.rotation.set(0, st.turn, 0);
+  function place() {
     // Explode: lid lifts, steel cup rises out of the shell, plugs push out along their own direction.
     const e = st.explode;
-    parts.lid.forEach((o) => o.position.copy(base.get(o)!).add(new THREE.Vector3(0, e * H * 0.5, 0)));
-    parts.steel.forEach((o) => o.position.copy(base.get(o)!).add(new THREE.Vector3(0, e * H * 0.3, 0)));
+    parts.lid.forEach((o) => o.position.copy(base.get(o)!).add(new THREE.Vector3(0, e * H * 0.38, 0)));
+    parts.steel.forEach((o) => o.position.copy(base.get(o)!).add(new THREE.Vector3(0, e * H * 0.22, 0)));
     parts.plugs.forEach((o) => { const b = base.get(o)!; const d = new THREE.Vector3(b.x, 0, b.z); if (d.lengthSq() < 1e-8) d.set(1, 0, 0); d.normalize(); o.position.copy(b).addScaledVector(d, 0); });
-    // Cut plane in world space: normal points away from the camera, so the near half is removed.
-    plane.constant = 0.2 - st.cut * 0.2;
+  }
+  function draw() {
+    root.rotation.set(0, st.turn, 0);
+    place();
+    root.updateMatrixWorld(true);
+    // cut = 1: exact half section through the axis; below 1 the plane sits outside the cup.
+    local.constant = (1 - st.cut) * 0.3;
+    plane.copy(local).applyMatrix4(root.matrixWorld);
     mats.forEach(({ m, k }) => { const a = st.focus && st.focus !== k ? 0.12 : 1; m.opacity = a; m.depthWrite = a > 0.5; });
     capMats.forEach((m) => { m.opacity = st.cut > 0.01 ? 1 : 0; m.visible = st.cut > 0.01; });
-    const R = (H * 3.1) * (1 + st.explode * 0.45) / st.zoom;
-    const lift = st.explode * H * 0.22;
-    cam.position.set(0, Math.sin(st.tilt) * R + lift, Math.cos(st.tilt) * R);
-    cam.lookAt(0, lift, 0);
-    // Keep the plane facing the camera so the cut is always seen square on.
-    plane.normal.set(0, -Math.sin(st.tilt), -Math.cos(st.tilt)).normalize();
+    // Fit: distance that keeps the whole envelope (any turn, rest or exploded) inside the view.
+    const size = fitBox.isEmpty() ? new THREE.Vector3(.11, H, .11) : fitBox.getSize(new THREE.Vector3());
+    const rad = Math.hypot(size.x, size.z) / 2, half = size.y / 2 + rad * Math.sin(st.tilt);
+    const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), th = tv * cam.aspect;
+    const R = (Math.max(half / tv, rad / th) * 1.05 + rad * 0.5) / st.zoom;
+    const aim = c0.clone().lerp(c1, st.explode);
+    cam.position.set(aim.x, aim.y + Math.sin(st.tilt) * R, aim.z + Math.cos(st.tilt) * R);
+    cam.lookAt(aim);
     renderer.render(scene, cam);
   }
   addEventListener('resize', resize); resize();
