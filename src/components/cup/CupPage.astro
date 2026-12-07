@@ -145,9 +145,9 @@ const tags = [
     jade: { name: 'Jade #128a6e', accent: '#128a6e', cut: '' },
     olive: { name: 'Olive #5b7a1f', accent: '#5b7a1f', cut: '' },
   };
-  const pal = { key: 'forest', onChange: (_c: string) => {}, redraw: () => {} };
+  const pal = { key: 'racing', onChange: (_c: string) => {}, redraw: () => {} };
   const applyPal = (k: string) => {
-    const P = PALS[k] ?? PALS.forest; pal.key = k in PALS ? k : 'forest';
+    const P = PALS[k] ?? PALS.racing; pal.key = k in PALS ? k : 'racing';
     H.style.setProperty('--accent', P.accent);
         H.dataset.pal = pal.key;
     (window as any).__cupGrad = HEAT;
@@ -158,8 +158,8 @@ const tags = [
     const sw = document.createElement('div'); sw.className = 'palsw';
     sw.innerHTML = Object.entries(PALS).map(([k, P]) => `<button type="button" data-k="${k}"><i style="background:${P.grad ? `linear-gradient(90deg,${P.grad.join(',')})` : P.accent}"></i>${P.name}</button>`).join('');
     sw.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { location.hash = b.dataset.k!; applyPal(b.dataset.k!); } });
-    document.body.appendChild(sw);
-    applyPal(location.hash.slice(1) || 'forest');
+    // Round 5: Racing green picked, so the switcher is no longer shown.
+    applyPal('racing');
   }
   const fancy = matchMedia('(min-width: 900px)').matches;
   const models = (window as any).__MODELS;

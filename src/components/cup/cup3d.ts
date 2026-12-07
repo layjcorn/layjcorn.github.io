@@ -1,8 +1,9 @@
 // Team Echo cup (Richard's Blender model) in a three.js scene.
-// state(): turn, section cut (clipping plane, cut faces filled in the accent),
+// state(): turn, section cut (clipping plane + true section caps hatched like a drawing),
 // exploded view (lid up, steel cup up) and per-part focus (others ghosted).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { buildSection, type Section } from './section';
 
 export type PartKey = 'shell' | 'lid' | 'steel' | 'plugs';
 export type CupState = { turn?: number; tilt?: number; cut?: number; explode?: number; focus?: PartKey | null; zoom?: number };
@@ -30,6 +31,7 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
   const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#fc035d');
   const capMats: THREE.MeshBasicMaterial[] = [];
   const edgeMats: { m: THREE.LineBasicMaterial; k: PartKey }[] = [];
+  const sections: Partial<Record<PartKey, Section>> = {};
 
   const root = new THREE.Group(); scene.add(root);
   const parts: Record<PartKey, THREE.Object3D[]> = { shell: [], lid: [], steel: [], plugs: [] };
@@ -51,19 +53,6 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
         const src = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
         const fresh = src.map((m) => { const n = m.clone(); n.clippingPlanes = [plane]; n.side = THREE.FrontSide; n.transparent = true; mats.push({ m: n, k: k! }); return n; });
         mesh.material = Array.isArray(mesh.material) ? fresh : fresh[0];
-        // Back faces drawn flat in the accent read as the cut face once the plane slices the part.
-        // Cut face drawn like a section view on a drawing: white with 45° black hatch lines (screen space).
-        const cap = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, clippingPlanes: [plane], transparent: true });
-        cap.onBeforeCompile = (sh) => {
-          sh.uniforms.hatchPx = { value: 8 * Math.min(devicePixelRatio, 2) };
-          sh.uniforms.lineW = { value: 0.85 * Math.min(devicePixelRatio, 2) };
-          sh.fragmentShader = 'uniform float hatchPx; uniform float lineW;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
-            float d = mod(gl_FragCoord.x + gl_FragCoord.y, hatchPx);
-            float ink = 1.0 - smoothstep(lineW - 0.6, lineW + 0.6, min(d, hatchPx - d));
-            gl_FragColor.rgb = mix(vec3(1.0), vec3(0.067), ink);`);
-        };
-        capMats.push(cap);
-        const back = new THREE.Mesh(mesh.geometry, cap); back.renderOrder = -1; mesh.add(back);
         // Drawing linework: feature edges in black, cut with the part.
         const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), new THREE.LineBasicMaterial({ color: 0x111111, clippingPlanes: [plane], transparent: true }));
         edgeMats.push({ m: edges.material as THREE.LineBasicMaterial, k: k! }); mesh.add(edges);
@@ -74,6 +63,17 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
         const top = mesh.parent && keyOf(mesh.parent.name) ? mesh.parent : mesh;
         if (!parts[k].includes(top)) { parts[k].push(top); base.set(top, top.position.clone()); }
       });
+      // Section caps, built once in the cup's own frame at rest; they ride with their part when it lifts.
+      root.rotation.set(0, 0, 0); root.updateMatrixWorld(true);
+      const style: Record<PartKey, { angle: number; pitch: number }> = {
+        shell: { angle: 45, pitch: 0.0016 }, steel: { angle: -45, pitch: 0.0009 }, lid: { angle: 45, pitch: 0.0022 }, plugs: { angle: -45, pitch: 0.0012 },
+      };
+      (Object.keys(parts) as PartKey[]).forEach((k) => {
+        const ms: THREE.Mesh[] = []; parts[k].forEach((o) => o.traverse((x) => { if ((x as THREE.Mesh).isMesh && !(x as any).isLineSegments) ms.push(x as THREE.Mesh); }));
+        if (!ms.length) return;
+        const sec = buildSection(ms, root, { ...style[k], outline: 2.2 });
+        root.add(sec.group); sections[k] = sec;
+      });
       const env = new THREE.PMREMGenerator(renderer);
       scene.environment = env.fromScene(new (class extends THREE.Scene { constructor() { super(); this.background = new THREE.Color(opts.dark ? 0x3a3f48 : 0xe9ecef); const l = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.position.set(0, 2, 0); l.scale.set(6, .1, 6); this.add(l); } })(), 0.04).texture;
       // Fitting envelope: the cup at rest and fully pulled apart, so the camera never has to move in.
@@ -82,7 +82,7 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
       const env1 = new THREE.Box3().setFromObject(root);
       st.explode = 0; place();
       fitBox.copy(env0).union(env1); c0.copy(env0.getCenter(new THREE.Vector3())); c1.copy(env1.getCenter(new THREE.Vector3()));
-      draw(); res();
+      resize(); res();
     });
   });
 
@@ -91,7 +91,9 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
   const resize = () => {
     W = host.clientWidth; Hh = host.clientHeight; renderer.setSize(W, Hh, false); cam.aspect = W / Hh;
     if (opts.shift) cam.setViewOffset(W, Hh, -W * opts.shift, 0, W, Hh); else cam.clearViewOffset();
-    cam.updateProjectionMatrix(); draw();
+    cam.updateProjectionMatrix();
+    Object.values(sections).forEach((sec) => sec!.lines.forEach((m) => m.resolution.set(W, Hh)));
+    draw();
   };
   function place() {
     // Explode: lid lifts, steel cup rises out of the shell, plugs push out along their own direction.
@@ -108,7 +110,10 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
     local.constant = (1 - st.cut) * 0.3;
     plane.copy(local).applyMatrix4(root.matrixWorld);
     mats.forEach(({ m, k }) => { const a = st.focus && st.focus !== k ? 0.12 : 1; m.opacity = a; m.depthWrite = a > 0.5; });
-    capMats.forEach((m) => { m.opacity = st.cut > 0.01 ? 1 : 0; m.visible = st.cut > 0.01; });
+    (Object.keys(sections) as PartKey[]).forEach((k) => {
+      const g = sections[k]!.group; g.visible = st.cut > 0.98;
+      g.position.y = k === 'lid' ? st.explode * H * 0.38 : k === 'steel' ? st.explode * H * 0.22 : 0;
+    });
     edgeMats.forEach(({ m, k }) => { m.opacity = st.focus && st.focus !== k ? 0.12 : 1; });
     // Fit: distance that keeps the whole envelope (any turn, rest or exploded) inside the view.
     const size = fitBox.isEmpty() ? new THREE.Vector3(.11, H, .11) : fitBox.getSize(new THREE.Vector3());
