@@ -34,7 +34,7 @@ export const calc = [
   { label: 'Radiative heat input', eq: 'Q_in,rad = Q_tot,rad × α = 300 W × 0.2 = 60 W' },
   { label: 'Bottom resistance', eq: 'R_bot = R_PLA + R_Poly + R_St = 27.17 + 636.7 + 0.025 = 664 K/W' },
   { label: 'Conductive heat input', eq: 'Q_in,cond = (T_hp − T_w) / R_bot = 40 K / 664 K/W = 0.060 W' },
-  { label: 'Temperature rise', eq: 'ΔT = Q_in,tot × Δt / (m × c_p) = 60.06 W × 120 s / (0.355 kg × 4186 J/kg·K) = 4.89 °C' },
+  { label: 'Temperature rise', eq: 'ΔT = Q_in,tot × Δt / (m × c_p) = 60.06 W × 120 s / (0.355 kg × 4186 J/kg·K) = 4.85 °C' },  // corrected (report carried 60.6 W, got 4.89); Richard OK'd Dec 6
 ];
 
 // Prediction slides, "Simplifying Assumptions".
@@ -47,7 +47,7 @@ export const assumptions = [
   'Use average steel cup diameter: (0.086 + 0.062)/2 =0.074m',
 ];
 
-export const predicted = 4.89; // °C over 120 s (report)
+export const predicted = 4.85; // °C over 120 s (corrected from the report's 4.89)
 
 // Report, "Physical Test Results".
 export const tests = [
