@@ -12,7 +12,7 @@ export type CupScene = { set: (s: CupState) => void; resize: () => void; setAcce
 const keyOf = (name: string): PartKey | null =>
   /cap/i.test(name) ? 'lid' : /outershell/i.test(name) ? 'shell' : /innermetal/i.test(name) ? 'steel' : /plug/i.test(name) ? 'plugs' : null;
 
-export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; shift?: number; models?: Record<string, string> }): CupScene {
+export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; shift?: number; models?: Record<string, string>; drawing?: boolean }): CupScene {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -32,7 +32,31 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
   const capMats: THREE.MeshBasicMaterial[] = [];
   const edgeMats: { m: THREE.LineBasicMaterial; k: PartKey }[] = [];
   const sections: Partial<Record<PartKey, Section>> = {};
+  let center: { g: THREE.BufferGeometry; ys: number[] } | null = null;
 
+  const outlines: THREE.ShaderMaterial[] = [];
+  const outlineMat = () => {
+    const m = new THREE.ShaderMaterial({
+      uniforms: { px: { value: 1.3 }, res: { value: new THREE.Vector2(1, 1) } },
+      vertexShader: `#include <common>
+        #include <clipping_planes_pars_vertex>
+        uniform float px; uniform vec2 res;
+        void main() {
+          #include <begin_vertex>
+          #include <project_vertex>
+          vec4 cn = projectionMatrix * vec4(normalize(normalMatrix * normal), 0.0);
+          gl_Position.xy += normalize(cn.xy + 1e-6) * px * 2.0 / res * gl_Position.w;
+          #include <clipping_planes_vertex>
+        }`,
+      fragmentShader: `#include <clipping_planes_pars_fragment>
+        void main() {
+          #include <clipping_planes_fragment>
+          gl_FragColor = vec4(0.067, 0.067, 0.067, 1.0);
+        }`,
+      side: THREE.BackSide, clipping: true, clippingPlanes: [plane],
+    });
+    outlines.push(m); return m;
+  };
   const root = new THREE.Group(); scene.add(root);
   const parts: Record<PartKey, THREE.Object3D[]> = { shell: [], lid: [], steel: [], plugs: [] };
   const base = new Map<THREE.Object3D, THREE.Vector3>();
@@ -53,8 +77,14 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
         const src = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
         const fresh = src.map((m) => { const n = m.clone(); n.clippingPlanes = [plane]; n.side = THREE.FrontSide; n.transparent = true; mats.push({ m: n, k: k! }); return n; });
         mesh.material = Array.isArray(mesh.material) ? fresh : fresh[0];
+        if (opts.drawing) {
+          // Drawing style: flat white faces (no shading) and a black outline hull for silhouettes.
+          const flat = new THREE.MeshBasicMaterial({ color: 0xffffff, clippingPlanes: [plane], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+          mesh.material = flat;
+          const hull = new THREE.Mesh(mesh.geometry, outlineMat()); hull.userData.helper = true; mesh.add(hull);
+        }
         // Drawing linework: feature edges in black, cut with the part.
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), new THREE.LineBasicMaterial({ color: 0x111111, clippingPlanes: [plane], transparent: true }));
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, opts.drawing ? 28 : 35), new THREE.LineBasicMaterial({ color: 0x111111, clippingPlanes: [plane], transparent: true }));
         edgeMats.push({ m: edges.material as THREE.LineBasicMaterial, k: k! }); mesh.add(edges);
         // Steel cup shows its brushed side even without a texture.
         if (k === 'steel') fresh.forEach((m) => { m.metalness = 0.9; m.roughness = 0.35; m.color.set(0xb9bec4); });
@@ -69,11 +99,19 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
         shell: { angle: 45, pitch: 0.0016 }, steel: { angle: -45, pitch: 0.0009 }, lid: { angle: 45, pitch: 0.0022 }, plugs: { angle: -45, pitch: 0.0012 },
       };
       (Object.keys(parts) as PartKey[]).forEach((k) => {
-        const ms: THREE.Mesh[] = []; parts[k].forEach((o) => o.traverse((x) => { if ((x as THREE.Mesh).isMesh && !(x as any).isLineSegments) ms.push(x as THREE.Mesh); }));
+        const ms: THREE.Mesh[] = []; parts[k].forEach((o) => o.traverse((x) => { if ((x as THREE.Mesh).isMesh && !(x as any).isLineSegments && !x.userData.helper) ms.push(x as THREE.Mesh); }));
         if (!ms.length) return;
         const sec = buildSection(ms, root, { ...style[k], outline: 2.2 });
         root.add(sec.group); sections[k] = sec;
       });
+      if (opts.drawing) {
+        // Centerline: dash-dot chain line on the cup's axis, as on a section drawing.
+        const top = H * 0.62 + H * 0.38, bot = -H * 0.6, pts: number[] = [];
+        for (let y = bot; y < top; y += 0.018) { pts.push(0, y, 6e-5, 0, Math.min(y + 0.012, top), 6e-5); if (y + 0.015 < top) pts.push(0, y + 0.0145, 6e-5, 0, y + 0.0155, 6e-5); }
+        const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        const cl = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0x111111 })); cl.renderOrder = 4; root.add(cl);
+        center = { g: cg, ys: pts.filter((_, i) => i % 3 === 1) };
+      }
       const env = new THREE.PMREMGenerator(renderer);
       scene.environment = env.fromScene(new (class extends THREE.Scene { constructor() { super(); this.background = new THREE.Color(opts.dark ? 0x3a3f48 : 0xe9ecef); const l = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.position.set(0, 2, 0); l.scale.set(6, .1, 6); this.add(l); } })(), 0.04).texture;
       // Fitting envelope: the cup at rest and fully pulled apart, so the camera never has to move in.
@@ -93,6 +131,7 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
     if (opts.shift) cam.setViewOffset(W, Hh, -W * opts.shift, 0, W, Hh); else cam.clearViewOffset();
     cam.updateProjectionMatrix();
     Object.values(sections).forEach((sec) => sec!.lines.forEach((m) => m.resolution.set(W, Hh)));
+    outlines.forEach((m) => m.uniforms.res.value.set(W, Hh));
     draw();
   };
   function place() {
@@ -114,6 +153,8 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
       const g = sections[k]!.group; g.visible = st.cut > 0.98;
       g.position.y = k === 'lid' ? st.explode * H * 0.38 : k === 'steel' ? st.explode * H * 0.22 : 0;
     });
+    // Centerline runs a little past the parts: grows with the lid as it lifts (whole segments only).
+    if (center) { const lim = H * 0.62 + st.explode * H * 0.38; let n = 0; while (n + 1 < center.ys.length && center.ys[n + 1] <= lim) n += 2; center.g.setDrawRange(0, n); }
     edgeMats.forEach(({ m, k }) => { m.opacity = st.focus && st.focus !== k ? 0.12 : 1; });
     // Fit: distance that keeps the whole envelope (any turn, rest or exploded) inside the view.
     const size = fitBox.isEmpty() ? new THREE.Vector3(.11, H, .11) : fitBox.getSize(new THREE.Vector3());

@@ -27,6 +27,8 @@ export const layers: Layer[] = [
   { id: 'ceramic', part: 'shell', cut: true, name: 'Ceramic fiber insulator', line: 'Ceramic fiber in lower air gap', prop: '' },
   { id: 'steel', part: 'steel', name: 'Stainless steel cup', line: '', prop: 'Stainless Steel Cup (1.5 mm thick) k = 20 W/m·K' },
   { id: 'lid', part: 'lid', name: 'Lid', line: '', prop: '' },
+  // Richard (Dec 7): the four plugs let the team spray the insulation into the cavity. Wording is a draft for his OK.
+  { id: 'plugs', part: null, name: 'Fill plugs', line: 'Ports for spraying the insulation into the cavity', prop: '' },
 ];
 
 // Report, "Prediction Calculation" chain (numbers exactly as written).
