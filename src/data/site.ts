@@ -1,8 +1,7 @@
 // Site-wide facts. Edit here; every page reads from this file.
 export const site = {
   name: 'Richard Townsley',
-  role: 'Mechanical designer. Mechatronics engineer.',
-  tagline: 'Specializing in hardware-software integration.',
+  role: 'Mechanical engineer. UVA 2026.',
   location: 'Charlottesville, VA',
   status: 'Open to mechanical engineering roles',
   email: 'richard.b.townsley@gmail.com',
