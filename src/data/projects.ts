@@ -22,16 +22,6 @@ export const projects: Project[] = [
     thumb: '/renders/mower-guard.png',
   },
   {
-    slug: 'mechatronics',
-    title: 'Mechatronics & Embedded Systems',
-    context: 'Mechatronics coursework',
-    dates: '2025',
-    summary: 'Three Propeller 2 builds: a hands-free valve that detects and clears its own jams from motor current, a stepper vs. servo cam-tracking study, and a multi-core VGA game.',
-    disciplines: ['Circuit design', 'Spin2 firmware', 'Motor control'],
-    model: '/models/board.glb',
-    thumb: '/renders/mechatronics.png',
-  },
-  {
     slug: 'smart-faucet',
     title: 'Hands-Free Faucet Valve',
     context: 'Propeller 2 build',
