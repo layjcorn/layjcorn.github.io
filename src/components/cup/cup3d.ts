@@ -29,6 +29,7 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1);
   const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#fc035d');
   const capMats: THREE.MeshBasicMaterial[] = [];
+  const edgeMats: { m: THREE.LineBasicMaterial; k: PartKey }[] = [];
 
   const root = new THREE.Group(); scene.add(root);
   const parts: Record<PartKey, THREE.Object3D[]> = { shell: [], lid: [], steel: [], plugs: [] };
@@ -51,9 +52,21 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
         const fresh = src.map((m) => { const n = m.clone(); n.clippingPlanes = [plane]; n.side = THREE.FrontSide; n.transparent = true; mats.push({ m: n, k: k! }); return n; });
         mesh.material = Array.isArray(mesh.material) ? fresh : fresh[0];
         // Back faces drawn flat in the accent read as the cut face once the plane slices the part.
-        const cap = new THREE.MeshBasicMaterial({ color: accent, side: THREE.BackSide, clippingPlanes: [plane], transparent: true });
+        // Cut face drawn like a section view on a drawing: white with 45° black hatch lines (screen space).
+        const cap = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, clippingPlanes: [plane], transparent: true });
+        cap.onBeforeCompile = (sh) => {
+          sh.uniforms.hatchPx = { value: 8 * Math.min(devicePixelRatio, 2) };
+          sh.uniforms.lineW = { value: 0.85 * Math.min(devicePixelRatio, 2) };
+          sh.fragmentShader = 'uniform float hatchPx; uniform float lineW;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+            float d = mod(gl_FragCoord.x + gl_FragCoord.y, hatchPx);
+            float ink = 1.0 - smoothstep(lineW - 0.6, lineW + 0.6, min(d, hatchPx - d));
+            gl_FragColor.rgb = mix(vec3(1.0), vec3(0.067), ink);`);
+        };
         capMats.push(cap);
         const back = new THREE.Mesh(mesh.geometry, cap); back.renderOrder = -1; mesh.add(back);
+        // Drawing linework: feature edges in black, cut with the part.
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), new THREE.LineBasicMaterial({ color: 0x111111, clippingPlanes: [plane], transparent: true }));
+        edgeMats.push({ m: edges.material as THREE.LineBasicMaterial, k: k! }); mesh.add(edges);
         // Steel cup shows its brushed side even without a texture.
         if (k === 'steel') fresh.forEach((m) => { m.metalness = 0.9; m.roughness = 0.35; m.color.set(0xb9bec4); });
         // On white pages the white lid would vanish into the page: tone it a shade down.
@@ -96,6 +109,7 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
     plane.copy(local).applyMatrix4(root.matrixWorld);
     mats.forEach(({ m, k }) => { const a = st.focus && st.focus !== k ? 0.12 : 1; m.opacity = a; m.depthWrite = a > 0.5; });
     capMats.forEach((m) => { m.opacity = st.cut > 0.01 ? 1 : 0; m.visible = st.cut > 0.01; });
+    edgeMats.forEach(({ m, k }) => { m.opacity = st.focus && st.focus !== k ? 0.12 : 1; });
     // Fit: distance that keeps the whole envelope (any turn, rest or exploded) inside the view.
     const size = fitBox.isEmpty() ? new THREE.Vector3(.11, H, .11) : fitBox.getSize(new THREE.Vector3());
     const rad = Math.hypot(size.x, size.z) / 2, half = size.y / 2 + rad * Math.sin(st.tilt);
@@ -111,7 +125,7 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
     ready,
     resize,
     set: (s) => { st = { ...st, ...s }; draw(); },
-    setAccent: (c) => { accent.set(c); capMats.forEach((m) => m.color.set(c)); draw(); },
+    setAccent: (c) => { accent.set(c); draw(); },
     anchor: (k) => {
       const o = parts[k][0]; if (!o) return null;
       const b = new THREE.Box3().setFromObject(o), p = new THREE.Vector3((b.max.x + b.min.x) / 2, b.max.y, (b.max.z + b.min.z) / 2);
