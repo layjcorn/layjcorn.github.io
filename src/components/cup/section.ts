@@ -92,7 +92,7 @@ const hatchMat = (angleDeg: number, pitch: number) => new THREE.ShaderMaterial({
       float s = dot(vP, vec2(cos(ang), sin(ang))) / pitch;
       float d = min(fract(s), 1.0 - fract(s));   // 0 on a line, .5 between lines
       float w = fwidth(s);                      // one pixel in hatch units
-      float line = 1.0 - smoothstep(w * 0.55, w * 1.35, d);  // ~1 px line, anti-aliased
+      float line = 0.85 * (1.0 - smoothstep(w * 0.35, w * 1.1, d));  // ~1 px line, anti-aliased
       gl_FragColor = vec4(mix(vec3(1.0), ink, line), 1.0);
     }`,
   transparent: true,

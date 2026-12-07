@@ -8,6 +8,8 @@ import { title, meta, lead, constraints, inputs, layers, calc, assumptions, test
 import '@fontsource/chakra-petch/500';
 import '@fontsource/chakra-petch/700';
 import '@fontsource/big-shoulders-display/800';
+import '@fontsource/ibm-plex-sans-condensed/600';
+import '@fontsource/share-tech-mono/400';
 interface Props { v: 'a' | 'b' | 'c' }
 const { v } = Astro.props;
 const states: Record<string, object> = {
@@ -160,8 +162,14 @@ const tags = [
     const sw = document.createElement('div'); sw.className = 'palsw';
     sw.innerHTML = Object.entries(PALS).map(([k, P]) => `<button type="button" data-k="${k}"><i style="background:${P.grad ? `linear-gradient(90deg,${P.grad.join(',')})` : P.accent}"></i>${P.name}</button>`).join('');
     sw.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { location.hash = b.dataset.k!; applyPal(b.dataset.k!); } });
-    // Round 5: Racing green picked, so the switcher is no longer shown.
     applyPal('black');  // Round 6: page colour black
+    // Round 7 mock-only: header font switcher (title + section headings).
+    const FONTS: Record<string, string> = { ransom: 'Ransom + B612 Mono (site)', b612: 'B612 Mono (project pages)', plex: 'IBM Plex Sans Condensed', stm: 'Share Tech Mono' };
+    const fsw = document.createElement('div'); fsw.className = 'palsw';
+    fsw.innerHTML = Object.entries(FONTS).map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join('');
+    const setFont = (k: string) => { if (!(k in FONTS)) k = 'ransom'; H.dataset.font = k; fsw.querySelectorAll<HTMLElement>('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); };
+    fsw.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { location.hash = b.dataset.k!; setFont(b.dataset.k!); } });
+    document.body.appendChild(fsw); setFont(location.hash.slice(1));
   }
   const fancy = matchMedia('(min-width: 900px)').matches;
   const models = (window as any).__MODELS;
@@ -314,8 +322,15 @@ const tags = [
   .v-b .card-h, .v-b .calc li:last-child .c-eq { }
   :global(html[data-pal=heat]) .v-b .ttl { }
   .v-b .ttl { font-size: clamp(2.2rem, 4.4vw, 5rem); }
+  :global(html[data-font=b612]) .v-b { --tf: 'B612 Mono', monospace; --tw: 700; --tt: .02em; }
+  :global(html[data-font=b612]) .v-b .ttl { font-size: clamp(2rem, 3.6vw, 3.8rem); line-height: 1.05; }
+  :global(html[data-font=plex]) .v-b { --tf: 'IBM Plex Sans Condensed', sans-serif; --tw: 600; --tt: 0; --hf: 'IBM Plex Sans Condensed', sans-serif; }
+  :global(html[data-font=plex]) .v-b .ttl { line-height: 1; }
+  :global(html[data-font=stm]) .v-b { --tf: 'Share Tech Mono', monospace; --tw: 400; --tt: .01em; --hf: 'Share Tech Mono', monospace; }
+  :global(html[data-font=stm]) .v-b .ttl { line-height: 1.02; }
+  :global(html[data-font=stm]) .v-b .sec-h, :global(html[data-font=stm]) .v-b .sub-h { font-weight: 400; }
   .stage-b { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) 18rem; gap: 2rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
-  .hb-stage { height: calc(100svh - 4rem); margin-top: 4rem; position: relative; }
+  .hb-stage { height: 100svh; position: relative; }
   .sec-label { position: absolute; left: 50%; bottom: 1.2rem; transform: translateX(-50%); font-family: 'B612 Mono', monospace; font-size: .85rem; letter-spacing: .08em; border-bottom: 1px solid var(--ink); padding-bottom: .15rem; pointer-events: none; }
   .tags { display: flex; flex-direction: column; gap: 1rem; width: 18rem; pointer-events: none; }
   .tag { position: relative; padding: .2rem 0 .2rem .9rem; }

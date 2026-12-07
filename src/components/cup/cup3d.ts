@@ -33,11 +33,12 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
   const edgeMats: { m: THREE.LineBasicMaterial; k: PartKey }[] = [];
   const sections: Partial<Record<PartKey, Section>> = {};
   let center: { g: THREE.BufferGeometry; ys: number[] } | null = null;
+  let clObj: THREE.Object3D | null = null;
 
   const outlines: THREE.ShaderMaterial[] = [];
   const outlineMat = () => {
     const m = new THREE.ShaderMaterial({
-      uniforms: { px: { value: 1.3 }, res: { value: new THREE.Vector2(1, 1) } },
+      uniforms: { px: { value: 0.75 }, res: { value: new THREE.Vector2(1, 1) } },
       vertexShader: `#include <common>
         #include <clipping_planes_pars_vertex>
         uniform float px; uniform vec2 res;
@@ -96,12 +97,12 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
       // Section caps, built once in the cup's own frame at rest; they ride with their part when it lifts.
       root.rotation.set(0, 0, 0); root.updateMatrixWorld(true);
       const style: Record<PartKey, { angle: number; pitch: number }> = {
-        shell: { angle: 45, pitch: 0.0016 }, steel: { angle: -45, pitch: 0.0009 }, lid: { angle: 45, pitch: 0.0022 }, plugs: { angle: -45, pitch: 0.0012 },
+        shell: { angle: 45, pitch: 0.0018 }, steel: { angle: -45, pitch: 0.0011 }, lid: { angle: 45, pitch: 0.0022 }, plugs: { angle: -45, pitch: 0.0014 },
       };
       (Object.keys(parts) as PartKey[]).forEach((k) => {
         const ms: THREE.Mesh[] = []; parts[k].forEach((o) => o.traverse((x) => { if ((x as THREE.Mesh).isMesh && !(x as any).isLineSegments && !x.userData.helper) ms.push(x as THREE.Mesh); }));
         if (!ms.length) return;
-        const sec = buildSection(ms, root, { ...style[k], outline: 2.2 });
+        const sec = buildSection(ms, root, { ...style[k], outline: k === 'steel' ? 0.9 : 1.2 });
         root.add(sec.group); sections[k] = sec;
       });
       if (opts.drawing) {
@@ -109,7 +110,7 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
         const top = H * 0.62 + H * 0.38, bot = -H * 0.6, pts: number[] = [];
         for (let y = bot; y < top; y += 0.018) { pts.push(0, y, 6e-5, 0, Math.min(y + 0.012, top), 6e-5); if (y + 0.015 < top) pts.push(0, y + 0.0145, 6e-5, 0, y + 0.0155, 6e-5); }
         const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-        const cl = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0x111111 })); cl.renderOrder = 4; root.add(cl);
+        const cl = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0x111111 })); cl.renderOrder = 4; clObj = cl;
         center = { g: cg, ys: pts.filter((_, i) => i % 3 === 1) };
       }
       const env = new THREE.PMREMGenerator(renderer);
@@ -119,12 +120,13 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
       st.explode = 1; place(); root.updateMatrixWorld(true);
       const env1 = new THREE.Box3().setFromObject(root);
       st.explode = 0; place();
-      fitBox.copy(env0).union(env1); c0.copy(env0.getCenter(new THREE.Vector3())); c1.copy(env1.getCenter(new THREE.Vector3()));
+      if (clObj) root.add(clObj); // centerline joins after fitting so it never counts toward the cup's size
+      fitRest.copy(env0); fitBox.copy(env0).union(env1); c0.copy(env0.getCenter(new THREE.Vector3())); c1.copy(env1.getCenter(new THREE.Vector3()));
       resize(); res();
     });
   });
 
-  const fitBox = new THREE.Box3(), c0 = new THREE.Vector3(), c1 = new THREE.Vector3();
+  const fitRest = new THREE.Box3(), fitBox = new THREE.Box3(), c0 = new THREE.Vector3(), c1 = new THREE.Vector3();
   let W = 1, Hh = 1, st: Required<CupState> = { turn: 0, tilt: 0.18, cut: 0, explode: 0, focus: null, zoom: 1 };
   const resize = () => {
     W = host.clientWidth; Hh = host.clientHeight; renderer.setSize(W, Hh, false); cam.aspect = W / Hh;
@@ -156,14 +158,22 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
     // Centerline runs a little past the parts: grows with the lid as it lifts (whole segments only).
     if (center) { const lim = H * 0.62 + st.explode * H * 0.38; let n = 0; while (n + 1 < center.ys.length && center.ys[n + 1] <= lim) n += 2; center.g.setDrawRange(0, n); }
     edgeMats.forEach(({ m, k }) => { m.opacity = st.focus && st.focus !== k ? 0.12 : 1; });
-    // Fit: distance that keeps the whole envelope (any turn, rest or exploded) inside the view.
-    const size = fitBox.isEmpty() ? new THREE.Vector3(.11, H, .11) : fitBox.getSize(new THREE.Vector3());
+    // Fit to the cup as it is now (rest box, grown upward by the lid's lift) and aim at its centre,
+    // so the cup always sits in the vertical middle and fills the view before it expands.
+    const r0 = fitRest.isEmpty() ? new THREE.Box3(new THREE.Vector3(-.055, -H / 2, -.055), new THREE.Vector3(.055, H / 2, .055)) : fitRest;
+    const size = r0.getSize(new THREE.Vector3()); const lift = st.explode * H * 0.38; size.y += lift;
     const rad = Math.hypot(size.x, size.z) / 2, half = size.y / 2 + rad * Math.sin(st.tilt);
     const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), th = tv * cam.aspect;
-    const R = (Math.max(half / tv, rad / th) * 1.05 + rad * 0.5) / st.zoom;
-    const aim = c0.clone().lerp(c1, st.explode);
+    const R = (Math.max(half / tv, rad / th) * 1.24 + rad * 0.5) / st.zoom;
+    const aim = r0.getCenter(new THREE.Vector3()); aim.y += lift / 2;
     cam.position.set(aim.x, aim.y + Math.sin(st.tilt) * R, aim.z + Math.cos(st.tilt) * R);
     cam.lookAt(aim);
+    // Optical centring: project the current envelope and pan so its screen extent is centred vertically.
+    cam.updateMatrixWorld(); 
+    const bx = r0.clone(); bx.max.y += lift; let lo = Infinity, hi = -Infinity;
+    for (const x of [bx.min.x, bx.max.x]) for (const y of [bx.min.y, bx.max.y]) for (const z of [bx.min.z, bx.max.z]) { const q = new THREE.Vector3(x, y, z).project(cam); lo = Math.min(lo, q.y); hi = Math.max(hi, q.y); }
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(((lo + hi) / 2) * R * tv);
+    cam.position.add(up); aim.add(up); cam.lookAt(aim);
     renderer.render(scene, cam);
   }
   addEventListener('resize', resize); resize();
