@@ -42,7 +42,7 @@ export const projects: Project[] = [
     thumb: '/renders/mechatronics.png',
   },
   {
-    slug: 'stanley-cup',
+    slug: 'insulated-cup',
     title: 'Insulated Cup Design',
     context: 'Team Echo, team of six',
     dates: 'Spring 2026',

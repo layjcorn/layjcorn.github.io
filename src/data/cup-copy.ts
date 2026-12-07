@@ -1,4 +1,4 @@
-// Stanley Cup page copy. Every line is verbatim from the team's slides or final report
+// Insulated Cup Design page copy. Every line is verbatim from the team's slides or final report
 // (typos fixed only where marked FIXED). Nothing here is written fresh.
 export const title = 'Insulated Cup Design';              // Richard's pick (Dec 6)
 export const meta = 'Team Echo, team of six, Spring 2026';  // team from slide 1; term from report date

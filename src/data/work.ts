@@ -48,8 +48,9 @@ export const work: Work[] = [
   },
   {
     slug: 'insulated-cup', tier: 2,
-    title: 'Insulated Cup', org: 'Group ECHO', dates: '',
+    title: 'Insulated Cup Design', org: 'Team Echo, team of six', dates: 'Spring 2026',
     summary: '',
+    href: '/projects/insulated-cup/',
   },
   {
     slug: 'to-go-ambassador', tier: 2,

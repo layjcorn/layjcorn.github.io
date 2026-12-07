@@ -1,0 +1,143 @@
+---
+// Insulated Cup Design (Team Echo). Copy is verbatim from the team's slides and final report
+// (src/data/cup-copy.ts). The hero is a live section drawing of Richard's CAD model: it stays
+// cut in half, facing front, and the lid and steel cup lift out as you scroll, then it holds.
+// The chart is drawn from the competition-day spreadsheet (src/data/cup-run.json).
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+import { title, meta, lead, constraints, inputs, layers, calc, assumptions, tests, takeaway, lesson } from '../../data/cup-copy';
+// Hero labels, top to bottom.
+const tags = ['shell', 'foil', 'foam', 'ceramic', 'plugs', 'steel', 'lid'].map((id) => layers.find((l) => l.id === id)!);
+---
+<ProjectSheet slug="insulated-cup" description={lead} bare>
+  <section class="run" aria-label={title}>
+    <div class="stage">
+      <div>
+        <h1 class="ttl display">{title.toUpperCase()}</h1>
+        <p class="meta">{meta}</p>
+      </div>
+      <div class="cup-stage" id="cupStage"><span class="sec-label">SECTION A–A</span></div>
+      <ul class="tags">
+        {tags.map((l) => <li><b>{l.name}</b>{l.line && <span>{l.line}</span>}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="brief">
+    <div class="col">
+      <p class="lead">{lead}</p>
+      <div class="brief-grid">
+        <div>
+          <h2 class="sec-h">DESIGN CONSIDERATIONS</h2>
+          <ul class="list">{constraints.map((c) => <li>{c}</li>)}</ul>
+        </div>
+        <div>
+          <h2 class="sec-h">SYSTEM INPUTS</h2>
+          <ul class="list">{inputs.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="col calc-s">
+    <h2 class="sec-h big">PREDICTION</h2>
+    <ol class="calc">
+      {calc.map((c) => <li><span class="c-l">{c.label}</span><span class="c-eq">{c.eq}</span></li>)}
+    </ol>
+    <details class="fx"><summary>Simplifying assumptions</summary><ul class="list">{assumptions.map((a) => <li>{a}</li>)}</ul></details>
+  </section>
+
+  <section class="col result-s">
+    <h2 class="sec-h big">COMPETITION DAY</h2>
+    <svg id="runChart" class="run-chart" role="img" aria-label="Measured water temperature rise over 200 seconds, Team Echo against the other teams"></svg>
+    <p class="quote">{takeaway}</p>
+    <h3 class="sub-h">PHYSICAL TESTS</h3>
+    <ul class="tests">{tests.map((t) => <li><span>{t.name}</span><span class="res">Pass</span></li>)}</ul>
+    <p class="quote">{lesson}</p>
+  </section>
+</ProjectSheet>
+
+<script>
+  import { makeCup, type CupScene } from '../../components/cup/cup3d';
+  import { drawRun } from '../../components/cup/chart';
+  const H = document.documentElement;
+  H.classList.add('cup-page');
+  H.style.setProperty('--accent', '#111111');
+  const HEAT = ['#ffc02e', '#f2551c', '#c4004f']; // chart line only
+
+  const chart = document.querySelector<SVGSVGElement>('#runChart')!;
+  drawRun(chart, { w: 900, h: 400, others: true, predict: false, grad: HEAT });
+
+  // Phones get a plain scroll: no 3D, no pinned hero.
+  const fancy = matchMedia('(min-width: 900px)').matches;
+  const run = document.querySelector<HTMLElement>('.run')!;
+  if (fancy) {
+    const sc: CupScene = makeCup(document.getElementById('cupStage')!, { src: '/models/cup/cup.glb', models: (window as any).__MODELS, drawing: true });
+    let p = 0;
+    const ease = (a: number, b: number) => { const k = Math.min(1, Math.max(0, (p - a) / (b - a))); return k * k * (3 - 2 * k); };
+    // Opens over the first ~55% of the hero's scroll, then holds open before the page moves on.
+    let cur = 0;
+    const loop = () => {
+      const r = run.getBoundingClientRect(); p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      cur += (ease(0.05, 0.55) - cur) * 0.08;
+      sc.set({ turn: 0, tilt: 0.1, cut: 1, explode: cur });
+      H.classList.toggle('hdr-on', r.bottom < innerHeight - 1); // rule and fill return as soon as the hero starts to leave
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  } else H.classList.add('hdr-on');
+</script>
+
+<style>
+  /* Header stays on the hero without its rule or fill; both return once the hero is passed. */
+  :global(html.cup-page header) { position: fixed !important; left: 0; right: 0; top: 0; z-index: 60; background: transparent !important; border-color: transparent !important; transition: background .3s, border-color .3s; }
+  :global(html.cup-page.hdr-on header) { background: var(--paper) !important; border-color: var(--ink) !important; }
+
+  .run { height: 320vh; }
+  .stage { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) 18rem; gap: 2rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
+  .ttl { font-size: clamp(2.2rem, 4.4vw, 5rem); max-width: 12ch; }
+  .meta { font-family: 'B612 Mono', monospace; font-size: .8rem; text-transform: uppercase; margin-top: 1.1rem; color: var(--steel); }
+  .cup-stage { height: 100svh; position: relative; }
+  .cup-stage :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  .sec-label { position: absolute; left: 50%; bottom: 1.2rem; transform: translateX(-50%); font-family: 'B612 Mono', monospace; font-size: .85rem; letter-spacing: .08em; border-bottom: 1px solid var(--ink); padding-bottom: .15rem; pointer-events: none; }
+  .tags { display: flex; flex-direction: column; gap: 1rem; }
+  .tags li { border-left: 3px solid var(--ink); padding: .2rem 0 .2rem .9rem; }
+  .tags b { display: block; font-family: 'B612 Mono', monospace; font-size: .82rem; text-transform: uppercase; }
+  .tags span { display: block; font-size: .92rem; line-height: 1.45; color: var(--steel); margin-top: .15rem; }
+
+  .lead { font-size: 1.2rem; line-height: 1.7; }
+  .sec-h { font-family: 'B612 Mono', monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 1.1rem; margin-bottom: 1rem; }
+  .sec-h.big { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+  .sub-h { font-family: 'B612 Mono', monospace; font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; margin: 3rem 0 1rem; }
+  .list { border-top: 1px solid var(--ink); }
+  .list li { padding: .8rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.5; }
+  .brief { padding-block: 4.5rem 4rem; background: linear-gradient(to bottom, var(--paper), var(--sheet) 8rem, var(--sheet) calc(100% - 5rem), var(--paper)); }
+  .brief .lead { margin-bottom: 3rem; }
+  .brief-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; }
+  .calc-s { padding-top: 4rem; }
+  .calc { margin-top: 1.5rem; border-top: 1px solid var(--ink); }
+  .calc li { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .c-l { font-family: 'B612 Mono', monospace; font-size: .78rem; text-transform: uppercase; color: var(--steel); }
+  .c-eq { font-family: 'B612 Mono', monospace; font-size: .95rem; }
+  .calc li:last-child .c-eq { font-weight: 700; }
+  .fx { border-bottom: 1px solid var(--rule); margin-top: 1rem; }
+  .fx summary { cursor: pointer; list-style: none; padding: .85rem 0; font-family: 'B612 Mono', monospace; font-size: .78rem; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .fx summary::-webkit-details-marker { display: none; }
+  .fx summary::after { content: '+'; }
+  .fx[open] summary::after { content: '−'; }
+  .result-s { padding-block: 4.5rem 3rem; }
+  .run-chart { width: 100%; margin-top: 1.5rem; }
+  .quote { font-size: 1.2rem; line-height: 1.65; margin-top: 2rem; }
+  .tests { border-top: 1px solid var(--ink); }
+  .tests li { display: flex; justify-content: space-between; padding: .75rem 0; border-bottom: 1px solid var(--rule); }
+  .res { font-family: 'B612 Mono', monospace; font-size: .85rem; text-transform: uppercase; }
+
+  @media (max-width: 899px) {
+    .run { height: auto; }
+    .stage { position: relative; height: auto; grid-template-columns: 1fr; padding-block: 6rem 3rem; }
+    .cup-stage { display: none; }
+    .brief-grid { grid-template-columns: 1fr; }
+    .calc li { grid-template-columns: 1fr; gap: .3rem; }
+    .c-eq { overflow-wrap: anywhere; }
+    :global(html.cup-page header) { background: var(--paper) !important; border-color: var(--ink) !important; }
+  }
+</style>

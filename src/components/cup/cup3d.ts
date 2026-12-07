@@ -161,7 +161,9 @@ export function makeCup(host: HTMLElement, opts: { src: string; dark?: boolean; 
     // Fit to the cup as it is now (rest box, grown upward by the lid's lift) and aim at its centre,
     // so the cup always sits in the vertical middle and fills the view before it expands.
     const r0 = fitRest.isEmpty() ? new THREE.Box3(new THREE.Vector3(-.055, -H / 2, -.055), new THREE.Vector3(.055, H / 2, .055)) : fitRest;
-    const size = r0.getSize(new THREE.Vector3()); const lift = st.explode * H * 0.38; size.y += lift;
+    // Distance is fixed for the fully opened cup, so the scale never changes while it opens;
+    // only the aim follows the current envelope so the cup stays vertically centred.
+    const size = r0.getSize(new THREE.Vector3()); const lift = st.explode * H * 0.38; size.y += H * 0.38;
     const rad = Math.hypot(size.x, size.z) / 2, half = size.y / 2 + rad * Math.sin(st.tilt);
     const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), th = tv * cam.aspect;
     const R = (Math.max(half / tv, rad / th) * 1.24 + rad * 0.5) / st.zoom;
