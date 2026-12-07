@@ -135,22 +135,48 @@ const tags = [
   H.classList.add('cup-page', `cup-${v}`);
   const ACC = { a: '#ffb02e', b: '#7d4cc9', c: '#ff4d2e' }[v];
   H.style.setProperty('--accent', ACC);
+  // Mock-only palette switcher (round 3): each option sets the accent, the cut-face colour and the line.
+  const PALS: Record<string, { name: string; accent: string; cut: string; grad?: string[] }> = {
+    green: { name: 'Green', accent: '#1f8a4c', cut: '#1f8a4c' },
+    heat: { name: 'Heat gradient', accent: '#e8430f', cut: '#f2551c', grad: ['#ffc02e', '#f2551c', '#c4004f'] },
+    teal: { name: 'Steel teal', accent: '#0f7c8c', cut: '#13889a' },
+    purple: { name: 'Purple (round 2)', accent: '#7d4cc9', cut: '#7d4cc9' },
+  };
+  const pal = { key: 'green', onChange: (_c: string) => {}, redraw: () => {} };
+  const applyPal = (k: string) => {
+    const P = PALS[k] ?? PALS.green; pal.key = k in PALS ? k : 'green';
+    H.style.setProperty('--accent', P.accent);
+    H.style.setProperty('--grad', P.grad ? `linear-gradient(to bottom, ${P.grad.join(', ')})` : P.accent);
+    H.style.setProperty('--grad-x', P.grad ? `linear-gradient(to right, ${P.grad.join(', ')})` : P.accent);
+    H.dataset.pal = pal.key;
+    (window as any).__cupGrad = P.grad ?? null;
+    pal.onChange(P.cut); pal.redraw();
+    document.querySelectorAll<HTMLElement>('.palsw button').forEach((b) => b.classList.toggle('on', b.dataset.k === pal.key));
+  };
+  if (v === 'b') {
+    const sw = document.createElement('div'); sw.className = 'palsw';
+    sw.innerHTML = Object.entries(PALS).map(([k, P]) => `<button type="button" data-k="${k}"><i style="background:${P.grad ? `linear-gradient(90deg,${P.grad.join(',')})` : P.accent}"></i>${P.name}</button>`).join('');
+    sw.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { location.hash = b.dataset.k!; applyPal(b.dataset.k!); } });
+    document.body.appendChild(sw);
+    applyPal(location.hash.slice(1) || 'green');
+  }
   const fancy = matchMedia('(min-width: 900px)').matches;
   const models = (window as any).__MODELS;
   const SRC = '/models/cup/cup.glb';
   if (v === 'a') startHeatBloom();
 
   const chart = document.querySelector<SVGSVGElement>('#runChart');
-  if (chart) drawRun(chart, { w: 900, h: 400, others: true });
+  const drawMain = () => chart && drawRun(chart, { w: 900, h: 400, others: true, predict: false, grad: (window as any).__cupGrad });
+  drawMain(); pal.redraw = drawMain; if (v === 'b') applyPal(pal.key);
 
   // Idle sway on top of whatever state the scroll asks for.
   const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-  function animate(sc: CupScene, get: () => Record<string, number | string | null>) {
+  function animate(sc: CupScene, get: () => Record<string, number | string | null>, sway = true) {
     const w0 = get(); let cur: Record<string, number> = { turn: (w0.turn as number) ?? 0, tilt: (w0.tilt as number) ?? 0.18, cut: (w0.cut as number) ?? 0, explode: (w0.explode as number) ?? 0 };
     const loop = (now: number) => {
       const want = get(), t = now / 1000;
       for (const k of ['turn', 'tilt', 'cut', 'explode']) cur[k] = lerp(cur[k] ?? 0, (want[k] as number) ?? (k === 'tilt' ? 0.18 : 0), 0.08);
-      sc.set({ ...cur, turn: cur.turn + Math.sin(t * 0.6) * 0.06, focus: (want.focus as any) ?? null });
+      sc.set({ ...cur, turn: cur.turn + (sway ? Math.sin(t * 0.6) * 0.06 : 0), focus: (want.focus as any) ?? null });
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -167,22 +193,13 @@ const tags = [
     if (v === 'b') {
       const run = document.querySelector<HTMLElement>('.run-b')!;
       const sc = makeCup(document.getElementById('cupB')!, { src: SRC, models });
-      const tagsEl = [...document.querySelectorAll<HTMLElement>('.tag')];
       let p = 0;
       const prog = () => { const r = run.getBoundingClientRect(); p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); return p; };
-      // The hero only ever shows the half section. Scrolling turns it, then pulls the parts apart.
+      // Half section, always square to the viewer. Scrolling only pulls the parts apart.
       const ease = (a: number, b: number) => { const k = Math.min(1, Math.max(0, (p - a) / (b - a))); return k * k * (3 - 2 * k); };
-      animate(sc, () => { prog(); return { turn: 0.55 - ease(0, 0.4) * 0.85, tilt: 0.14 + ease(0.45, 0.85) * 0.08, cut: 1, explode: ease(0.45, 0.85) }; });
-      const place = () => {
-        prog();
-        tagsEl.forEach((el) => {
-          const on = p >= +el.dataset.at!;
-          el.classList.toggle('on', on);
-        });
-        requestAnimationFrame(place);
-      };
-      sc.ready.then(place);
-      hdrOn = () => run.getBoundingClientRect().bottom < innerHeight * 0.5;
+      animate(sc, () => { prog(); return { turn: 0, tilt: 0.1, cut: 1, explode: ease(0.08, 0.8) }; }, false);
+      pal.onChange = (c) => sc.setAccent(c); sc.ready.then(() => applyPal(pal.key));
+      hdrOn = () => run.getBoundingClientRect().bottom < 64;
     }
     if (v === 'c') {
       const run = document.querySelector<HTMLElement>('.run-c')!;
@@ -284,13 +301,22 @@ const tags = [
 
   /* ---------- B: Cutaway ---------- */
   .v-b { --tf: var(--font-display); --brief-bg: linear-gradient(to bottom, var(--paper), var(--sheet) 8rem, var(--sheet) calc(100% - 5rem), var(--paper)); }
-  .run-b { height: 420vh; }
+  .run-b { height: 260vh; }
+  /* Header stays on the hero, without its rule or fill; both come back once the hero is passed. */
+  :global(html.cup-b header) { transform: none !important; background: transparent !important; border-color: transparent !important; transition: background .3s, border-color .3s; }
+  :global(html.cup-b.hdr-on header) { background: var(--paper) !important; border-color: var(--ink) !important; }
+  :global(.palsw) { position: fixed; left: 1rem; bottom: 1rem; z-index: 95; display: flex; flex-wrap: wrap; gap: .4rem; font: 12px 'B612 Mono', monospace; }
+  :global(.palsw button) { display: flex; align-items: center; gap: .5rem; padding: .5rem .85rem; border-radius: 99px; background: #111; color: #fff; }
+  :global(.palsw button.on) { outline: 2px solid #111; outline-offset: 2px; background: #fff; color: #111; }
+  :global(.palsw i) { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .v-b .card-h, .v-b .calc li:last-child .c-eq { }
+  :global(html[data-pal=heat]) .v-b .ttl { }
   .v-b .ttl { font-size: clamp(2.2rem, 4.4vw, 5rem); }
   .stage-b { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) 18rem; gap: 2rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
-  .hb-stage { height: 100svh; }
+  .hb-stage { height: calc(100svh - 4rem); margin-top: 4rem; }
   .tags { display: flex; flex-direction: column; gap: 1rem; width: 18rem; pointer-events: none; }
-  .tag { opacity: 0; transform: translateX(14px); transition: opacity .45s, transform .45s; border-left: 3px solid var(--accent); padding: .2rem 0 .2rem .9rem; }
-  .tag.on { opacity: 1; transform: none; }
+  .tag { position: relative; padding: .2rem 0 .2rem .9rem; }
+  .tag::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--grad, var(--accent)); }
   .tag b { display: block; font-family: 'B612 Mono', monospace; font-size: .82rem; text-transform: uppercase; }
   .tag span { display: block; font-size: .92rem; line-height: 1.45; color: var(--steel); margin-top: .15rem; }
 
