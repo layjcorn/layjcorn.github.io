@@ -63,7 +63,7 @@ import '@fontsource/major-mono-display';
   const $ = (id: string) => document.getElementById(id)!;
   const fmt = (v: number) => Math.round(v).toLocaleString('en-US');
   function frame() {
-    if (!st) { H.classList.add('hdr-on'); return; }
+    if (!st) return;
     const r = run.getBoundingClientRect(), span = r.height - innerHeight;
     const p = Math.min(1, Math.max(0, -r.top / span)), i = Math.round(p * 1000);
     st.set(p); placeAps(i);
@@ -71,7 +71,6 @@ import '@fontsource/major-mono-display';
     $('rth').textContent = `${Math.round(data.kepler.theta[Math.min(data.kepler.theta.length - 1, Math.round(i / 5))])}°`;
     const k = p < 0.1 ? 0 : Math.min(4, 1 + Math.floor((p - 0.1) / 0.225));
     panels.forEach((el) => el.classList.toggle('on', +el.dataset.k! === k));
-    H.classList.toggle('hdr-on', k > 0 || r.top < -span || innerWidth < 900);
   }
   addEventListener('scroll', frame, { passive: true }); frame();
 </script>
@@ -81,9 +80,8 @@ import '@fontsource/major-mono-display';
   :global(html.space-page) { --paper: #04050b; --sheet: #0d1120; --ink: #e9ecf4; --steel: #9aa3b8; --rule: rgba(233, 236, 244, .16); --accent-text: color-mix(in srgb, var(--accent) 80%, #fff); background: #04050b; color: var(--ink); }
   /* The moving gradient sits behind the whole page, fixed to the viewport. */
   :global(html.space-page body) { background: var(--bloom), #04050b; background-attachment: fixed; color: var(--ink); }
-  /* Header: hidden on the hero, then slides in see-through (as on the game page). */
-  :global(html.space-page header) { position: fixed !important; left: 0; right: 0; top: 0; z-index: 60; transform: translateY(-101%); transition: transform .35s ease; background: transparent !important; border: 0 !important; }
-  :global(html.space-page.hdr-on header) { transform: none; }
+  /* Header: see-through and always visible, hero included. */
+  :global(html.space-page header) { position: fixed !important; left: 0; right: 0; top: 0; z-index: 60; background: transparent !important; border: 0 !important; }
   /* Footer matches the header: see-through, no rule. */
   :global(html.space-page footer) { background: transparent !important; border: 0 !important; }
   :global(html.space-page footer .wrap) { max-width: none; margin: 0; padding-inline: max(1.25rem, 4vw); min-height: 4rem; font-size: 0.9rem; column-gap: 2rem; padding-block: 0; }

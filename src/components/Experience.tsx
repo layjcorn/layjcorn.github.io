@@ -50,7 +50,7 @@ function Row({ r, first, setRef }: { r: Role; first: boolean; setRef: (n: HTMLLI
         <ul className="mt-3 max-w-[64ch] space-y-1.5">
           {r.points.map((pt) => <li key={pt}>{pt}</li>)}
         </ul>
-        {r.link && <a className="link mt-3 inline-block font-medium" href={r.link.href}>{r.link.label}</a>}
+        {r.link && <a className="link mt-3 inline-block font-medium" href={r.link.href} {...(r.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{r.link.label}</a>}
       </div>
     </li>
   );
@@ -67,8 +67,9 @@ export default function Experience({ roles }: { roles: Role[] }) {
     const el = list.current;
     if (!el) return;
     const measure = () => {
-      const top0 = el.getBoundingClientRect().top;
-      const tops = rows.current.filter(Boolean).map((n) => n!.getBoundingClientRect().top - top0);
+      // offsetTop, not getBoundingClientRect: the homepage scales <main> while
+      // the hero dissolves, and a scaled measurement put the line off the dots.
+      const tops = rows.current.filter(Boolean).map((n) => n!.offsetTop);
       const next: Seg[] = [];
       for (let i = 0; i < tops.length - 1; i++) next.push({ start: tops[i] + 22, end: tops[i + 1] + 2 });
       setSegs(next);
@@ -76,7 +77,10 @@ export default function Experience({ roles }: { roles: Role[] }) {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    rows.current.forEach((n) => n && ro.observe(n));
+    document.fonts?.ready.then(measure);
+    addEventListener('load', measure);
+    return () => { ro.disconnect(); removeEventListener('load', measure); };
   }, [roles.length]);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ['start 75%', 'end 55%'] });
