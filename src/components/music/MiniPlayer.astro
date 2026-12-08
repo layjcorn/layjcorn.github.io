@@ -65,7 +65,7 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
     let audio: HTMLAudioElement | null = null, started = false, last = -1;
     let heroHide = false, frame: HTMLIFrameElement | null = null;
 
-    const show = () => { el.hidden = !tracks.length; el.classList.toggle('away', heroHide); };
+    const show = () => { el.hidden = !tracks.length; el.classList.toggle('away', heroHide); document.documentElement.classList.toggle('mini-on', !!tracks.length); };
     const setPlaying = (on: boolean) => { el.classList.toggle('playing', on); playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
     const src = (t: Track) => MUSIC + base + t.f!.split('/').map(encodeURIComponent).join('/');
 
@@ -155,6 +155,8 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
   .mini-btn:hover { color: var(--accent); }
   .mini :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (max-width: 639px) { .mini { right: 12px; bottom: 12px; } }
+  /* room under the footer so the card never covers its links */
+  html.mini-on body { padding-bottom: 76px; }
   html.mini-shell, html.mini-shell body { height: 100%; overflow: hidden; }
   .mini-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
 </style>
