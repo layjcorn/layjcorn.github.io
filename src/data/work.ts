@@ -45,6 +45,7 @@ export const work: Work[] = [
     slug: 'jsf-website', tier: 2,
     title: 'Website Technical Updates (volunteer)', org: 'Jefferson School Foundation', dates: 'Oct 2026 – now',
     summary: 'Overhauling and modernizing the foundation’s website, saving it an estimated $3,757.',
+    href: '/projects/jsf-website/',
   },
   {
     slug: 'insulated-cup', tier: 2,

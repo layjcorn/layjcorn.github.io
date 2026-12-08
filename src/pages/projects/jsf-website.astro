@@ -1,0 +1,118 @@
+---
+// Jefferson School Foundation website update (volunteer, Oct 30 to Nov 30, 2026), in the FDM / fluids format:
+// one column, fact lists, screenshots folded behind View rows. Every line is trimmed word for word from
+// Richard's "Publishing Guide & Project Record". The new design is NOT live yet: don't link the site as new.
+// Screenshots are the unpublished drafts (taken Dec 7, 2026, viewed only). Theme: JSF's own red palette.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+const img = (f: string) => `/projects/jsf-website/${f}`;
+const fold = (src: string, label: string, alt: string) => ({ src: img(src), label, alt });
+const homeShots = [
+  fold('after-header.jpg', 'Header and photo carousel', 'New header over the homepage photo carousel'),
+  fold('after-events.jpg', 'Events cards', 'Homepage Events section with two upcoming events'),
+  fold('after-donate.jpg', 'Donate Today form', 'Donate Today section with the Givebutter form'),
+];
+---
+<ProjectSheet
+  slug="jsf-website"
+  description="A volunteer restyle of the Jefferson School Foundation website: new header, homepage, donations and an Event Spaces page."
+>
+<div class="js">
+  <section class="ch col">
+    <h2 class="display" style="font-size:clamp(2.4rem,5.4vw,4.4rem);margin-top:22px">THE HOMEPAGE</h2>
+    <p class="meta mono">Oct 30 to Nov 30, 2026 · WordPress and Divi · not published yet</p>
+
+    <div class="cmp" id="cmp" style="--x:50%">
+      <img src={img('before-home.jpg')} alt="The old homepage" draggable="false">
+      <img class="after" src={img('after-home.jpg')} alt="The new homepage" draggable="false">
+      <div class="knob" aria-hidden="true"></div>
+      <span class="tag l">Before</span><span class="tag r">After</span>
+    </div>
+    <p class="cap mono">Drag to compare</p>
+
+    <dl class="facts">
+      <dt>Colors</dt><dd><span class="sw" style="--c:#c70000"></span>red <span class="sw" style="--c:#15110f"></span>black <span class="sw" style="--c:#f6efdf"></span>cream <span class="sw" style="--c:#d6a935"></span>gold, agreed at kickoff</dd>
+      <dt>Header</dt><dd>Centered logo tab. The top bar folds away and the logo shrinks when you scroll.</dd>
+      <dt>Events</dt><dd>Cards fill in automatically from the Events calendar (up to 4 upcoming).</dd>
+      <dt>Photos</dt><dd>A 14-photo event carousel.</dd>
+      <dt>Donations</dt><dd>Givebutter form ($1 / $5 / $10 / $20, one-time or monthly, plus Other). Header Donate buttons open the Givebutter pop-up.</dd>
+      <dt>Signup</dt><dd>“Get in Touch. Get Involved.” bar that emails each signup.</dd>
+    </dl>
+    {homeShots.map((s) => (
+      <details class="fx"><summary><span>{s.label}</span><span class="go">View</span></summary><img class="peek" loading="lazy" src={s.src} alt=""><img class="full zoom" loading="lazy" src={s.src} alt={s.alt}></details>
+    ))}
+  </section>
+
+  <section class="ch col">
+    <h2 class="display" style="font-size:clamp(2.4rem,5.4vw,4.4rem);margin-top:22px">EVENT SPACES</h2>
+    <dl class="facts">
+      <dt>Page</dt><dd>One page for renting space.</dd>
+      <dt>Tabs</dt><dd>Front Lawn Area, Inner Courtyard and Community Conference Room, each with capacity, size and cost.</dd>
+      <dt>Booking</dt><dd>A Common Area Use Application button scrolls to the embedded Google Form.</dd>
+    </dl>
+    <details class="fx"><summary><span>Event Spaces tabs</span><span class="go">View</span></summary><img class="peek" loading="lazy" src={img('after-spaces.jpg')} alt=""><img class="full zoom" loading="lazy" src={img('after-spaces.jpg')} alt="Event Spaces page with tabs for the three spaces"></details>
+  </section>
+
+  <section class="ch col">
+    <h2 class="display" style="font-size:clamp(2.4rem,5.4vw,4.4rem);margin-top:22px">BEHIND THE SCENES</h2>
+    <dl class="facts">
+      <dt>Spam</dt><dd>Honeypot spam check turned on for the Contact form and the signup form.</dd>
+      <dt>SEO</dt><dd>Yoast SEO titles and descriptions on the live pages are kept.</dd>
+      <dt>Widths</dt><dd>Checked at 360, 390, 768, 1024, 1100, 1180, 1366 and 1536px wide: no sideways scrolling on any page.</dd>
+    </dl>
+  </section>
+</div>
+<div class="js-lb" id="jsLb"><img id="jsLbImg" alt="Enlarged screenshot" /></div>
+</ProjectSheet>
+
+<script>
+  const H = document.documentElement; H.classList.add('jsf-page');
+  H.style.setProperty('--accent', '#c70000');
+  const cmp = document.getElementById('cmp')!;
+  let drag = false;
+  const setX = (e: PointerEvent) => { const r = cmp.getBoundingClientRect(); cmp.style.setProperty('--x', Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)) + '%'); };
+  cmp.addEventListener('pointerdown', (e) => { drag = true; cmp.setPointerCapture(e.pointerId); setX(e); });
+  cmp.addEventListener('pointermove', (e) => { if (drag) setX(e); });
+  cmp.addEventListener('pointerup', () => { drag = false; });
+  const lb = document.getElementById('jsLb')!, li = document.getElementById('jsLbImg') as HTMLImageElement;
+  document.querySelectorAll<HTMLImageElement>('.js .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+
+<style is:global>
+  /* One palette: Jefferson School red #c70000, deep red #8f0000, cream #f6efdf, gold #d6a935. */
+  html.jsf-page { --red: #c70000; --deep: #8f0000; --cream: #f6efdf; --gold: #d6a935; --tint: #fbeaea; --accent-text: #a30000; }
+  html.jsf-page ::selection { background: var(--tint); }
+  .js .meta { font: .8rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); margin: 12px 0 0; }
+  .js section.ch { padding-top: 40px; padding-bottom: 8px; }
+  .js section.ch:last-child { padding-bottom: 48px; }
+  .js .cap { font: .74rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); margin-top: 10px; }
+  .js .facts { display: grid; grid-template-columns: 8rem minmax(0,1fr); margin: 1.6rem 0 0; border-top: 1px solid var(--ink); }
+  .js .facts dt, .js .facts dd { padding: .75rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  .js .facts dt { font: .74rem/1.9 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); }
+  .js .facts dd { font-size: 1.05rem; line-height: 1.6; }
+  .js .sw { display: inline-block; width: .8em; height: .8em; margin: 0 .3rem 0 .15rem; vertical-align: -.05em; background: var(--c); border: 1px solid rgba(0,0,0,.25); }
+  .js .cmp { position: relative; margin-top: 1.6rem; aspect-ratio: 1216/595; overflow: hidden; border: 1px solid var(--rule); background: #fff; cursor: ew-resize; touch-action: pan-y; user-select: none;
+    box-shadow: 0 2px 3px rgba(0,0,0,.06), 0 30px 50px -34px rgba(143,0,0,.45); }
+  .js .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .js .cmp .after { clip-path: inset(0 0 0 var(--x)); }
+  .js .knob { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; background: var(--red); }
+  .js .knob::after { content: ''; position: absolute; top: 50%; left: -13px; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px #fff; }
+  .js .tag { position: absolute; bottom: .6rem; font: .68rem 'B612 Mono', monospace; text-transform: uppercase; background: var(--ink); color: #fff; padding: .2rem .45rem; }
+  .js .tag.l { left: .6rem; } .js .tag.r { right: .6rem; background: var(--red); }
+  .js details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1.2rem 0; position: relative; }
+  .js details.fx + details.fx { margin-top: -1.2rem; border-top: 0; }
+  .js details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .js details.fx summary::-webkit-details-marker { display: none; }
+  .js details.fx summary .go { color: var(--accent-text); }
+  .js details.fx summary:hover { color: var(--accent-text); }
+  .js details.fx summary:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .js details.fx[open] .go::after { content: ' −'; } .js details.fx:not([open]) .go::after { content: ' +'; }
+  .js details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(199,0,0,.35); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+  @media (hover: hover) { .js details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
+  .js details.fx .full { display: block; width: 100%; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); }
+  .js-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(21,17,15,.9); cursor: zoom-out; }
+  .js-lb.open { display: grid; } .js-lb img { max-width: 100%; max-height: 92vh; background: #fff; }
+  @media (max-width: 760px) { .js .facts { grid-template-columns: 6.5rem minmax(0,1fr); } .js details.fx .peek { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .js * { transition: none !important; } }
+</style>
