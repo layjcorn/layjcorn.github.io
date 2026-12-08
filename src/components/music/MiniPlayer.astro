@@ -1,0 +1,174 @@
+---
+// Music corner mini player: a small card in the bottom-right corner of every
+// page that shuffles tracks from the my-music-corner library
+// (/my-music-corner/library.json + audio/, a separate repo on the same site).
+//
+// Keeping music playing across pages: once something has played, clicking a
+// link to another page of this site no longer reloads the window. Instead the
+// page is opened in a full-window frame under the player, so the audio keeps
+// going. The address bar and tab title follow the framed page, so links,
+// reloads and bookmarks still point at the real page. Pages inside that frame
+// hide their own player and report to this one.
+const MOCK = import.meta.env.PUBLIC_MOCK === '1';
+---
+<div id="mini" class="mini" hidden data-mock={MOCK ? '1' : undefined}>
+  <button class="mini-play" id="miniPlay" aria-label="Play a random track from my music corner">
+    <svg class="i-play" viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M1 0L10 6L1 12Z" fill="currentColor"/></svg>
+    <svg class="i-pause" viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M1 0h3v12H1zM6 0h3v12H6z" fill="currentColor"/></svg>
+  </button>
+  <div class="mini-txt">
+    <span class="mini-lbl">Music corner</span><!-- replaced by the artist once a track plays -->
+    <span class="mini-track" id="miniTrack" aria-live="polite">Shuffle a track</span>
+  </div>
+  <button class="mini-btn" id="miniNext" aria-label="Next track" hidden>
+    <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M0 0L8 6L0 12ZM9 0h3v12H9z" fill="currentColor"/></svg>
+  </button>
+  <a class="mini-btn" id="miniOpen" href="/my-music-corner/" aria-label="Open the full music corner player">
+    <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1h8v8M11 1L1 11" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+  </a>
+</div>
+
+<script>
+  type Track = { t: string; a: string; f?: string };
+  const MUSIC = '/my-music-corner/';
+  const el = document.getElementById('mini')!;
+  const mock = el.dataset.mock === '1';
+
+  // ---- Is this page inside another page's player frame? ----
+  let host: any = null;
+  try { if (window.parent !== window && (window.parent as any).__mini) host = (window.parent as any).__mini; } catch { /* cross-origin parent */ }
+
+  // Hide the card while the homepage hero is on screen (desktop): it would sit
+  // on the drawing border. The hero script adds .on to the header when done.
+  const watchHero = (report: (hide: boolean) => void) => {
+    const hdr = document.getElementById('site-hdr');
+    if (!hdr || !hdr.classList.contains('hdr-reveal')) return report(false);
+    const desk = matchMedia('(min-width: 768px)');
+    const upd = () => report(desk.matches && !hdr.classList.contains('on'));
+    new MutationObserver(upd).observe(hdr, { attributes: true, attributeFilter: ['class'] });
+    desk.addEventListener('change', upd); upd();
+  };
+
+  // When the footer scrolls into view, lift the card so it sits just above
+  // the footer instead of covering its links.
+  const watchFooter = (report: (px: number) => void) => {
+    const f = document.getElementById('contact');
+    if (!f) return;
+    let last = -1;
+    const upd = () => { const px = Math.max(0, Math.round(innerHeight - f.getBoundingClientRect().top)); if (px !== last) { last = px; report(px); } };
+    addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  };
+
+  if (host) {
+    // Framed page: the parent's card is the player.
+    el.remove();
+    watchHero((h) => host.hide(h));
+    watchFooter((px) => host.lift(px));
+    // The full music corner is its own page: leave the frame for it.
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+      if (a && a.origin === location.origin && a.pathname.startsWith(MUSIC)) { e.preventDefault(); host.leave(a.href); }
+    }, true);
+  } else {
+    const playBtn = document.getElementById('miniPlay')!, nextBtn = document.getElementById('miniNext')!;
+    const label = document.getElementById('miniTrack')!, artist = el.querySelector('.mini-lbl')!;
+    let tracks: Track[] = [], base = '';
+    let audio: HTMLAudioElement | null = null, started = false, last = -1;
+    let heroHide = false, frame: HTMLIFrameElement | null = null;
+
+    const show = () => { el.hidden = !tracks.length; el.classList.toggle('away', heroHide); };
+    const setPlaying = (on: boolean) => { el.classList.toggle('playing', on); playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+    const src = (t: Track) => MUSIC + base + t.f!.split('/').map(encodeURIComponent).join('/');
+
+    const play = (i: number) => {
+      const t = tracks[i]; last = i; started = true;
+      artist.textContent = t.a; label.textContent = t.t; nextBtn.hidden = false;
+      if (!t.f) { setPlaying(true); return; }            // mock-up: no audio files
+      if (!audio) { audio = new Audio(); audio.preload = 'auto'; audio.onended = next; audio.onpause = () => setPlaying(false); audio.onplay = () => setPlaying(true); }
+      audio.src = src(t);
+      audio.play().catch(() => setPlaying(false));
+    };
+    const shuffle = () => { let i; do { i = Math.floor(Math.random() * tracks.length); } while (tracks.length > 1 && i === last); return i; };
+    function next() { play(shuffle()); }
+
+    playBtn.addEventListener('click', () => {
+      if (!started) return next();
+      if (!audio) return setPlaying(!el.classList.contains('playing'));
+      audio.paused ? audio.play() : audio.pause();
+    });
+    nextBtn.addEventListener('click', next);
+
+    // ---- Page frame: keeps this document (and its audio) alive ----
+    const internal = (a: HTMLAnchorElement, e: MouseEvent) =>
+      started && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+      a.origin === location.origin && (!a.target || a.target === '_self') && !a.hasAttribute('download') &&
+      !a.pathname.startsWith(MUSIC) && !/\.(?!html?$)[a-z0-9]{2,4}$/i.test(a.pathname) &&
+      !(a.pathname === location.pathname && a.search === location.search && a.hash);
+
+    const sync = () => {
+      try {
+        const w = frame!.contentWindow!; document.title = w.document.title;
+        history.replaceState({ mini: 1 }, '', w.location.pathname + w.location.search + w.location.hash);
+      } catch { /* ignore */ }
+    };
+    const openFrame = (url: string) => {
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.className = 'mini-frame'; frame.title = 'Page';
+        frame.addEventListener('load', () => { sync(); frame!.contentWindow?.addEventListener('hashchange', sync); });
+        // Old page goes away (its animation loops stop); the frame is the page from now on.
+        (window as any).__miniFrozen = true;
+        [...document.body.children].forEach((c) => { if (c !== el) { (c as HTMLElement).style.display = 'none'; c.setAttribute('inert', ''); } });
+        document.documentElement.className = ''; document.documentElement.removeAttribute('style');
+        document.documentElement.classList.add('mini-shell');
+        document.body.prepend(frame);
+        try { history.pushState({ mini: 1 }, '', url); } catch { /* ignore */ }
+        frame.src = url;
+      } else frame.contentWindow!.location.href = url;
+    };
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+      if (a && internal(a, e)) { e.preventDefault(); openFrame(a.href); }
+    });
+    addEventListener('popstate', () => { if (frame) frame.contentWindow!.location.replace(location.href); });
+
+    (window as any).__mini = {
+      hide(h: boolean) { heroHide = h; show(); },
+      lift(px: number) { el.style.setProperty('--lift', px + 'px'); },
+      leave(url: string) { location.href = url; },
+    };
+    watchHero((h) => { if (!frame) { heroHide = h; show(); } });
+    watchFooter((px) => { if (!frame) el.style.setProperty('--lift', px + 'px'); });
+
+    // ---- Library ----
+    fetch(MUSIC + 'library.json').then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => { tracks = d.tracks || []; base = d.base || ''; show(); })
+      .catch(() => {
+        if (!mock) return;                 // no library: no player
+        tracks = [ { t: 'Amor prohibido', a: 'Selena' }, { t: 'earnest (feat. Sylver Stripe & Namii)', a: 'Vylet Pony' }, { t: '...i love u n im scared', a: 'EVABOY' } ];
+        show();
+      });
+  }
+</script>
+
+<style is:global>
+  .mini { position: fixed; right: 18px; bottom: 18px; z-index: 2147483001; display: flex; align-items: center; gap: .75rem;
+    width: min(340px, calc(100vw - 24px)); padding: .55rem .6rem .55rem .65rem; background: var(--paper); color: var(--ink);
+    border: 1px solid var(--ink); box-shadow: 0 10px 30px -14px rgba(0,0,0,.45); transition: opacity .25s;
+    transform: translateY(calc(-1 * var(--lift, 0px))); }
+  .mini[hidden] { display: none; }
+  .mini.away { opacity: 0; transform: translateY(calc(12px - var(--lift, 0px))); pointer-events: none; }
+  .mini-play { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1.5px solid var(--ink); border-radius: 50%; color: var(--ink); background: none; cursor: pointer; }
+  .mini-play:hover, .mini.playing .mini-play { color: var(--accent); border-color: var(--accent); }
+  .mini .i-pause, .mini.playing .i-play { display: none; } .mini.playing .i-pause { display: block; }
+  .mini-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .mini-lbl { font: .66rem var(--font-mono); text-transform: uppercase; color: var(--steel); }
+  .mini-track { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 .9rem var(--font-sans); }
+  .mini-btn { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--ink); background: none; cursor: pointer; }
+  .mini-btn[hidden] { display: none; }
+  .mini-btn:hover { color: var(--accent); }
+  .mini :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 639px) { .mini { right: 12px; bottom: 12px; } }
+  html.mini-shell, html.mini-shell body { height: 100%; overflow: hidden; }
+  .mini-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+</style>

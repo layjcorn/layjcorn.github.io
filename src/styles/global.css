@@ -68,3 +68,30 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Hover gradient helpers (see --grad in theme.css).
+   .g-text   : text switches from ink to the flowing gradient
+   .g-box    : bordered button; border turns into a 2px gradient ring, text too
+   .g-line   : underline drawn with the gradient                          */
+@keyframes g-flow { to { background-position: -300% 0; } }
+/* On hover the text switches straight to the gradient (no fill-up), which
+   then flows slowly sideways. At rest it is plain ink. */
+.g-hover:hover .g-text, .g-text.g-self:hover, .g-box:hover .g-in, .g-box:focus-visible .g-in {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background-image: var(--grad); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  animation: g-flow 6s linear infinite;
+}
+.g-box { position: relative; }
+.g-box::before {
+  content: ''; position: absolute; inset: -1px; padding: 2px; pointer-events: none;
+  background: var(--grad); background-size: 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0;
+}
+.g-box:hover::before, .g-box:focus-visible::before { opacity: 1; animation: g-flow 6s linear infinite; }
+.g-line { position: relative; display: inline-block; padding-bottom: 5px; }
+.g-line::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transition: height .2s; }
+.g-hover:hover .g-line::after, .g-line:hover::after { background: var(--grad); background-size: 300% 100%; animation: g-flow 6s linear infinite; height: 3px; }
+@media (prefers-reduced-motion: reduce) { .g-text, .g-box::before, .g-line::after, .g-box .g-in { animation: none !important; } }
