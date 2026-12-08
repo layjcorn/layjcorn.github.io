@@ -1,0 +1,174 @@
+---
+// Thermal Fluids Labs (Fall 2025, team of 3). The pipe-flow write-up is the team's poster text,
+// section by section (figure numbers follow this page). Charts are drawn from the team's data
+// sheet in src/components/fluids/charts.ts. Other-lab cards summarise the Block 01-03 reports.
+// Report PDFs in /documents/fluids/ are cleaned copies (course header, section and ID removed).
+// Theme: every accent is a slow-moving water gradient (--water); the one motion on the page.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+---
+<ProjectSheet
+  slug="fluids-labs"
+  description="Four thermal fluids labs, led by a team-designed pipe flow experiment comparing measured friction factors with the Moody diagram."
+  docs={[
+    { label: 'Pipe flow poster', meta: 'PDF, 0.4 MB', href: '/documents/fluids/pipe-flow-poster.pdf' },
+    { label: 'Sensor calibration report', meta: 'PDF, 0.7 MB', href: '/documents/fluids/sensor-calibration-report.pdf' },
+    { label: 'Flow meter report', meta: 'PDF, 0.6 MB', href: '/documents/fluids/flow-meter-calibration-report.pdf' },
+    { label: 'Jet impingement report', meta: 'PDF, 0.4 MB', href: '/documents/fluids/jet-impingement-report.pdf' },
+  ]}
+>
+<div class="fl">
+  <section class="ch col">
+    <h2 class="display" style="font-size:clamp(2.4rem,5.4vw,4.4rem);margin-top:22px">FLOW REGIMES IN SMOOTH PIPES</h2>
+    <p class="meta mono" style="color:var(--steel);margin:12px 0 0">Team-designed experiment, presented as a poster</p>
+
+    <h3 class="part-h">Introduction</h3>
+    <p class="p">The objective of this experiment was to experimentally determine the friction factor (<i>f</i>) for water flowing through a smooth pipe across a range of flow rates. We used this data to characterize the flow in the laminar and turbulent flow regimes — Moody diagram relationships were used to validate the results.</p>
+    <p class="p">The head loss due to friction for incompressible, viscous flow in a smooth pipe is linearly related to the head loss.<sup>1</sup> The flow velocity can be calculated through the independent variable and constants of the pipe.<sup>2</sup> We can calculate the Reynolds number <i>Re</i> using this flow velocity <i>u</i>.<sup>3</sup></p>
+    <div class="eq"><span><sup>(1)</sup> Δp = ρgh<sub>f</sub></span><span><sup>(2)</sup> u = 4V̇ / πD²</span><span><sup>(3)</sup> Re = ρuD / μ</span></div>
+    <p class="p">The friction factor is a function of the Reynolds number and the pipe’s relative roughness. We can solve the Darcy-Weisbach equation<sup>4</sup> for the experimental friction factor.</p>
+    <div class="eq"><span><sup>(4)</sup> f = 2ΔpD / Lρu²</span></div>
+    <p class="p"><b>Hypothesis:</b> The flow will be laminar for low Reynolds numbers (Re &lt; 2300) — this means the friction factor should be directly proportional to f = 64/Re.</p>
+
+    <h3 class="part-h">Experimental procedure</h3>
+    <p class="p"><b>Materials:</b> The H1F Hydraulic Bench was used with the H10 Flow Measurement Apparatus. The water in the tank was measured room temperature at T = 22 °C. A hand pump was used to set the constant initial manometer height.</p>
+    <p class="p"><b>Measurement System:</b> We measured the manometer height of column D and E to an uncertainty of ±1 mm with an input independent variable of volumetric flow rate to an uncertainty of ±0.0005 L/s. The layout is shown in Figure 1.</p>
+    <details class="fx"><summary><span>Figure 1: Dimensioned diagram of the H10 Flow Measurement Apparatus</span><span class="go">View</span></summary><img class="peek" loading="lazy" src="/projects/fluids-labs/h10.jpg" alt=""><img class="full zoom" loading="lazy" src="/projects/fluids-labs/h10.jpg" alt="Dimensioned diagram of the H10 Flow Measurement Apparatus"></details>
+    <p class="p"><b>Procedure:</b> The manometer height was set constant at 71 mm. Eight values of increasing volumetric flow rate were run from the minimum flow rate (0.1 L/s) to the maximum flow rate (0.6 L/s). The manometer head height of columns D and E were measured at each interval and documented into a raw data table.</p>
+    <p class="p"><b>Assumptions:</b> We assumed a smooth pipe with a fully developed flow alongside constant viscosity and steady, incompressible flow.</p>
+
+    <h3 class="part-h">Results</h3>
+    <p class="p">We calculated the Flow Velocity (u), Pressure Drop (Δp), Reynolds Number (Re), and Friction Factor (f) at T<sub>water</sub> = 22 °C using our experimental data.</p>
+    <div class="two gw">
+      <div>
+        <div class="fig sm" id="dpu"><svg aria-label="Pressure drop against flow velocity"></svg></div>
+        <div class="cap mono"><span>Figure 2: Pressure drop graphed against flow velocity</span></div>
+      </div>
+      <div class="chartwrap">
+        <div class="fig" id="moody"><svg aria-label="Friction factor against Reynolds number, log-log"></svg></div>
+        <div class="cap mono"><span>Figure 3: Experimental data compared to the expected line from the Moody Diagram</span></div>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>Run</th><th>Q (L/s)</th><th>u (m/s)</th><th>Δp (Pa)</th><th>Re</th><th>f</th></tr></thead><tbody id="tb"></tbody></table>
+      </div>
+    </div>
+
+    <h3 class="part-h">Analysis</h3>
+    <p class="p">Figure 2 shows a polynomial regression — a quadratic relationship — indicating the flow regime seems to be in a transition and-or turbulent region. A laminar flow would be expected to have a linear relationship between pressure and velocity. Figure 3 shows the experimental friction factors decrease with increasing Reynolds number, consistent with turbulent flow behavior. However, the experimental data lie above the Blasius smooth-pipe prediction, indicating higher friction losses than the ideal smooth-pipe theory.</p>
+    <p class="p">Some sources of error include the flow not being fully developed, air bubbles, and fluctuations in the flow rate. The L/D ratio of 4.2678 suggests the pipe is too short for a fully developed profile. This means entrance effects and early turbulence distort the velocity field. These disturbances also pull air bubbles into the stream and — combined with an unsteady flow rate — lead to unstable pressure readings and greater variability in the measured pressure drop.</p>
+
+    <h3 class="part-h">Conclusion</h3>
+    <p class="p">The data does not support our hypothesis. We conclude that our flow regime is intermediate — neither laminar nor turbulent. Some potential places for improvements in future iterations are listed below.</p>
+    <ul class="list">
+      <li>The H10 Flow Measurement Apparatus distance between D and E was too short to meet the continuity constraint, so the flow was not fully developed. The pipe dimensions in the H16 apparatus would result in fully developed flow.</li>
+      <li>The data suggests that the incoming flow into the measured section was turbulent due to air bubbles and fluctuating flow rate from the pump. Ensuring the incoming flow is fully laminar would improve results.</li>
+      <li>Adding trials with pipes of different relative roughness — to match the Moody Diagram — would improve the experiment to provide an expanded analysis and conclusion.</li>
+    </ul>
+
+    <details class="fx" style="margin-top:2rem"><summary><span>Poster</span><span class="go">View</span></summary><img class="peek" loading="lazy" src="/projects/fluids-labs/poster.jpg" alt=""><img class="full zoom" loading="lazy" src="/projects/fluids-labs/poster.jpg" alt="Team poster: Flow Regimes in Smooth Pipes"></details>
+    <a class="dl" href="/documents/fluids/pipe-flow-poster.pdf" target="_blank" rel="noopener"><i class="flow"></i>Download poster · PDF, 0.4 MB</a>
+  </section>
+
+  <section class="ch col">
+    <h2 class="display" style="font-size:clamp(2.4rem,5.4vw,4.4rem);margin-top:22px">OTHER LABS</h2>
+    <div class="labs">
+      <article class="lab">
+        <div class="lab-h"><span>Team of 3</span><span>Sept 2025</span></div>
+        <h3>Temperature sensor calibration</h3>
+        <p class="p">Calibrated a thermistor, RTD and Type-T thermocouple from 0 to 100 °C, then timed each one's response to a step change.</p>
+        <div class="rows" id="tau"></div>
+        <p class="p" style="margin-top:12px">Pick: thermocouple for fast transients, RTD for steady readings.</p>
+        <a class="dl" href="/documents/fluids/sensor-calibration-report.pdf" target="_blank" rel="noopener"><i class="flow"></i>Download report · PDF, 0.7 MB</a>
+      </article>
+      <article class="lab">
+        <div class="lab-h"><span>Team of 3</span><span>Oct 2025</span></div>
+        <h3>Fluid properties and flow meters</h3>
+        <p class="p">Measured density three ways and viscosity by sphere drop for water, glycerin and SAE 30 oil, and calibrated a Venturi meter, orifice plate and rotameter.</p>
+        <ul class="list"><li>Venturi and orifice: Δh ∝ Q² (orifice Δh = 1210 Q²)</li><li>Rotameter: linear in Q</li></ul>
+        <a class="dl" href="/documents/fluids/flow-meter-calibration-report.pdf" target="_blank" rel="noopener"><i class="flow"></i>Download report · PDF, 0.6 MB</a>
+      </article>
+      <article class="lab">
+        <div class="lab-h"><span>Solo report</span><span>Nov 2025</span></div>
+        <h3>Jet impingement force</h3>
+        <p class="p">Measured the force of a water jet on four vane shapes and compared it with the momentum model F = ṁu₀(1 − cos θ).</p>
+        <div class="rows" id="jet"></div>
+        <p class="p" style="margin-top:12px">90° and 120° matched within 5%. The ideal model badly under-predicts the 60° vane.</p>
+        <a class="dl" href="/documents/fluids/jet-impingement-report.pdf" target="_blank" rel="noopener"><i class="flow"></i>Download report · PDF, 0.4 MB</a>
+      </article>
+    </div>
+  </section>
+
+</div>
+<div class="fl-lb" id="flLb"><img id="flLbImg" alt="Enlarged figure" /></div>
+</ProjectSheet>
+
+<script>
+  import { initFluids } from '../../components/fluids/charts';
+  const H = document.documentElement; H.classList.add('fluids-page');
+  H.style.setProperty('--accent', '#1f8fd1');
+  initFluids();
+  const lb = document.getElementById('flLb')!, li = document.getElementById('flLbImg') as HTMLImageElement;
+  document.querySelectorAll<HTMLImageElement>('.fl .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+
+<style is:global>
+  html.fluids-page { --deep: #0a4d8c; --mid: #1f8fd1; --shallow: #5cc8e0; --foam: #eef7fb; --accent-text: #0b5596;
+    --water: linear-gradient(90deg, var(--deep), var(--mid) 30%, var(--shallow) 50%, var(--mid) 70%, var(--deep)); }
+  html.fluids-page ::selection { background: #bfe6f2; }
+  @keyframes fl-flow { to { background-position: -300% 0; } }
+  .fl .flow { background: var(--water); background-size: 300% 100%; animation: fl-flow 14s linear infinite; }
+  .fl .chartwrap { padding: 28px 0; margin: -28px 0; background: radial-gradient(ellipse 58% 62% at 50% 46%, #dff0f8 0%, #eef7fb 45%, rgba(255,255,255,0) 75%); }
+  .fl .fig { position: relative; aspect-ratio: 4/3; width: 100%; }
+  .fl .gw { width: min(100%, 760px, calc(80svh * 4 / 3)); margin-inline: auto; }
+  .fl .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .fl .cap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: 'B612 Mono', monospace; font-size: .74rem; text-transform: uppercase; color: var(--steel); margin-top: 10px; }
+  .fl .meta { font: .8rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .fl section.ch { padding-top: 40px; padding-bottom: 8px; }
+  .fl .part-h { font-size: 1.05rem; margin: 2rem 0 .6rem; }
+  .fl .p { font-size: 1.1rem; line-height: 1.75; margin: 0 0 1.1rem; }
+  .fl .p b { font-weight: 600; }
+  .fl .eq { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: .4rem 0 1.4rem; font: 1rem 'B612 Mono', monospace; }
+  .fl .eq span { white-space: nowrap; } .fl .eq sup { font-size: .7em; }
+  .fl .list { list-style: none; padding: 0; margin: .4rem 0 0; border-top: 1px solid var(--ink); }
+  .fl .list li { padding: .85rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.65; }
+  .fl table { width: 100%; border-collapse: collapse; font-family: 'B612 Mono', monospace; font-size: .88rem; }
+  .fl th { font-weight: 400; text-align: right; color: var(--steel); font-size: .72rem; text-transform: uppercase; padding: 0 0 .6rem; }
+  .fl td { text-align: right; padding: .6rem 0; border-top: 1px solid var(--rule); white-space: nowrap; }
+  .fl th:first-child, .fl td:first-child { text-align: left; }
+  .fl tbody tr:first-child td { border-top: 1px solid var(--ink); }
+  .fl .scroll { overflow-x: auto; }
+  .fl .two { display: grid; gap: 32px; margin: 24px auto 20px; }
+  .fl details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1.2rem 0; position: relative; }
+  .fl details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .fl details.fx summary::-webkit-details-marker { display: none; }
+  .fl details.fx summary .go { color: var(--accent-text); }
+  .fl details.fx summary:hover { color: var(--accent-text); }
+  .fl details.fx summary:focus-visible { outline: 2px solid var(--mid); outline-offset: 3px; }
+  .fl details.fx[open] .go::after { content: ' −'; } .fl details.fx:not([open]) .go::after { content: ' +'; }
+  .fl details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(10,77,140,.45); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+  @media (hover: hover) { .fl details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
+  .fl details.fx .full { display: block; width: 100%; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); }
+  .fl .dl { display: inline-flex; align-items: center; gap: 10px; margin-top: .4rem; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--accent-text); padding: 10px 0; min-height: 44px; }
+  .fl .dl i { display: inline-block; width: 18px; height: 3px; }
+  .fl .dl:hover { color: var(--deep); }
+  .fl .labs { display: grid; gap: 18px; margin-top: 26px; }
+  .fl .lab { border: 1px solid var(--ink); padding: 1.4rem 1.8rem; background: var(--paper); }
+  .fl .lab-h { display: flex; justify-content: space-between; gap: 1rem; font: .72rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+  .fl .lab h3 { font: 700 1.2rem/1.3 'B612 Mono', monospace; text-transform: uppercase; letter-spacing: .04em; margin: .6rem 0 .5rem; }
+  .fl .lab .p { font-size: 1.02rem; margin-bottom: .8rem; }
+  .fl .rows { display: grid; gap: 6px; }
+  .fl .row { display: grid; grid-template-columns: 9.5rem minmax(0,1fr) 5.5rem; gap: 12px; align-items: center; font: .84rem 'B612 Mono', monospace; }
+  .fl .row .bar { height: 12px; background: var(--foam); position: relative; overflow: hidden; }
+  .fl .row .bar i { position: absolute; inset: 0 auto 0 0; }
+  .fl .row .v { text-align: right; white-space: nowrap; }
+  .fl-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(6,30,52,.88); cursor: zoom-out; }
+  .fl-lb.open { display: grid; } .fl-lb img { max-width: 100%; max-height: 92vh; background: #fff; }
+  /* Documents: hover turns border and text water blue (no fill). */
+  html.fluids-page .doc { transition: border-color .25s, color .25s, box-shadow .25s; }
+  html.fluids-page .doc:hover, html.fluids-page .doc:focus-visible { background: transparent; color: var(--accent-text); border-color: var(--mid); box-shadow: inset 0 0 0 1px var(--mid); }
+  html.fluids-page .doc:hover span { color: var(--accent-text); }
+  html.fluids-page .doc:hover span:last-child { color: var(--mid); }
+  @media (max-width: 760px) { .fl .row { grid-template-columns: 6.5rem minmax(0,1fr) 4.5rem; } .fl .lab { padding: 1.1rem; } .fl details.fx .peek { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .fl .flow { animation: none; } .fl * { transition: none !important; } }
+</style>

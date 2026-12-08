@@ -53,6 +53,12 @@ export const work: Work[] = [
     href: '/projects/insulated-cup/',
   },
   {
+    slug: 'fluids-labs', tier: 2,
+    title: 'Thermal Fluids Labs', org: 'Four experiments, team of 3', dates: 'Fall 2025',
+    summary: '',
+    href: '/projects/fluids-labs/',
+  },
+  {
     slug: 'to-go-ambassador', tier: 2,
     title: 'Reusable To-Go Program Ambassador', org: 'UVA Dine', dates: 'Jan 2025 – May 2026',
     summary: 'Tested container materials for impact and heat degradation. Built life-cycle cost models in Julia and surveyed 50+ students to shape the program.',
