@@ -34,17 +34,17 @@
 :root, :root[data-grad="tide"] {
   /* pink only: deep pink -> accent -> brighter pink, mirrored so it loops.
      Highs kept saturated (not near-white) so text stays readable on white. */
-  --grad: linear-gradient(90deg, #a1003b, var(--accent) 30%, #ff3d84 50%, var(--accent) 70%, #a1003b);
+  --grad: linear-gradient(120deg, #a1003b, var(--accent) 30%, #ff3d84 50%, var(--accent) 70%, #a1003b);
 }
 :root[data-grad="sunset"] {
   /* pink into coral and warm orange */
-  --grad: linear-gradient(90deg, #c8004a, var(--accent) 25%, #ff5a3c 50%, var(--accent) 75%, #c8004a);
+  --grad: linear-gradient(120deg, #c8004a, var(--accent) 25%, #ff5a3c 50%, var(--accent) 75%, #c8004a);
 }
 :root[data-grad="berry"] {
   /* violet into pink */
-  --grad: linear-gradient(90deg, #6b2bd9, #b41fc9 25%, var(--accent) 50%, #b41fc9 75%, #6b2bd9);
+  --grad: linear-gradient(120deg, #6b2bd9, #b41fc9 25%, var(--accent) 50%, #b41fc9 75%, #6b2bd9);
 }
 :root[data-grad="neon"] {
   /* pink into hot magenta and a little blue, the loudest option */
-  --grad: linear-gradient(90deg, var(--accent), #ff3fc8 25%, #7a6bff 50%, #ff3fc8 75%, var(--accent));
+  --grad: linear-gradient(120deg, var(--accent), #ff3fc8 25%, #7a6bff 50%, #ff3fc8 75%, var(--accent));
 }
