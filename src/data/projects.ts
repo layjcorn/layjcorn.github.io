@@ -52,6 +52,16 @@ export const projects: Project[] = [
     thumb: '',
   },
   {
+    slug: 'fluids-labs',
+    title: 'Thermal Fluids Labs',
+    context: 'Four experiments, team of 3',
+    dates: 'Fall 2025',
+    summary: '',
+    disciplines: ['Fluid mechanics', 'Experiment design', 'MATLAB'],
+    model: '',
+    thumb: '',
+  },
+  {
     slug: 'orbital-sim',
     title: 'Orbital Mechanics Simulation',
     context: 'Computational methods coursework',
