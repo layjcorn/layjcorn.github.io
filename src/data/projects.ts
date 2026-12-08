@@ -62,6 +62,16 @@ export const projects: Project[] = [
     thumb: '',
   },
   {
+    slug: 'fdm-testing',
+    title: 'FDM Testing',
+    context: 'Tensile and torsion studies',
+    dates: '2025–26',
+    summary: '',
+    disciplines: ['Mechanical testing', 'Experiment design', '3D printing'],
+    model: '',
+    thumb: '',
+  },
+  {
     slug: 'orbital-sim',
     title: 'Orbital Mechanics Simulation',
     context: 'Computational methods coursework',

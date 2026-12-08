@@ -1,0 +1,134 @@
+---
+// FDM Testing: two lab studies on 3D-printed specimens, in the Thermal Fluids Labs format.
+// Tensile (Spring 2025): PLA dog-bones at five infill densities; values from the team's slides.
+// Torsion (Spring 2026): four infill patterns at three speeds; charts drawn from the raw tester logs.
+// No reports or photos survive, so there are no downloads. RULE: no course names or numbers here.
+// Theme: Prusa orange; the one motion is a slow "molten filament" gradient on accents.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+const pats = [
+  ['square', 'Cross-hatch', 'default pattern'],
+  ['hex', 'Honeycomb', 'hexagonal'],
+  ['spiral', 'Spiral', 'Archimedean chords'],
+  ['lightning', 'Lightning', 'sparse, branching'],
+];
+---
+<ProjectSheet
+  slug="fdm-testing"
+  description="Tensile and torsion tests on FDM 3D-printed specimens: strength against infill density, and torque against infill pattern and twist speed."
+>
+<div class="fd">
+  <section class="ch col">
+    <h2 class="display" style="font-size:clamp(2.4rem,5.4vw,4.4rem);margin-top:22px">TENSILE: INFILL DENSITY</h2>
+    <p class="meta mono">Spring 2025 · team-designed experiment</p>
+    <dl class="facts">
+      <dt>Specimens</dt><dd>PLA dog-bones at 15, 30, 50, 75 and 90% infill, printed in one batch</dd>
+      <dt>Rig</dt><dd>Instron tensile tester with extensometer</dd>
+      <dt>Measured</dt><dd>Ultimate tensile strength, elastic modulus, yield strength, strength per unit mass</dd>
+    </dl>
+    <details class="fx"><summary><span>Specimens in the slicer</span><span class="go">View</span></summary><img class="peek" loading="lazy" src="/projects/fdm-testing/slicer.jpg" alt=""><img class="full zoom" loading="lazy" src="/projects/fdm-testing/slicer.jpg" alt="Slicer view of the five dog-bone specimens, 15% infill at the top to 90% at the bottom"></details>
+
+    <h3 class="part-h">Results</h3>
+    <p class="p">More infill meant more strength every time. Per unit of mass, though, 15% came out the most efficient.</p>
+    <div class="rows" id="uts"></div>
+    <p class="cap mono">Nominal cross-section, one specimen per level</p>
+    <details class="fx"><summary><span>Stress vs strain, all five infill levels</span><span class="go">View</span></summary><img class="peek" loading="lazy" src="/projects/fdm-testing/stress-strain.jpg" alt=""><img class="full zoom" loading="lazy" src="/projects/fdm-testing/stress-strain.jpg" alt="Stress against strain for the five infill densities"></details>
+    <details class="fx" style="margin-top:-1.2rem;border-top:0"><summary><span>Strength per unit mass vs infill</span><span class="go">View</span></summary><img class="peek" loading="lazy" src="/projects/fdm-testing/uts-per-mass.jpg" alt=""><img class="full zoom" loading="lazy" src="/projects/fdm-testing/uts-per-mass.jpg" alt="Ultimate tensile strength per unit mass against infill percentage"></details>
+  </section>
+
+  <section class="ch col">
+    <h2 class="display" style="font-size:clamp(2.4rem,5.4vw,4.4rem);margin-top:22px">TORSION: INFILL PATTERN</h2>
+    <p class="meta mono">Spring 2026 · team of 4</p>
+    <dl class="facts">
+      <dt>Specimens</dt><dd>1.5" printed cylinders in four infill patterns</dd>
+      <dt>Rig</dt><dd>Instron MT2-E1 torsion tester, at about 6, 3 and 0.5 rpm</dd>
+      <dt>Hypothesis</dt><dd>Spiral infill would carry the most torque, being closest to a circular profile</dd>
+    </dl>
+
+    <h3 class="part-h">Results</h3>
+    <p class="p">It didn't: cross-hatch, honeycomb and spiral all peaked near 5 N·m, and lightning broke first.</p>
+    <div class="gw">
+      <div class="tqs chartwrap">
+        {pats.map(([k, n, s]) => (
+          <div class="tq">
+            <p class="tq-h"><b>{n}</b> {s}</p>
+            <div class="fig"><svg data-k={k} role="img" aria-label={`${n}: torque against twist angle`}></svg></div>
+          </div>
+        ))}
+      </div>
+      <div class="key mono"><span><i class="k1"></i>~6 rpm</span><span><i class="k2"></i>~3 rpm</span><span><i class="k3"></i>0.5 rpm</span></div>
+      <h3 class="part-h">Peak torque (N·m)</h3>
+      <div class="scroll">
+        <table><thead><tr><th>Pattern</th><th>~6 rpm</th><th>~3 rpm</th><th>0.5 rpm</th></tr></thead><tbody id="peak"></tbody></table>
+      </div>
+      <p class="cap mono">One specimen per pattern and speed. Speeds measured from the logged angle.</p>
+    </div>
+  </section>
+</div>
+<div class="fd-lb" id="fdLb"><img id="fdLbImg" alt="Enlarged figure" /></div>
+</ProjectSheet>
+
+<script>
+  import { initFdm } from '../../components/fdm/charts';
+  const H = document.documentElement; H.classList.add('fdm-page');
+  H.style.setProperty('--accent', '#fa6831');
+  initFdm();
+  const lb = document.getElementById('fdLb')!, li = document.getElementById('fdLbImg') as HTMLImageElement;
+  document.querySelectorAll<HTMLImageElement>('.fd .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+
+<style is:global>
+  html.fdm-page { --hot: #fa6831; --deep: #b8420f; --glow: #ffb27a; --ash: #fff4ec; --accent-text: #a63b0c;
+    --melt: linear-gradient(90deg, var(--deep), var(--hot) 30%, var(--glow) 50%, var(--hot) 70%, var(--deep)); }
+  html.fdm-page ::selection { background: #ffd8bd; }
+  @keyframes fd-melt { to { background-position: -300% 0; } }
+  .fd .melt { background: var(--melt); background-size: 300% 100%; animation: fd-melt 14s linear infinite; }
+  .fd .meta { font: .8rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); margin: 12px 0 0; }
+  .fd section.ch { padding-top: 40px; padding-bottom: 8px; }
+  .fd .part-h { font-size: 1.05rem; margin: 2rem 0 .6rem; }
+  .fd .p { font-size: 1.1rem; line-height: 1.75; margin: 0 0 1.1rem; }
+  .fd .facts { display: grid; grid-template-columns: 8rem minmax(0,1fr); margin: 1.6rem 0 0; border-top: 1px solid var(--ink); }
+  .fd .facts dt, .fd .facts dd { padding: .75rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  .fd .facts dt { font: .74rem/1.9 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); }
+  .fd .facts dd { font-size: 1.05rem; line-height: 1.6; }
+  .fd .cap { font: .74rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); margin-top: 10px; }
+  .fd .rows { display: grid; gap: 8px; max-width: 760px; margin-top: 1rem; }
+  .fd .row { display: grid; grid-template-columns: 4rem minmax(0,1fr) 5.5rem; gap: 12px; align-items: center; font: .88rem 'B612 Mono', monospace; }
+  .fd .row.hd { color: var(--steel); font-size: .72rem; text-transform: uppercase; }
+  .fd .row .bar { height: 14px; background: var(--ash); position: relative; overflow: hidden; }
+  .fd .row .bar i { position: absolute; inset: 0 auto 0 0; }
+  .fd .row .v { text-align: right; white-space: nowrap; }
+  .fd .gw { width: min(100%, 760px); margin: 1.2rem auto 0; }
+  .fd .chartwrap { padding: 28px 0; margin: -28px 0 0; background: radial-gradient(ellipse 58% 62% at 50% 46%, #ffeadb 0%, #fff4ec 45%, rgba(255,255,255,0) 75%); }
+  .fd .tqs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px 28px; }
+  .fd .tq-h { margin: 0 0 6px; font: .74rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); }
+  .fd .tq-h b { color: var(--ink); font-weight: 700; margin-right: .4rem; }
+  .fd .fig { position: relative; aspect-ratio: 4/3; width: 100%; }
+  .fd .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .fd .key { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 14px; font: .74rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .fd section.ch:last-child { padding-bottom: 48px; }
+  .fd .key i { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 8px; border-top: 2px solid #111; }
+  .fd .key .k1 { border-top: 3px solid var(--hot); } .fd .key .k3 { border-top: 2px dotted #111; }
+  .fd table { width: 100%; border-collapse: collapse; font-family: 'B612 Mono', monospace; font-size: .88rem; }
+  .fd th { font-weight: 400; text-align: right; color: var(--steel); font-size: .72rem; text-transform: uppercase; padding: 0 0 .6rem; }
+  .fd td { text-align: right; padding: .6rem 0; border-top: 1px solid var(--rule); white-space: nowrap; }
+  .fd th:first-child, .fd td:first-child { text-align: left; }
+  .fd tbody tr:first-child td { border-top: 1px solid var(--ink); }
+  .fd td.hi { color: var(--accent-text); font-weight: 700; }
+  .fd .scroll { overflow-x: auto; }
+  .fd details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1.2rem 0; position: relative; }
+  .fd details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .fd details.fx summary::-webkit-details-marker { display: none; }
+  .fd details.fx summary .go { color: var(--accent-text); }
+  .fd details.fx summary:hover { color: var(--accent-text); }
+  .fd details.fx summary:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+  .fd details.fx[open] .go::after { content: ' −'; } .fd details.fx:not([open]) .go::after { content: ' +'; }
+  .fd details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(184,66,15,.45); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+  @media (hover: hover) { .fd details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
+  .fd details.fx .full { display: block; width: 100%; max-width: 760px; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); }
+  .fd-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(40,18,6,.88); cursor: zoom-out; }
+  .fd-lb.open { display: grid; } .fd-lb img { max-width: 100%; max-height: 92vh; background: #fff; }
+  @media (max-width: 760px) { .fd .tqs { grid-template-columns: 1fr; } .fd .facts { grid-template-columns: 6.5rem minmax(0,1fr); } .fd .row { grid-template-columns: 3rem minmax(0,1fr) 4.8rem; } .fd details.fx .peek { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .fd .melt { animation: none; } .fd * { transition: none !important; } }
+</style>
