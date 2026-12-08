@@ -17,7 +17,7 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
     <svg class="i-pause" viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M1 0h3v12H1zM6 0h3v12H6z" fill="currentColor"/></svg>
   </button>
   <div class="mini-txt">
-    <span class="mini-lbl">Music corner</span>
+    <span class="mini-lbl">Music corner</span><!-- replaced by the artist once a track plays -->
     <span class="mini-track" id="miniTrack" aria-live="polite">Shuffle a track</span>
   </div>
   <button class="mini-btn" id="miniNext" aria-label="Next track" hidden>
@@ -60,7 +60,7 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
     }, true);
   } else {
     const playBtn = document.getElementById('miniPlay')!, nextBtn = document.getElementById('miniNext')!;
-    const label = document.getElementById('miniTrack')!;
+    const label = document.getElementById('miniTrack')!, artist = el.querySelector('.mini-lbl')!;
     let tracks: Track[] = [], base = '';
     let audio: HTMLAudioElement | null = null, started = false, last = -1;
     let heroHide = false, frame: HTMLIFrameElement | null = null;
@@ -71,7 +71,7 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
 
     const play = (i: number) => {
       const t = tracks[i]; last = i; started = true;
-      label.textContent = `${t.t} · ${t.a}`; nextBtn.hidden = false;
+      artist.textContent = t.a; label.textContent = t.t; nextBtn.hidden = false;
       if (!t.f) { setPlaying(true); return; }            // mock-up: no audio files
       if (!audio) { audio = new Audio(); audio.preload = 'auto'; audio.onended = next; audio.onpause = () => setPlaying(false); audio.onplay = () => setPlaying(true); }
       audio.src = src(t);
