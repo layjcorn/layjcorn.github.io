@@ -59,6 +59,12 @@ export const work: Work[] = [
     href: '/projects/fluids-labs/',
   },
   {
+    slug: 'fdm-testing', tier: 2,
+    title: 'FDM Testing', org: 'Tensile and torsion studies', dates: 'Spring 2025 – Spring 2026',
+    summary: '',
+    href: '/projects/fdm-testing/',
+  },
+  {
     slug: 'to-go-ambassador', tier: 2,
     title: 'Reusable To-Go Program Ambassador', org: 'UVA Dine', dates: 'Jan 2025 – May 2026',
     summary: 'Tested container materials for impact and heat degradation. Built life-cycle cost models in Julia and surveyed 50+ students to shape the program.',
@@ -69,7 +75,6 @@ export const work: Work[] = [
     summary: '',
     href: '/projects/orbital-sim/', thumb: '/renders/orbital-sim.png',
   },
-  { slug: 'fdm-materials', tier: 3, title: 'FDM Materials', org: '', dates: '', summary: '' },
   {
     slug: 'cavalier-daily', tier: 3,
     title: 'Staff Writer, Arts & Entertainment', org: 'The Cavalier Daily', dates: 'Feb 2025 – May 2026',
