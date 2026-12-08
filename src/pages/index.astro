@@ -7,8 +7,6 @@ import WorkTiers from '../components/WorkTiers.astro';
 import Experience from '../components/Experience';
 import { experience, education } from '../data/experience';
 import { site } from '../data/site';
-import MusicIdeas from '../components/music/MusicIdeas.astro';
-const MOCK = import.meta.env.PUBLIC_MOCK === '1';
 ---
 <Base description="Richard Townsley, UVA mechanical engineer (B.S. 2026, CSWA). Mechanical design, fabrication and embedded controls, shown through interactive CAD and live engineering models.">
   <HeroSheet />
@@ -31,7 +29,6 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
             <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Based in</dt><dd>{site.location}</dd></div>
             <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Tools</dt><dd>SOLIDWORKS, AutoCAD, CAM, Julia, MATLAB</dd></div>
             <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Shop</dt><dd>CNC, lathe, mill, 3D printing</dd></div>
-            {MOCK && <div class="mi-a grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Off hours</dt><dd><a href="/my-music-corner/" class="g-hover"><span class="g-text font-medium">My music corner</span> &rarr;</a></dd></div>}
           </dl>
         </div>
         </div>
@@ -47,37 +44,13 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
       <WorkTiers />
     </section>
 
-    {MOCK && <div class="mi-only-b"><MusicIdeas variant="B" /></div>}
   </main>
 
-  {MOCK && <div class="mi-only-c"><MusicIdeas variant="C" /></div>}
   <Footer />
-  {MOCK && <>
-    <div class="mock-sw" aria-hidden="true">
-      <div><b>Hover gradient</b>{['tide','sunset','berry','neon'].map((g) => <button data-g={g}>{g}</button>)}</div>
-      <div><b>Music idea</b>{['A','B','C'].map((m) => <button data-m={m}>{m}</button>)}</div>
-    </div>
-    <script>
-      const H = document.documentElement;
-      const set = () => {
-        document.querySelectorAll<HTMLButtonElement>('.mock-sw [data-g]').forEach((b) => b.classList.toggle('on', b.dataset.g === (H.dataset.grad || 'tide')));
-        document.querySelectorAll<HTMLButtonElement>('.mock-sw [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === H.dataset.music));
-      };
-      H.dataset.grad ||= 'tide'; H.dataset.music ||= 'A'; set();
-      document.querySelectorAll<HTMLButtonElement>('.mock-sw button').forEach((b) => b.addEventListener('click', () => {
-        if (b.dataset.g) H.dataset.grad = b.dataset.g; else H.dataset.music = b.dataset.m!; set();
-      }));
-    </script>
-  </>}
 </Base>
 
 <style is:global>
-  /* mock-up switchers (not in the real build) */
-  html:not([data-music="A"]) .mi-a, html:not([data-music="B"]) .mi-only-b, html:not([data-music="C"]) .mi-only-c { display: none; }
-  .mock-sw { position: fixed; left: 1rem; bottom: 1rem; z-index: 95; display: grid; gap: .4rem; padding: .6rem .7rem; background: #111; color: #fff; border-radius: 10px; font: 11px/1 'B612 Mono', monospace; text-transform: uppercase; }
-  .mock-sw div { display: flex; align-items: center; gap: .35rem; } .mock-sw b { width: 7.5rem; font-weight: 400; opacity: .7; }
-  .mock-sw button { padding: .35rem .6rem; border-radius: 99px; background: #333; color: #fff; cursor: pointer; text-transform: uppercase; }
-  .mock-sw button.on { background: #fc035d; }
+
   /* timeline geometry: a dashed construction line that inks in on scroll */
   /* On shorter laptop screens About filled the view minus a few px, so the
      Experience heading was cut in half. There, About takes the full screen

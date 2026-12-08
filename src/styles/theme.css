@@ -32,8 +32,9 @@
    (src/layouts/Base.astro); the default is "tide".
    -------------------------------------------------------------------------- */
 :root, :root[data-grad="tide"] {
-  /* pink only: deep pink -> accent -> light pink, mirrored so it loops */
-  --grad: linear-gradient(90deg, #a1003b, var(--accent) 30%, #ff6fa3 50%, var(--accent) 70%, #a1003b);
+  /* pink only: deep pink -> accent -> brighter pink, mirrored so it loops.
+     Highs kept saturated (not near-white) so text stays readable on white. */
+  --grad: linear-gradient(90deg, #a1003b, var(--accent) 30%, #ff3d84 50%, var(--accent) 70%, #a1003b);
 }
 :root[data-grad="sunset"] {
   /* pink into coral and warm orange */

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import MiniPlayer from '../components/music/MiniPlayer.astro';
 
 interface Props {
   title?: string;
@@ -29,10 +30,16 @@ const img = new URL(image, Astro.site).href;
     <meta property="og:url" content={url} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
+    <script is:inline>
+      // Music player support: once a page has been handed over to the
+      // player's page frame, stop the old page's animation loops.
+      (function () { var r = window.requestAnimationFrame; window.requestAnimationFrame = function (cb) { return r.call(window, function (t) { if (!window.__miniFrozen) cb(t); }); }; })();
+    </script>
     <link rel="preload" href="/fonts/Ransom.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body class="bg-paper text-ink">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-white focus:px-3 focus:py-2">Skip to content</a>
     <slot />
+    <MiniPlayer />
   </body>
 </html>
