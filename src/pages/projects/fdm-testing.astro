@@ -3,7 +3,7 @@
 // Tensile (Spring 2025): PLA dog-bones at five infill densities; values from the team's slides.
 // Torsion (Spring 2026): four infill patterns at three speeds; charts drawn from the raw tester logs.
 // No reports or photos survive, so there are no downloads. RULE: no course names or numbers here.
-// Theme: Prusa orange; the one motion is a slow "molten filament" gradient on accents.
+// Theme: Prusa orange to coral; the one motion is a slow gradient on the strength bars.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
 const pats = [
   ['square', 'Cross-hatch', 'default pattern'],
@@ -28,7 +28,6 @@ const pats = [
     <details class="fx"><summary><span>Specimens in the slicer</span><span class="go">View</span></summary><img class="peek" loading="lazy" src="/projects/fdm-testing/slicer.jpg" alt=""><img class="full zoom" loading="lazy" src="/projects/fdm-testing/slicer.jpg" alt="Slicer view of the five dog-bone specimens, 15% infill at the top to 90% at the bottom"></details>
 
     <h3 class="part-h">Results</h3>
-    <p class="p">More infill meant more strength every time. Per unit of mass, though, 15% came out the most efficient.</p>
     <div class="rows" id="uts"></div>
     <p class="cap mono">Nominal cross-section, one specimen per level</p>
     <details class="fx"><summary><span>Stress vs strain, all five infill levels</span><span class="go">View</span></summary><img class="peek" loading="lazy" src="/projects/fdm-testing/stress-strain.jpg" alt=""><img class="full zoom" loading="lazy" src="/projects/fdm-testing/stress-strain.jpg" alt="Stress against strain for the five infill densities"></details>
@@ -45,7 +44,6 @@ const pats = [
     </dl>
 
     <h3 class="part-h">Results</h3>
-    <p class="p">It didn't: cross-hatch, honeycomb and spiral all peaked near 5 N·m, and lightning broke first.</p>
     <div class="gw">
       <div class="tqs chartwrap">
         {pats.map(([k, n, s]) => (
@@ -79,9 +77,10 @@ const pats = [
 </script>
 
 <style is:global>
-  html.fdm-page { --hot: #fa6831; --deep: #b8420f; --glow: #ffb27a; --ash: #fff4ec; --accent-text: #a63b0c;
-    --melt: linear-gradient(90deg, var(--deep), var(--hot) 30%, var(--glow) 50%, var(--hot) 70%, var(--deep)); }
-  html.fdm-page ::selection { background: #ffd8bd; }
+  html.fdm-page { --hot: #fa6831; --coral: #ff6f55; --coral-lt: #ff8f7a; --tint: #fff1ee; --wash: #ffe6df; --accent-text: #e8561c;
+    --melt: linear-gradient(90deg, var(--hot), var(--coral) 30%, var(--coral-lt) 50%, var(--coral) 70%, var(--hot)); }
+  /* One palette: Prusa orange #fa6831 -> coral. Every tint, shadow and text accent below comes from it. */
+  html.fdm-page ::selection { background: var(--wash); }
   @keyframes fd-melt { to { background-position: -300% 0; } }
   .fd .melt { background: var(--melt); background-size: 300% 100%; animation: fd-melt 14s linear infinite; }
   .fd .meta { font: .8rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); margin: 12px 0 0; }
@@ -96,11 +95,11 @@ const pats = [
   .fd .rows { display: grid; gap: 8px; max-width: 760px; margin-top: 1rem; }
   .fd .row { display: grid; grid-template-columns: 4rem minmax(0,1fr) 5.5rem; gap: 12px; align-items: center; font: .88rem 'B612 Mono', monospace; }
   .fd .row.hd { color: var(--steel); font-size: .72rem; text-transform: uppercase; }
-  .fd .row .bar { height: 14px; background: var(--ash); position: relative; overflow: hidden; }
+  .fd .row .bar { height: 14px; background: var(--tint); position: relative; overflow: hidden; }
   .fd .row .bar i { position: absolute; inset: 0 auto 0 0; }
   .fd .row .v { text-align: right; white-space: nowrap; }
   .fd .gw { width: min(100%, 760px); margin: 1.2rem auto 0; }
-  .fd .chartwrap { padding: 28px 0; margin: -28px 0 0; background: radial-gradient(ellipse 58% 62% at 50% 46%, #ffeadb 0%, #fff4ec 45%, rgba(255,255,255,0) 75%); }
+  .fd .chartwrap { padding: 28px 0; margin: -28px 0 0; background: radial-gradient(ellipse 58% 62% at 50% 46%, var(--wash) 0%, var(--tint) 45%, rgba(255,255,255,0) 75%); }
   .fd .tqs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px 28px; }
   .fd .tq-h { margin: 0 0 6px; font: .74rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); }
   .fd .tq-h b { color: var(--ink); font-weight: 700; margin-right: .4rem; }
@@ -124,10 +123,10 @@ const pats = [
   .fd details.fx summary:hover { color: var(--accent-text); }
   .fd details.fx summary:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
   .fd details.fx[open] .go::after { content: ' −'; } .fd details.fx:not([open]) .go::after { content: ' +'; }
-  .fd details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(184,66,15,.45); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+  .fd details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(250,104,49,.35); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
   @media (hover: hover) { .fd details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
   .fd details.fx .full { display: block; width: 100%; max-width: 760px; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); }
-  .fd-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(40,18,6,.88); cursor: zoom-out; }
+  .fd-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(17,17,17,.88); cursor: zoom-out; }
   .fd-lb.open { display: grid; } .fd-lb img { max-width: 100%; max-height: 92vh; background: #fff; }
   @media (max-width: 760px) { .fd .tqs { grid-template-columns: 1fr; } .fd .facts { grid-template-columns: 6.5rem minmax(0,1fr); } .fd .row { grid-template-columns: 3rem minmax(0,1fr) 4.8rem; } .fd details.fx .peek { display: none; } }
   @media (prefers-reduced-motion: reduce) { .fd .melt { animation: none; } .fd * { transition: none !important; } }

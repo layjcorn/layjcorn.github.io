@@ -26,8 +26,8 @@ export function initFdm() {
     const m = { l: 44, r: 10, t: 10, b: 40 };
     const X = (a) => m.l + (a / XM) * (W - m.l - m.r), Y = (t) => H - m.b - (t / YM) * (H - m.t - m.b);
     let g = `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="#fff" stroke="#111"/>`;
-    for (let a = 10; a < XM; a += 10) g += `<line x1="${X(a)}" x2="${X(a)}" y1="${m.t}" y2="${H - m.b}" stroke="#eee3dc" stroke-dasharray="2 3"/>`;
-    for (let t = 1; t < YM; t++) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#eee3dc" stroke-dasharray="2 3"/>`;
+    for (let a = 10; a < XM; a += 10) g += `<line x1="${X(a)}" x2="${X(a)}" y1="${m.t}" y2="${H - m.b}" stroke="#f3e2dd" stroke-dasharray="2 3"/>`;
+    for (let t = 1; t < YM; t++) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#f3e2dd" stroke-dasharray="2 3"/>`;
     for (let a = 0; a <= XM; a += narrow ? 40 : 20) g += `<text x="${X(a)}" y="${H - m.b + 16}" text-anchor="middle" ${F} fill="#111">${a}</text>`;
     for (let t = 0; t <= YM; t += 2) g += `<text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end" ${F} fill="#111">${t}</text>`;
     const d = T[s.dataset.k];
