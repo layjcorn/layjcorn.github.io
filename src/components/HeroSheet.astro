@@ -68,7 +68,7 @@ const rows = ['A', 'B', 'C', 'D'];
   function loadModel() {
     if (modelOn || phone.matches) return;
     modelOn = true;
-    import('@google/model-viewer').then(() => mv.setAttribute('src', mv.dataset.src!));
+    import('@google/model-viewer').then(() => mv.setAttribute('src', (window as any).__MODELS?.[mv.dataset.src!] ?? mv.dataset.src!));
     if (!reduce) {
       const sway = () => {
         const t = performance.now() / 1000;

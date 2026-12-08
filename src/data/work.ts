@@ -1,6 +1,9 @@
 // Everything shown in the homepage work list, projects and jobs together.
-// tier 1 = featured, 2 = notable, 3 = smaller work. Order within a tier is
-// the order on the page. Leave `summary` empty until Richard supplies it.
+// tier 1 = featured, 2 = the four promoted project buttons, 3 = smaller work.
+// Order within a tier is the order on the page. Leave `summary` empty until
+// Richard supplies it. `wip: true` = its page isn't finished yet: the entry
+// links to a placeholder at /projects/<slug>/ (src/pages/projects/[slug].astro).
+// When the real page ships, add `href` and delete `wip`.
 export type Work = {
   slug: string;
   tier: 1 | 2 | 3;
@@ -10,6 +13,7 @@ export type Work = {
   summary: string;
   href?: string;   // own page, when it exists
   thumb?: string;  // render or photo in /public
+  wip?: boolean;   // page still being made: links to the placeholder
 };
 
 export const work: Work[] = [
@@ -23,11 +27,13 @@ export const work: Work[] = [
     slug: 'blue-ridge-boost', tier: 1,
     title: 'Machine Technician & Robotics Instructor', org: 'Blue Ridge Boost', dates: 'Oct 2026 – now',
     summary: 'Diagnose, repair and maintain the shop’s rapid prototyping machines, including CNC and 3D printers. Program the machines through CAD/CAM to produce robotics components for students.',
+    wip: true,
   },
   {
     slug: 'uva-dine', tier: 1,
     title: 'Green Dining Intern, Operations & Logistics', org: 'UVA Dine (Aramark)', dates: 'Sep 2024 – May 2026',
     summary: 'Tracked 5,000+ reusable units across three dining locations. Ran weekly waste audits (100+ lb of samples) that informed procurement, and helped bring in a new asset-tracking system.',
+    wip: true,
   },
   {
     slug: 'smart-faucet', tier: 2,
@@ -42,9 +48,10 @@ export const work: Work[] = [
     href: '/projects/arcade-game/',
   },
   {
-    slug: 'jsf-website', tier: 2,
+    slug: 'jsf-website', tier: 3,
     title: 'Website Technical Updates (volunteer)', org: 'Jefferson School Foundation', dates: 'Oct 2026 – now',
     summary: 'Overhauling and modernizing the foundation’s website, saving it an estimated $3,757.',
+    wip: true,
   },
   {
     slug: 'insulated-cup', tier: 2,
@@ -59,15 +66,10 @@ export const work: Work[] = [
     href: '/projects/fluids-labs/',
   },
   {
-    slug: 'fdm-testing', tier: 2,
+    slug: 'fdm-testing', tier: 3,
     title: 'FDM Testing', org: 'Tensile and torsion studies', dates: 'Spring 2025 – Spring 2026',
     summary: '',
     href: '/projects/fdm-testing/',
-  },
-  {
-    slug: 'to-go-ambassador', tier: 2,
-    title: 'Reusable To-Go Program Ambassador', org: 'UVA Dine', dates: 'Jan 2025 – May 2026',
-    summary: 'Tested container materials for impact and heat degradation. Built life-cycle cost models in Julia and surveyed 50+ students to shape the program.',
   },
   {
     slug: 'orbital-sim', tier: 3,

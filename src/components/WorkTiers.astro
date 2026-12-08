@@ -11,23 +11,25 @@ const t2 = work.filter((w) => w.tier === 2);
 const t3 = work.filter((w) => w.tier === 3);
 const sub = (w: Work) => [w.org, w.dates].filter(Boolean).join(' · ');
 const text = (w: Work) => w.summary || (MOCK ? LOREM : '');
-const Tag = (w: Work) => (w.href ? 'a' : 'div');
+// Unfinished pages point at the placeholder sheet for that slug.
+const link = (w: Work) => w.href ?? (w.wip ? `/projects/${w.slug}/` : undefined);
+const Tag = (w: Work) => (link(w) ? 'a' : 'div');
 // Off-site links (e.g. the Cavalier Daily staff page) open in a new tab.
-const ext = (w: Work) => (w.href?.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
+const ext = (w: Work) => (link(w)?.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
 ---
 <ol>
     {t1.map((w) => {
       const T = Tag(w);
       return (
         <li class="border-t-[3px] border-ink py-9">
-          <T href={w.href} {...ext(w)} class="group grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <T href={link(w)} {...ext(w)} class="group g-hover grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div>
-              <h3 class="display text-[clamp(2.2rem,4.4vw,3.6rem)] transition-colors group-hover:text-accent-text">{w.title}</h3>
+              <h3 class="display text-[clamp(2.2rem,4.4vw,3.6rem)]"><span class="g-text">{w.title}</span></h3>
               <p class="mt-2 font-mono text-[0.8rem] text-steel">{sub(w)}</p>
             </div>
             <div>
               <p class:list={['max-w-[56ch] lg:mt-1', { lorem: !w.summary }]}>{text(w)}</p>
-              {w.href && <span class="mt-4 inline-block font-medium underline decoration-accent decoration-2 underline-offset-4">Open project sheet</span>}
+              {link(w) && <span class="g-line mt-4 font-medium">Open project sheet</span>}
             </div>
           </T>
         </li>
@@ -40,8 +42,8 @@ const ext = (w: Work) => (w.href?.startsWith('http') ? { target: '_blank', rel: 
     const T = Tag(w);
     return (
       <li>
-        <T href={w.href} {...ext(w)} class="group flex h-full flex-col border border-ink px-5 py-4 transition-colors hover:bg-accent-wash">
-          <h3 class="text-[1.15rem] font-semibold leading-snug transition-colors group-hover:text-accent-text">{w.title}</h3>
+        <T href={link(w)} {...ext(w)} class="g-box flex h-full flex-col border border-ink px-5 py-4">
+          <h3 class="text-[1.15rem] font-semibold leading-snug"><span class="g-in">{w.title}</span></h3>
           <p class="mt-1.5 font-mono text-[0.72rem] leading-relaxed text-steel">{w.org}{w.dates && <><br />{w.dates}</>}</p>
         </T>
       </li>
@@ -54,8 +56,8 @@ const ext = (w: Work) => (w.href?.startsWith('http') ? { target: '_blank', rel: 
     const T = Tag(w);
     return (
       <li class="border-b border-rule">
-        <T href={w.href} {...ext(w)} class="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
-          <span class="font-sans text-[1rem] font-medium transition-colors group-hover:text-accent-text">{w.title}</span>
+        <T href={link(w)} {...ext(w)} class="group g-hover flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+          <span class="font-sans text-[1rem] font-medium"><span class="g-text">{w.title}</span></span>
           <span class="text-steel">{sub(w)}</span>
         </T>
       </li>

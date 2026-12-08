@@ -1,0 +1,49 @@
+---
+// Placeholder sheet for work whose page isn't finished (work.ts `wip: true`).
+// One template, one URL per project, so links never change when the real
+// page ships: add the real page, give the entry an `href`, delete `wip`.
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { work, type Work } from '../../data/work';
+
+export function getStaticPaths() {
+  return work.filter((w) => w.wip).map((w) => ({ params: { slug: w.slug }, props: { w } }));
+}
+const { w } = Astro.props as { w: Work };
+const done = work.filter((x) => x.tier === 2 && x.href);
+---
+<Base title={w.title} description={`${w.title}: page in progress.`}>
+  <Nav compact />
+  <main id="main" class="wip">
+    <section class="flex flex-col justify-end gap-4 px-[max(1.25rem,4vw)] pt-16 pb-10 md:min-h-[30svh]" aria-label={w.title}>
+      <h1 class="display text-[clamp(2.6rem,6vw,5.6rem)] max-w-[18ch]">{w.title.toUpperCase()}</h1>
+      <p class="font-mono text-[0.8rem] uppercase">{[w.org, w.dates].filter(Boolean).join(', ')}</p>
+    </section>
+
+    <section class="col pb-20">
+      <div class="status">
+        <span class="stamp">PRELIMINARY</span>
+        <p class="font-mono text-[0.8rem] uppercase text-steel">Not released · this sheet is still being drawn</p>
+      </div>
+
+      <h2 class="mt-16 mb-6 font-mono text-[0.8rem] uppercase text-steel">Released sheets</h2>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {done.map((d) => (
+          <li><a href={d.href} class="g-box flex h-full flex-col border border-ink px-5 py-4">
+            <span class="text-[1.15rem] font-semibold leading-snug"><span class="g-in">{d.title}</span></span>
+            <span class="mt-1 font-mono text-[0.72rem] text-steel">{d.org} · {d.dates}</span>
+          </a></li>
+        ))}
+      </ul>
+      <a class="g-line mt-10 font-medium" href="/">Back to the portfolio</a>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .col { width: 100%; max-width: 1000px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; padding: 2.2rem 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .stamp { display: inline-block; padding: .35rem .8rem; border: 2px solid var(--accent); color: var(--accent-text); font: 700 1.05rem/1 var(--font-mono); letter-spacing: .12em; }
+</style>
