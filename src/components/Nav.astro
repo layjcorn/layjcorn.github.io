@@ -14,7 +14,7 @@ const links = [
 ];
 ---
 {compact ? (
-  <header id={reveal ? 'site-hdr' : undefined} class:list={['top-0 z-40 bg-paper border-b', reveal ? 'hdr-reveal fixed inset-x-0 border-ink' : 'sticky border-ink']}>
+  <header id={reveal ? 'site-hdr' : undefined} class:list={['top-0 z-40 bg-paper', reveal ? 'hdr-reveal fixed inset-x-0' : 'sticky']}>
     <div class:list={['flex items-center justify-between h-16 gap-4', reveal ? 'wrap' : 'px-[max(1.25rem,4vw)]']}>
       <a href="/" class="display text-[0.95rem] sm:text-[1.6rem] leading-none whitespace-nowrap" aria-label="Richard Townsley, home">RICHARD TOWNSLEY</a>
       <nav aria-label="Primary" class="flex items-center gap-3 sm:gap-8 uppercase">
