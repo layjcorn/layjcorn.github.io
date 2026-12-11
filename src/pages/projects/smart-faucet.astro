@@ -143,7 +143,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
 
 <style is:global>
   /* Brass palette (picked Dec 11). The bright stop is toned down so gradient highlights stay readable. */
-  html.faucet-page { --b-deep: #6e4a10; --b-mid: #b8862b; --b-light: #d9b04f; --b-tint: #fbf3df; --b-wash: #f3e3b8;
+  html.faucet-page { --b-deep: #6e4a10; --b-mid: #a97b24; --b-light: #c4902a; --b-tint: #fbf3df; --b-wash: #f3e3b8;
     --accent: var(--b-mid); --accent-text: #7a5212;
     --brass: linear-gradient(90deg, var(--b-deep), var(--b-mid) 30%, var(--b-light) 50%, var(--b-mid) 70%, var(--b-deep)); }
   html.faucet-page ::selection { background: var(--b-wash); }
@@ -184,7 +184,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
   .fc .code-head { font: .72rem 'B612 Mono', monospace; padding: .5rem .9rem; border-bottom: 1px solid var(--ink); }
   #jam-code { margin: 0; padding: .8rem 0; font: .74rem/1.55 'B612 Mono', monospace; overflow-x: auto; background: #111; }
   #jam-code .ln { display: block; padding: 0 .9rem; transition: background .25s, color .25s; color: #9a9a9a; }
-  #jam-code .ln.on { background: rgba(184,134,43,.32); color: #fff; }
+  #jam-code .ln.on { background: rgba(169,123,36,.32); color: #fff; }
   @media (max-width: 899px) { .fc .jam { grid-template-columns: minmax(0,1fr); } .fc .facts { grid-template-columns: 1fr; } .fc .facts dt { border-bottom: 0; padding-bottom: 0; } .fc details.fx .peek { display: none; } }
   @media (prefers-reduced-motion: reduce) { .fc .brass { animation: none; } .fc * { transition: none !important; } }
 </style>
