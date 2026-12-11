@@ -37,7 +37,7 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   </section>
 
   <section class="ch" id="design">
-    <div class="col"><h2 class="display h2">{design.title.toUpperCase()}</h2></div>
+    <div class="wide"><h2 class="display h2">{design.title.toUpperCase()}</h2></div>
     <div class="walk">
       <div class="steps">
         {design.parts.map((p, i) => (
@@ -90,8 +90,6 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
     ))}
   </section>
 </div>
-<!-- MOCK ONLY: green palette switcher, removed before shipping -->
-<div class="mock-sw" role="group" aria-label="Mock-up: green palette"><span>Green</span><button data-g="">A Grass</button><button data-g="forest">B Forest</button><button data-g="clipping">C Clipping</button></div>
 <div class="mg-lb" id="mgLb"><img id="mgLbImg" alt="Enlarged figure" /></div>
 </ProjectSheet>
 
@@ -107,13 +105,6 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && turn(e.target as HTMLElement)), { rootMargin: '-45% 0px -45% 0px' });
   steps.forEach((s) => io.observe(s));
 
-  // MOCK ONLY
-  document.querySelectorAll<HTMLButtonElement>('.mock-sw button').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.g) H.dataset.green = b.dataset.g; else delete H.dataset.green;
-    document.querySelectorAll('.mock-sw button').forEach((x) => x.classList.toggle('on', x === b));
-  }));
-  document.querySelector('.mock-sw button')?.classList.add('on');
-
   const lb = document.getElementById('mgLb')!, li = document.getElementById('mgLbImg') as HTMLImageElement;
   document.querySelectorAll<HTMLImageElement>('.mg .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
   lb.addEventListener('click', () => lb.classList.remove('open'));
@@ -121,11 +112,9 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 </script>
 
 <style is:global>
-  /* Green palettes. The live page uses one; the others stay listed so they are easy to swap. */
-  html.mower-page { --g-deep: #1e6b2f; --g-mid: #2f9a44; --g-light: #7cc55a; --g-tint: #eef7ea; --g-wash: #dcefd3; }
-  html.mower-page[data-green="forest"] { --g-deep: #0f4d2e; --g-mid: #1f7a4a; --g-light: #4fb07a; --g-tint: #ebf5ef; --g-wash: #d4eadd; }
-  html.mower-page[data-green="clipping"] { --g-deep: #3d7a12; --g-mid: #5fae1c; --g-light: #a8d93a; --g-tint: #f2f8e8; --g-wash: #e2f0c9; }
-  html.mower-page { --accent: var(--g-mid); --accent-text: var(--g-deep);
+  /* Turf palette (picked Dec 11). The bright stop is toned down so gradient highlights stay readable. */
+  html.mower-page { --g-deep: #1d5e2a; --g-mid: #2f8f3e; --g-light: #74b843; --g-tint: #ecf7e6; --g-wash: #d9eecd; }
+  html.mower-page { --accent: var(--g-mid); --accent-text: #22702f;
     --grass: linear-gradient(90deg, var(--g-deep), var(--g-mid) 30%, var(--g-light) 50%, var(--g-mid) 70%, var(--g-deep)); }
   html.mower-page ::selection { background: var(--g-wash); }
   @keyframes mg-grow { to { background-position: -300% 0; } }
@@ -139,6 +128,7 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   .mg .diag { margin: 2.5rem 0; }
 
   /* Scroll-through */
+  .mg .wide { max-width: 1240px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
   .mg .walk { width: 100%; max-width: 1240px; margin: 1rem auto 0; padding-inline: max(1.25rem, 4vw); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; }
   .mg .steps { padding: 6svh 0 22svh; }
   .mg .step { min-height: 62svh; padding-left: 1.4rem; border-left: 3px solid var(--rule); opacity: .32; transition: opacity .45s ease, border-color .45s ease; }
@@ -165,7 +155,7 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   .mg details.fx summary:hover { color: var(--accent-text); }
   .mg details.fx summary:focus-visible { outline: 2px solid var(--g-mid); outline-offset: 3px; }
   .mg details.fx[open] .go::after { content: ' −'; } .mg details.fx:not([open]) .go::after { content: ' +'; }
-  .mg details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(30,107,47,.4); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+  .mg details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(29,94,42,.4); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
   @media (hover: hover) { .mg details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
   .mg details.fx .full { display: block; width: 100%; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); background: #fff; }
   .mg-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(10,40,18,.88); cursor: zoom-out; }
@@ -185,7 +175,5 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
     .mg .t { grid-template-columns: 7.5rem minmax(0,1fr) 8.5rem; font-size: .8rem; }
     .mg details.fx .peek { display: none; }
   }
-  .mock-sw { position: fixed; left: 14px; bottom: 14px; z-index: 90; display: flex; gap: 4px; align-items: center; padding: 6px; background: #111; color: #fff; font: .7rem 'B612 Mono', monospace; text-transform: uppercase; }
-  .mock-sw span { padding: 0 6px; color: #aaa; } .mock-sw button { padding: 6px 9px; border: 1px solid #444; } .mock-sw button.on { background: var(--g-mid); border-color: var(--g-mid); }
   @media (prefers-reduced-motion: reduce) { .mg .grass { animation: none; } .mg * { transition: none !important; } }
 </style>

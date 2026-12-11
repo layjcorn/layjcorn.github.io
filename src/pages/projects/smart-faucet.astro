@@ -23,7 +23,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
 <div class="fc">
   <section class="ch col">
     <h2 class="display h2">THE SMART FAUCET</h2>
-    <dl class="facts">
+    <i class="rule brass"></i><dl class="facts">
       {features.map((f) => <><dt>{f.name}</dt><dd>{f.text}</dd></>)}
     </dl>
   </section>
@@ -51,7 +51,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
   </section>
 
   <section class="ch" id="jam">
-    <div class="col"><h2 class="display h2">JAM DETECTION</h2></div>
+    <div class="wide"><h2 class="display h2">JAM DETECTION</h2></div>
     <div class="jam">
       <div>
         <div class="scope" aria-label="Sketch of shunt voltage while the valve closes and jams twice"><canvas id="scope-c"></canvas></div>
@@ -117,9 +117,9 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
       ctx.strokeStyle = dark ? 'rgba(125,255,176,.10)' : 'rgba(0,0,0,.08)'; ctx.lineWidth = 1;
       for (let gx = 0; gx <= 10; gx++) { ctx.beginPath(); ctx.moveTo(gx * W / 10, 0); ctx.lineTo(gx * W / 10, H); ctx.stroke(); }
       for (let gy = 0; gy <= 8; gy++) { ctx.beginPath(); ctx.moveTo(0, gy * H / 8); ctx.lineTo(W, gy * H / 8); ctx.stroke(); }
-      ctx.setLineDash([6, 6]); ctx.strokeStyle = '#fc035d'; ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = '#e8c768'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(0, y(0.6)); ctx.lineTo(W, y(0.6)); ctx.stroke(); ctx.setLineDash([]);
-      const fs = W > 500 ? 14 : 11; ctx.font = `${fs}px "B612 Mono", monospace`; ctx.fillStyle = '#fc035d'; ctx.fillText('0.6 V THRESHOLD', 12, y(0.6) - 8);
+      const fs = W > 500 ? 14 : 11; ctx.font = `${fs}px "B612 Mono", monospace`; ctx.fillStyle = '#e8c768'; ctx.fillText('0.6 V THRESHOLD', 12, y(0.6) - 8);
       ctx.fillStyle = line; ctx.globalAlpha = .7;
       ctx.fillText('~0.3 V RUNNING', 12, y(0.3) + fs + 8); ctx.fillText('~0.7 V JAMMED', W - fs * 9.5, y(0.7) - 8); ctx.globalAlpha = 1;
       ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.shadowColor = glow ? line : 'transparent'; ctx.shadowBlur = glow ? 8 : 0;
@@ -142,6 +142,15 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
 </script>
 
 <style is:global>
+  /* Brass palette (picked Dec 11). The bright stop is toned down so gradient highlights stay readable. */
+  html.faucet-page { --b-deep: #6e4a10; --b-mid: #b8862b; --b-light: #d9b04f; --b-tint: #fbf3df; --b-wash: #f3e3b8;
+    --accent: var(--b-mid); --accent-text: #7a5212;
+    --brass: linear-gradient(90deg, var(--b-deep), var(--b-mid) 30%, var(--b-light) 50%, var(--b-mid) 70%, var(--b-deep)); }
+  html.faucet-page ::selection { background: var(--b-wash); }
+  @keyframes fc-flow { to { background-position: -300% 0; } }
+  .fc .brass { background: var(--brass); background-size: 300% 100%; animation: fc-flow 14s linear infinite; }
+  .fc .rule { display: block; height: 3px; margin-top: 1.6rem; }
+  .fc .rule + .facts { margin-top: 0; border-top: 0; }
   .fc .h2 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); margin-top: 22px; }
   .fc section.ch { padding-top: 40px; padding-bottom: 8px; }
   .fc .part-h { font-size: 1.05rem; margin: 2rem 0 .6rem; }
@@ -159,13 +168,14 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
   .fc details.fx summary:hover { color: var(--accent-text); }
   .fc details.fx summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .fc details.fx[open] .go::after { content: ' −'; } .fc details.fx:not([open]) .go::after { content: ' +'; }
-  .fc details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(0,0,0,.4); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+  .fc details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(110,74,16,.35); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
   @media (hover: hover) { .fc details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
   .fc details.fx .full { display: block; width: 100%; max-width: 760px; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); }
   .fc-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(17,17,17,.88); cursor: zoom-out; }
   .fc-lb.open { display: grid; } .fc-lb img { max-width: 100%; max-height: 92vh; background: #fff; }
 
   /* Jam detection: the scope sketch steps through the code beside it. */
+  .fc .wide { max-width: 1240px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
   .fc .jam { width: 100%; max-width: 1240px; margin: 1.6rem auto 3rem; padding-inline: max(1.25rem, 4vw); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center; }
   .fc .scope { position: relative; aspect-ratio: 4/3; background: radial-gradient(ellipse at 50% 45%, #0f1a13, #070b08 75%); border-radius: 14px; box-shadow: inset 0 0 70px rgba(0,0,0,.85), inset 0 0 0 1px #1e3326; overflow: hidden; }
   .fc .scope::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
@@ -174,7 +184,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
   .fc .code-head { font: .72rem 'B612 Mono', monospace; padding: .5rem .9rem; border-bottom: 1px solid var(--ink); }
   #jam-code { margin: 0; padding: .8rem 0; font: .74rem/1.55 'B612 Mono', monospace; overflow-x: auto; background: #111; }
   #jam-code .ln { display: block; padding: 0 .9rem; transition: background .25s, color .25s; color: #9a9a9a; }
-  #jam-code .ln.on { background: rgba(252,3,93,.22); color: #fff; }
+  #jam-code .ln.on { background: rgba(184,134,43,.32); color: #fff; }
   @media (max-width: 899px) { .fc .jam { grid-template-columns: minmax(0,1fr); } .fc .facts { grid-template-columns: 1fr; } .fc .facts dt { border-bottom: 0; padding-bottom: 0; } .fc details.fx .peek { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .fc * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .fc .brass { animation: none; } .fc * { transition: none !important; } }
 </style>
