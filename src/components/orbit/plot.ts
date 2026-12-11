@@ -31,14 +31,22 @@ export function chart(svg: SVGSVGElement, series: Series[], o: Opts = {}) {
     if (o.ylab) { const t = el('text', { x: 16, y: pt + ih / 2, 'text-anchor': 'middle', fill: ink, transform: `rotate(-90 16 ${pt + ih / 2})` }, g); t.textContent = o.ylab; }
   }
   const clip = 'c' + Math.random().toString(36).slice(2);
-  const cp = el('clipPath', { id: clip }, el('defs', {}, svg)); el('rect', { x: pl, y: pt, width: iw, height: ih }, cp);
+  const defs = el('defs', {}, svg);
+  const cp = el('clipPath', { id: clip }, defs); el('rect', { x: pl, y: pt, width: iw, height: ih }, cp);
+  // Page gradient for accent lines: --o-deep -> --accent -> --o-bright, mirrored so it loops,
+  // drifting slowly sideways like the gradients elsewhere on the site.
+  const gid = 'g' + clip;
+  const lg = el('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: pl, x2: pl + iw, y1: 0, y2: 0, spreadMethod: 'repeat' }, defs);
+  [['0', '--o-deep'], ['.25', '--accent'], ['.5', '--o-bright'], ['.75', '--accent'], ['1', '--o-deep']].forEach(([o, v]) => el('stop', { offset: o, style: `stop-color: var(${v}, var(--accent))` }, lg));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el('animateTransform', { attributeName: 'gradientTransform', type: 'translate', from: '0 0', to: `${iw} 0`, dur: '14s', repeatCount: 'indefinite' }, lg);
+  const paint = (c?: string) => (c === 'var(--accent)' ? `url(#${gid})` : c);
   const lines = el('g', { 'clip-path': `url(#${clip})` }, svg);
   const paths: SVGPathElement[] = [];
   series.forEach((s) => {
     const d = s.x.map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(s.y[i]).toFixed(1)}`).join('');
-    const p = el('path', { d, fill: 'none', stroke: s.color ?? ink, 'stroke-width': s.width ?? 1.5, 'stroke-dasharray': s.dash ?? '', 'stroke-linejoin': 'round', class: s.cls ?? '' }, lines) as SVGPathElement;
+    const p = el('path', { d, fill: 'none', stroke: paint(s.color) ?? ink, 'stroke-width': s.width ?? 1.5, 'stroke-dasharray': s.dash ?? '', 'stroke-linejoin': 'round', class: s.cls ?? '' }, lines) as SVGPathElement;
     paths.push(p);
-    if (s.dots) s.x.forEach((v, i) => el('circle', { cx: sx(v), cy: sy(s.y[i]), r: 3.2, fill: 'var(--paper)', stroke: s.color ?? ink, 'stroke-width': 1.5 }, lines));
+    if (s.dots) s.x.forEach((v, i) => el('circle', { cx: sx(v), cy: sy(s.y[i]), r: 3.2, fill: 'var(--paper)', stroke: paint(s.color) ?? ink, 'stroke-width': 1.5 }, lines));
   });
   return { sx, sy, svg, paths, layer: lines };
 }

@@ -2,9 +2,13 @@
 // Orbital mechanics simulation: one scroll = one orbit. The satellite flies the RK4 path as you
 // scroll (t = 0 to 9,841 s); each method takes one stretch of the orbit.
 // Standard project-page format: white page, title band, B612 headings, Plex body.
-// Page palette "Deep space" (indigo into sky blue) lives in the style block below.
+// Page palette "Night side" (midnight blue-grey) lives in the style block below.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
 import { problem, assumptions, methods } from '../../data/orbit-copy';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+// Equations are typeset with KaTeX at build time (no script in the browser).
+const tex = (s: string) => katex.renderToString(s, { displayMode: true, throwOnError: false });
 ---
 <ProjectSheet slug="orbital-sim" description={problem}>
   <section class="run" id="orbit-page" aria-label="One orbit">
@@ -20,7 +24,7 @@ import { problem, assumptions, methods } from '../../data/orbit-copy';
         {methods.map((m, i) => (
           <div class="panel" data-k={i + 1}>
             <h2 class="part-h ph">{m.title.replace('’', "'").toUpperCase()}</h2>
-            <p class="eq">{m.eq}</p>
+            <div class="eq" set:html={tex(m.tex)}></div>
             <p class="txt">{m.text[0]}</p>
             <svg data-fig={m.fig} class="inset"></svg>
           </div>
@@ -72,14 +76,13 @@ import { problem, assumptions, methods } from '../../data/orbit-copy';
   addEventListener('scroll', frame, { passive: true }); frame();
 </script>
 <style>
-  /* Page palette "Deep space": indigo into sky blue (highlight kept dark enough to read). Swap these four values to recolour the page;
+  /* Page palette "Night side": midnight into blue-grey (highlight kept dark enough to read). Swap these four values to recolour the page;
      the header's hover gradient follows it too. */
   :global(html:has(#orbit-page)) {
-    --accent: #4f46e5; --accent-text: #3b33c4; --o-deep: #23136b; --o-bright: #2f9be0;
+    --accent: #2e3a5c; --accent-text: #2e3a5c; --o-deep: #0b1026; --o-bright: #7d8bab;
     --grad: linear-gradient(120deg, var(--o-deep), var(--accent) 30%, var(--o-bright) 50%, var(--accent) 70%, var(--o-deep));
   }
-  :global(html:has(#orbit-page)) ::selection { background: #d9dcff; color: var(--ink); }
-  @keyframes o-flow { to { background-position: -300% 0; } }
+  :global(html:has(#orbit-page)) ::selection { background: #dde2ee; color: var(--ink); }
   .credits { margin-top: 3rem; font-family: 'B612 Mono', monospace; font-size: .72rem; color: var(--steel); }
   .stage { position: sticky; }
   #stage3d { position: absolute; inset: 0; z-index: 0; }
@@ -94,9 +97,10 @@ import { problem, assumptions, methods } from '../../data/orbit-copy';
   .meta { font-family: 'B612 Mono', monospace; font-size: .8rem; text-transform: uppercase; color: var(--steel); }
   .ph { margin: 0 0 .8rem; }
   .lead { font-size: 1.15rem; line-height: 1.7; margin-top: 1.6rem; }
-  .eq { position: relative; font-family: 'B612 Mono', monospace; color: var(--accent-text); font-size: .92rem; margin-top: .8rem; padding: .7rem 0 .6rem; border-bottom: 1px solid var(--rule); }
-  /* The page gradient flows along the top of each equation, like the water line on the fluids page. */
-  .eq::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--grad); background-size: 300% 100%; animation: o-flow 14s linear infinite; }
+  .eq { color: var(--accent-text); font-size: 1.02rem; margin-top: .8rem; padding: .2rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); overflow-x: auto; overflow-y: hidden; }
+  .eq :global(.katex-display) { margin: .7em 0; text-align: left; }
+  .eq :global(.katex-display > .katex) { text-align: left; }
+  @media (max-width: 599px) { .eq { font-size: .85rem; } }
   .txt { font-size: 1.05rem; line-height: 1.7; margin-top: 1rem; }
   .inset { width: 100%; margin-top: 1rem; }
   .sky { height: 100%; }
@@ -116,7 +120,7 @@ import { problem, assumptions, methods } from '../../data/orbit-copy';
   .fx pre { font-family: 'B612 Mono', monospace; font-size: .84rem; line-height: 1.6; background: var(--sheet); padding: 1rem 1.2rem; margin-bottom: 1rem; overflow-x: auto; }
   @media (max-width: 899px) {
     .run { height: auto; } .stage { position: relative; top: 0; height: auto; grid-template-columns: minmax(0, 1fr); padding-block: 1rem 2rem; }
-    .panels { display: flex; flex-direction: column; gap: 3rem; min-width: 0; } #stage3d, .sky, .apx { display: none; } .eq { overflow-wrap: anywhere; } .panel { max-width: 100%; } .panel { opacity: 1; transform: none; pointer-events: auto; } .sky { order: -1; } .read { position: static; }
+    .panels { display: flex; flex-direction: column; gap: 3rem; min-width: 0; } #stage3d, .sky, .apx { display: none; } .panel { max-width: 100%; } .panel { opacity: 1; transform: none; pointer-events: auto; } .sky { order: -1; } .read { position: static; }
   }
-  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } .eq::before { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 </style>
