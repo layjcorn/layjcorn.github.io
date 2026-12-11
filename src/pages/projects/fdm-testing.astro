@@ -77,8 +77,9 @@ const pats = [
 </script>
 
 <style is:global>
-  html.fdm-page { --hot: #fa6831; --coral: #ff6f55; --coral-lt: #ff8f7a; --tint: #fff1ee; --wash: #ffe6df; --accent-text: #e8561c;
-    --melt: linear-gradient(90deg, var(--hot), var(--coral) 30%, var(--coral-lt) 50%, var(--coral) 70%, var(--hot)); }
+  html.fdm-page { --hot: #fa6831; --melt-deep: #d9481a; --coral: #ec5a35; --coral-lt: #f06c4a; --tint: #fff1ee; --wash: #ffe6df; --accent-text: #e8561c;
+    --melt: linear-gradient(90deg, var(--melt-deep), var(--coral) 30%, var(--coral-lt) 50%, var(--coral) 70%, var(--melt-deep)); }
+  /* Gradient stops kept at 3:1 or darker on white so no part of the melt washes out. */
   /* One palette: Prusa orange #fa6831 -> coral. Every tint, shadow and text accent below comes from it. */
   html.fdm-page ::selection { background: var(--wash); }
   @keyframes fd-melt { to { background-position: -300% 0; } }
