@@ -1,24 +1,25 @@
 ---
 // Orbital mechanics simulation: one scroll = one orbit. The satellite flies the RK4 path as you
 // scroll (t = 0 to 9,841 s); each method takes one stretch of the orbit.
+// Standard project-page format: white page, title band, B612 headings, Plex body.
+// Page palette "Deep space" (indigo into ice blue) lives in the style block below.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
 import { problem, assumptions, methods } from '../../data/orbit-copy';
-import '@fontsource/major-mono-display';
 ---
-<ProjectSheet slug="orbital-sim" description={problem} bare>
-  <section class="run" aria-label="One orbit">
+<ProjectSheet slug="orbital-sim" description={problem}>
+  <section class="run" id="orbit-page" aria-label="One orbit">
     <div class="stage">
       <div id="stage3d"></div>
       <span class="apx" id="perigee"></span><span class="apx" id="apogee"></span>
       <div class="panels">
         <div class="panel on" data-k="0">
-          <h1 class="otitle">ORBITAL MECHANICS SIMULATION</h1>
+          <h2 class="part-h ph">PROBLEM</h2>
           <p class="meta">Julia, team of four, April 2025</p>
           <p class="lead">{problem}</p>
         </div>
         {methods.map((m, i) => (
           <div class="panel" data-k={i + 1}>
-            <h2 class="ph hfont">{m.title}</h2>
+            <h2 class="part-h ph">{m.title.replace('’', "'").toUpperCase()}</h2>
             <p class="eq">{m.eq}</p>
             <p class="txt">{m.text[0]}</p>
             <svg data-fig={m.fig} class="inset"></svg>
@@ -36,25 +37,21 @@ import '@fontsource/major-mono-display';
   </section>
 
   <section class="col pt-16 pb-6">
-    <h2 class="hfont sec-h">ASSUMPTIONS</h2>
+    <h2 class="part-h">ASSUMPTIONS</h2>
     <ul class="alist mt-6">{assumptions.map((a) => <li>{a}</li>)}</ul>
-    <h3 class="hfont sub-h">CODE</h3>
-    {methods.map((m) => <details class="fx"><summary>{m.title} (Julia)</summary><pre>{m.code}</pre></details>)}
+    <h3 class="part-h">CODE</h3>
+    {methods.map((m) => <details class="fx"><summary>{m.title.replace('’', "'")} (Julia)</summary><pre>{m.code}</pre></details>)}
     <p class="credits">3D models: Earth and Hubble Space Telescope, NASA 3D Resources (public domain)</p>
   </section>
 </ProjectSheet>
 <script>
   import { data, figs } from '../../components/orbit/plot';
   import { makeScene } from '../../components/orbit/scene3d';
-  import { startSpaceBloom, bloomAccent } from '../../components/orbit/spacebloom';
-  const H = document.documentElement; H.classList.add('space-page');
+
   // Phones get a plain scroll: no 3D scene, no readouts.
   const fancy = matchMedia('(min-width: 900px)').matches;
-  const st = fancy && makeScene(document.getElementById('stage3d')!, { sat: '/models/orbit/hubble.glb', satSize: 2.2, earth: '/models/orbit/earth.glb', shift: 0.2, dark: true });
-  startSpaceBloom();
-  // Page accent: ice blue. Charts are redrawn once the accent is set.
-  const ACCENT = '#7fd8ff';
-  H.style.setProperty('--accent', ACCENT); if (st) st.setAccent(ACCENT); bloomAccent(ACCENT);
+  // The scene reads the page accent (set in CSS) for the flown path.
+  const st = fancy && makeScene(document.getElementById('stage3d')!, { sat: '/models/orbit/hubble.glb', satSize: 2.2, earth: '/models/orbit/earth.glb', shift: 0.2 });
   document.querySelectorAll<SVGSVGElement>('svg[data-fig]').forEach((s) => figs[s.dataset.fig!](s, { w: 560, h: 300 }));
   const rr = data.rk1000.r, ip = rr.indexOf(Math.min(...rr)), ia = rr.indexOf(Math.max(...rr));
   const apx = [[ip, 'perigee'], [ia, 'apogee']] as const;
@@ -75,36 +72,31 @@ import '@fontsource/major-mono-display';
   addEventListener('scroll', frame, { passive: true }); frame();
 </script>
 <style>
-  /* Dark page: palette tokens flipped so header, charts and text follow. */
-  @font-face { font-family: 'Dark Nexis'; src: url(/fonts/dark-nexis.ttf) format('truetype'); font-display: swap; }
-  :global(html.space-page) { --paper: #04050b; --sheet: #0d1120; --ink: #e9ecf4; --steel: #9aa3b8; --rule: rgba(233, 236, 244, .16); --accent-text: color-mix(in srgb, var(--accent) 80%, #fff); background: #04050b; color: var(--ink); }
-  /* The moving gradient sits behind the whole page, fixed to the viewport. */
-  :global(html.space-page body) { background: var(--bloom), #04050b; background-attachment: fixed; color: var(--ink); }
-  /* Header: see-through and always visible, hero included. */
-  :global(html.space-page header) { position: fixed !important; left: 0; right: 0; top: 0; z-index: 60; background: transparent !important; border: 0 !important; }
-  /* Footer matches the header: see-through, no rule. */
-  :global(html.space-page footer) { background: transparent !important; border: 0 !important; }
-  :global(html.space-page footer .wrap) { max-width: none; margin: 0; padding-inline: max(1.25rem, 4vw); min-height: 4rem; font-size: 0.9rem; column-gap: 2rem; padding-block: 0; }
-  :global(html.space-page footer .display) { font-size: 1.6rem; }
+  /* Page palette "Deep space": indigo into ice blue. Swap these four values to recolour the page;
+     the header's hover gradient follows it too. */
+  :global(html:has(#orbit-page)) {
+    --accent: #4f46e5; --accent-text: #3b33c4; --o-deep: #23136b; --o-bright: #7fd8ff;
+    --grad: linear-gradient(120deg, var(--o-deep), var(--accent) 30%, var(--o-bright) 50%, var(--accent) 70%, var(--o-deep));
+  }
+  :global(html:has(#orbit-page)) ::selection { background: #d9dcff; color: var(--ink); }
+  @keyframes o-flow { to { background-position: -300% 0; } }
   .credits { margin-top: 3rem; font-family: 'B612 Mono', monospace; font-size: .72rem; color: var(--steel); }
   .stage { position: sticky; }
   #stage3d { position: absolute; inset: 0; z-index: 0; }
   .panels, .sky { position: relative; z-index: 1; }
   .sky { pointer-events: none; }
-  .otitle { font-family: 'Dark Nexis', sans-serif; font-weight: normal; font-size: clamp(2rem, 3.5vw, 3.6rem); line-height: 1.05; }
-  .hfont { font-family: var(--hf); font-weight: var(--hw, 700); letter-spacing: var(--ht, .04em); text-transform: uppercase; }
-  .sec-h { font-size: clamp(1.6rem, 3vw, 2.4rem); }
-  .sub-h { font-size: 1.1rem; margin: 2.75rem 0 1rem; }
-  :global(html.space-page) { --hf: 'Major Mono Display', monospace; --hw: 400; --ht: 0; }
   .run { height: 560vh; }
-  .stage { position: sticky; top: 0; height: 100svh; padding-top: 4rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
-  .panels { display: grid; }
-  .panel { grid-area: 1 / 1; align-self: center; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; max-width: 560px; }
+  .stage { position: sticky; top: 4rem; height: calc(100svh - 4rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; padding-inline: max(1.25rem, 4vw); align-items: center; }
+  /* Panels sit near the top of the stage so the first screen has no gap under the title band. */
+  .panels { display: grid; align-self: start; padding-top: 2.5rem; }
+  .panel { grid-area: 1 / 1; align-self: start; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; max-width: 560px; }
   .panel.on { opacity: 1; transform: none; pointer-events: auto; }
-  .meta { font-family: 'B612 Mono', monospace; font-size: .8rem; text-transform: uppercase; margin-top: .9rem; }
+  .meta { font-family: 'B612 Mono', monospace; font-size: .8rem; text-transform: uppercase; color: var(--steel); }
+  .ph { margin: 0 0 .8rem; }
   .lead { font-size: 1.15rem; line-height: 1.7; margin-top: 1.6rem; }
-  .ph { font-size: clamp(1.4rem, 2.4vw, 2rem); }
-  .eq { font-family: 'B612 Mono', monospace; color: var(--accent-text); font-size: .92rem; margin-top: .8rem; padding: .6rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .eq { position: relative; font-family: 'B612 Mono', monospace; color: var(--accent-text); font-size: .92rem; margin-top: .8rem; padding: .7rem 0 .6rem; border-bottom: 1px solid var(--rule); }
+  /* The page gradient flows along the top of each equation, like the water line on the fluids page. */
+  .eq::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--grad); background-size: 300% 100%; animation: o-flow 14s linear infinite; }
   .txt { font-size: 1.05rem; line-height: 1.7; margin-top: 1rem; }
   .inset { width: 100%; margin-top: 1rem; }
   .sky { height: 100%; }
@@ -123,9 +115,8 @@ import '@fontsource/major-mono-display';
   .fx[open] summary::after { content: '−'; }
   .fx pre { font-family: 'B612 Mono', monospace; font-size: .84rem; line-height: 1.6; background: var(--sheet); padding: 1rem 1.2rem; margin-bottom: 1rem; overflow-x: auto; }
   @media (max-width: 899px) {
-    .run { height: auto; } .stage { position: relative; top: 0; height: auto; grid-template-columns: minmax(0, 1fr); padding-block: 5.5rem 2rem; }
-    .panels { display: flex; flex-direction: column; gap: 3rem; min-width: 0; } #stage3d, .sky, .apx { display: none; } .eq { overflow-wrap: anywhere; } .otitle { font-size: 1.5rem; } .panel { max-width: 100%; } .panel { opacity: 1; transform: none; pointer-events: auto; } .sky { order: -1; } .read { position: static; }
+    .run { height: auto; } .stage { position: relative; top: 0; height: auto; grid-template-columns: minmax(0, 1fr); padding-block: 1rem 2rem; }
+    .panels { display: flex; flex-direction: column; gap: 3rem; min-width: 0; } #stage3d, .sky, .apx { display: none; } .eq { overflow-wrap: anywhere; } .panel { max-width: 100%; } .panel { opacity: 1; transform: none; pointer-events: auto; } .sky { order: -1; } .read { position: static; }
   }
-  @media (max-width: 899px) { :global(html.space-page header) { background: rgba(4, 5, 11, .92) !important; } }
-  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } .eq::before { animation: none; } }
 </style>
