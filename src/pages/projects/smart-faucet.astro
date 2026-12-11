@@ -2,8 +2,8 @@
 // Faucet valve project page, in the Thermal Fluids Labs / FDM Testing format.
 // Build-log quotes are verbatim from Richard's own build log; feature list approved by him.
 // RULE: nothing may tie this page to the course, exam or professor.
-// No 3D models: the build log is plain text with folded figures, and the jam section
-// pairs a flat scope sketch (values from the log) with the code it steps through.
+// No 3D models in the build log. The jam section shows the trace live on a 3D handheld scope
+// (Agilent U1602B by Tatyana Volkova, CC BY 4.0) beside the code; phones get a flat scope.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
 import code from '../../data/faucet-code.json';
 
@@ -54,6 +54,9 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
     <div class="wide"><h2 class="display h2">JAM DETECTION</h2></div>
     <div class="jam">
       <div>
+        <div class="scope-stage" aria-label="Handheld scope showing the shunt voltage while the valve closes and jams twice">
+          <model-viewer id="scope-model" data-src="/models/faucet/scope.glb" alt="" camera-orbit="-12deg 78deg 105%" bounds="tight" environment-image="neutral" tone-mapping="commerce" exposure="0.85" shadow-intensity="0" interaction-prompt="none" camera-controls disable-zoom disable-pan touch-action="pan-y"></model-viewer>
+        </div>
         <div class="scope" aria-label="Sketch of shunt voltage while the valve closes and jams twice"><canvas id="scope-c"></canvas></div>
         <p class="cap mono">Sketched from the values in my log, not a capture</p>
       </div>
@@ -62,19 +65,21 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
         <pre id="jam-code">{code.jam.split('\n').map((l, i) => <span class="ln" data-i={i}>{l + '\n'}</span>)}</pre>
       </div>
     </div>
+    <p class="credits wide">3D model: Oscilloscope U1602B by Tatyana Volkova (CC BY 4.0, Sketchfab).</p>
   </section>
 </div>
 <div class="fc-lb" id="fcLb"><img id="fcLbImg" alt="Enlarged figure" /></div>
 </ProjectSheet>
 
 <script>
+  import '@google/model-viewer';
   document.documentElement.classList.add('faucet-page');
   const lb = document.getElementById('fcLb')!, li = document.getElementById('fcLbImg') as HTMLImageElement;
   document.querySelectorAll<HTMLImageElement>('.fc .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
   lb.addEventListener('click', () => lb.classList.remove('open'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
 
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce), (max-width: 899px)').matches;
   // ---- Scope: shunt voltage while the valve closes; values from the log (0.3 V run, 0.7 V jam, 0.6 V threshold).
   {
     const cv = document.getElementById('scope-c') as HTMLCanvasElement;
@@ -98,7 +103,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
     };
     // Desktop: the trace is drawn off-screen at the scope's screen size and painted onto the 3D model.
     // Phones: the same canvas is shown flat.
-    const desk = false;
+    const desk = matchMedia('(min-width: 900px)').matches;
     let W = 0, H = 0;
     const size = () => {
       if (desk) { W = 576; H = 436; cv.width = W; cv.height = H; ctx.setTransform(1, 0, 0, 1, 0, 0); return; }
@@ -107,7 +112,8 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
     if (!desk) new ResizeObserver(size).observe(cv);
     size();
     const y = (v: number) => H - 30 - (v / 1.0) * (H - 80);
-        let lit = -1;
+    let paintScreen: (() => void) | null = null;
+    let lit = -1;
     const draw = (now: number) => {
       const glow = true, dark = true;
       const line = '#7dffb0';
@@ -117,9 +123,9 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
       ctx.strokeStyle = dark ? 'rgba(125,255,176,.10)' : 'rgba(0,0,0,.08)'; ctx.lineWidth = 1;
       for (let gx = 0; gx <= 10; gx++) { ctx.beginPath(); ctx.moveTo(gx * W / 10, 0); ctx.lineTo(gx * W / 10, H); ctx.stroke(); }
       for (let gy = 0; gy <= 8; gy++) { ctx.beginPath(); ctx.moveTo(0, gy * H / 8); ctx.lineTo(W, gy * H / 8); ctx.stroke(); }
-      ctx.setLineDash([6, 6]); ctx.strokeStyle = '#e8c768'; ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = '#e0b04a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(0, y(0.6)); ctx.lineTo(W, y(0.6)); ctx.stroke(); ctx.setLineDash([]);
-      const fs = W > 500 ? 14 : 11; ctx.font = `${fs}px "B612 Mono", monospace`; ctx.fillStyle = '#e8c768'; ctx.fillText('0.6 V THRESHOLD', 12, y(0.6) - 8);
+      const fs = desk ? 20 : 11; ctx.font = `${fs}px "B612 Mono", monospace`; ctx.fillStyle = '#e0b04a'; ctx.fillText('0.6 V THRESHOLD', 12, y(0.6) - 8);
       ctx.fillStyle = line; ctx.globalAlpha = .7;
       ctx.fillText('~0.3 V RUNNING', 12, y(0.3) + fs + 8); ctx.fillText('~0.7 V JAMMED', W - fs * 9.5, y(0.7) - 8); ctx.globalAlpha = 1;
       ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.shadowColor = glow ? line : 'transparent'; ctx.shadowBlur = glow ? 8 : 0;
@@ -128,16 +134,50 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
       for (let k = 0; k <= steps; k++) { const s = (k / steps) * total; if (s > tt) break; const px = (s / total) * W; const py = y(vAt(s)); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
       ctx.stroke(); ctx.shadowBlur = 0;
       const { i } = at(tt);
-      ctx.font = `${W > 500 ? 16 : 13}px "B612 Mono", monospace`; ctx.fillStyle = line; ctx.shadowColor = line; ctx.shadowBlur = 6;
-      ctx.fillText(script[i][2], 14, desk ? 34 : 22); if (!desk) ctx.fillText('CH1 · SHUNT', W - (W > 500 ? 130 : 110), 22); ctx.shadowBlur = 0;
+      ctx.font = `${desk ? 22 : 13}px "B612 Mono", monospace`; ctx.fillStyle = line; ctx.shadowColor = line; ctx.shadowBlur = 6;
+      ctx.fillText(script[i][2], 14, desk ? 34 : 22); if (!desk) ctx.fillText('CH1 · SHUNT', W - 110, 22); ctx.shadowBlur = 0;
       const halt = i === script.length - 1, alt = Math.floor(now / 100) % 2 === 0;
       [0, 1].forEach((k) => { const on = halt && (alt ? k === 1 : k === 0); ctx.fillStyle = on ? '#ff3b3b' : '#2a2f2b'; ctx.shadowColor = '#ff3b3b'; ctx.shadowBlur = on ? 10 : 0; ctx.beginPath(); ctx.arc(W - 34 + k * 16, H - 16, 5, 0, 7); ctx.fill(); });
       ctx.shadowBlur = 0;
+      paintScreen?.();
       if (i !== lit) { lit = i; lines.forEach((l, k) => l.classList.toggle('on', script[i][3].includes(k))); }
       if (!reduce) requestAnimationFrame(draw);
     };
     requestAnimationFrame(draw);
 
+    // ---- the 3D handheld scope, with the trace live on its screen ----
+    const mv = document.getElementById('scope-model') as any;
+    if (desk && mv) {
+      const path = mv.dataset.src as string;
+      mv.setAttribute('src', (window as any).__MODELS?.[path] ?? path);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const sway = (now: number) => { const t = now / 1000; mv.setAttribute('orientation', `${(Math.sin(t * 1.5) * 1.2).toFixed(2)}deg ${(Math.sin(t) * 3).toFixed(2)}deg ${(Math.sin(t * 1.2) * 1.2).toFixed(2)}deg`); requestAnimationFrame(sway); };
+        requestAnimationFrame(sway);
+      }
+      mv.addEventListener('load', () => {
+        const mat = mv.model?.materials?.[0]; if (!mat) return;
+        const orig = mat.emissiveTexture?.texture?.source?.element as CanvasImageSource | undefined;
+        const tex = mv.createCanvasTexture();
+        const tc = tex.source.element as HTMLCanvasElement; tc.width = tc.height = 1024;
+        const g = tc.getContext('2d')!;
+        // Canvas textures are flipped vertically relative to the model's own.
+        g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024);
+        if (orig) { g.save(); g.translate(0, 1024); g.scale(1, -1); g.drawImage(orig, 0, 0, 1024, 1024); g.restore(); }
+        mat.emissiveTexture.setTexture(tex);
+        // Screen area in the model's texture atlas: x 405-624, y 0-288 (portrait, content turned 90deg).
+        const X0 = 405, Y0 = 1024 - 289, SW = 220, SH = 289;
+        const rot = 1, fx = 1;
+        paintScreen = () => {
+          g.save();
+          g.beginPath(); g.rect(X0, Y0, SW, SH); g.clip();
+          g.translate(X0 + SW / 2, Y0 + SH / 2); g.rotate(rot * Math.PI / 2); g.scale(fx, 1);
+          const w = rot % 2 ? SH : SW, h = rot % 2 ? SW : SH;
+          g.drawImage(cv, -w / 2, -h / 2, w, h);
+          g.restore();
+          tex.source.update();
+        };
+      });
+    }
   }
 </script>
 
@@ -176,10 +216,15 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
 
   /* Jam detection: the scope sketch steps through the code beside it. */
   .fc .wide { max-width: 1240px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
-  .fc .jam { width: 100%; max-width: 1240px; margin: 1.6rem auto 3rem; padding-inline: max(1.25rem, 4vw); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center; }
+  .fc .jam { width: 100%; max-width: 1240px; margin: 1.6rem auto 3rem; padding-inline: max(1.25rem, 4vw); display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem; align-items: center; }
   .fc .scope { position: relative; aspect-ratio: 4/3; background: radial-gradient(ellipse at 50% 45%, #0f1a13, #070b08 75%); border-radius: 14px; box-shadow: inset 0 0 70px rgba(0,0,0,.85), inset 0 0 0 1px #1e3326; overflow: hidden; }
   .fc .scope::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+  .fc .scope-stage { height: min(76svh, 720px); }
+  .fc .scope-stage model-viewer { width: 100%; height: 100%; --progress-bar-height: 0; background: transparent; }
+  @media (min-width: 900px) { .fc .scope { display: none; } }
+  @media (max-width: 899px) { .fc .scope-stage { display: none; } }
   .fc .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fc .credits { margin-top: 1rem; font: .68rem/1.6 'B612 Mono', monospace; color: var(--steel); }
   .fc .code { border: 1px solid var(--ink); }
   .fc .code-head { font: .72rem 'B612 Mono', monospace; padding: .5rem .9rem; border-bottom: 1px solid var(--ink); }
   #jam-code { margin: 0; padding: .8rem 0; font: .74rem/1.55 'B612 Mono', monospace; overflow-x: auto; background: #111; }
