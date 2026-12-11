@@ -2,7 +2,7 @@
 // Orbital mechanics simulation: one scroll = one orbit. The satellite flies the RK4 path as you
 // scroll (t = 0 to 9,841 s); each method takes one stretch of the orbit.
 // Standard project-page format: white page, title band, B612 headings, Plex body.
-// Page palette "Deep space" (indigo into ice blue) lives in the style block below.
+// Page palette "Deep space" (indigo into sky blue) lives in the style block below.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
 import { problem, assumptions, methods } from '../../data/orbit-copy';
 ---
@@ -72,10 +72,10 @@ import { problem, assumptions, methods } from '../../data/orbit-copy';
   addEventListener('scroll', frame, { passive: true }); frame();
 </script>
 <style>
-  /* Page palette "Deep space": indigo into ice blue. Swap these four values to recolour the page;
+  /* Page palette "Deep space": indigo into sky blue (highlight kept dark enough to read). Swap these four values to recolour the page;
      the header's hover gradient follows it too. */
   :global(html:has(#orbit-page)) {
-    --accent: #4f46e5; --accent-text: #3b33c4; --o-deep: #23136b; --o-bright: #7fd8ff;
+    --accent: #4f46e5; --accent-text: #3b33c4; --o-deep: #23136b; --o-bright: #2f9be0;
     --grad: linear-gradient(120deg, var(--o-deep), var(--accent) 30%, var(--o-bright) 50%, var(--accent) 70%, var(--o-deep));
   }
   :global(html:has(#orbit-page)) ::selection { background: #d9dcff; color: var(--ink); }
