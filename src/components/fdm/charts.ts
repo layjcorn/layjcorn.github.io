@@ -17,7 +17,7 @@ export function initFdm() {
     ['mid', '~3 rpm', 'stroke="#111" stroke-width="1.6"'],
     ['slow', '0.5 rpm', 'stroke="#111" stroke-width="1.4" stroke-dasharray="1.5 3.5"'],
   ];
-  const F = 'font-family="B612 Mono" font-size="12"';
+  const F = 'font-family="Roboto Mono" font-size="12"';
   const XM = 80, YM = 6;
 
   function draw(s) {
