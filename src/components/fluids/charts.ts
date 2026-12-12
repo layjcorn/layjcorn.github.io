@@ -8,7 +8,7 @@ const Dm=.0519,Lm=.2215,rho=998;
 const rows=D.map(([q,u,dp,re])=>({q,u,dp,re,f:2*dp*Dm/(Lm*rho*u*u)}));
 document.getElementById('tb')!.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.q.toFixed(2)}</td><td>${r.u.toFixed(3)}</td><td>${r.dp.toFixed(1)}</td><td>${Math.round(r.re).toLocaleString('en-US')}</td><td>${r.f.toFixed(2)}</td></tr>`).join('');
 const defs=`<defs><radialGradient id="drop" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#9fe2f0"/><stop offset=".45" stop-color="#1f8fd1"/><stop offset="1" stop-color="#0a4d8c"/></radialGradient></defs>`;
-const lg=Math.log10,F='font-family="B612 Mono" font-size="12"';
+const lg=Math.log10,F='font-family="Roboto Mono" font-size="12"';
 // Least-squares fits with 95% prediction bands (t, df = n - p), matching the poster's MATLAB plots.
 function lsq(X,y){const p=X[0].length,n=y.length,A=Array.from({length:p},(_,i)=>Array.from({length:p},(_,j)=>X.reduce((a,r)=>a+r[i]*r[j],0))),bv=Array.from({length:p},(_,i)=>X.reduce((a,r,k)=>a+r[i]*y[k],0));
   const inv=m=>{const N=m.length,a=m.map((r,i)=>[...r,...Array.from({length:N},(_,j)=>+(i===j))]);for(let i=0;i<N;i++){let pv=a[i][i];for(let j=0;j<2*N;j++)a[i][j]/=pv;for(let k=0;k<N;k++)if(k!==i){const fct=a[k][i];for(let j=0;j<2*N;j++)a[k][j]-=fct*a[i][j]}}return a.map(r=>r.slice(N))};

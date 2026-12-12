@@ -1,7 +1,7 @@
 ---
 // Orbital mechanics simulation: one scroll = one orbit. The satellite flies the RK4 path as you
 // scroll (t = 0 to 9,841 s); each method takes one stretch of the orbit.
-// Standard project-page format: white page, title band, B612 headings, Plex body.
+// Standard project-page format: white page, title band, Roboto Mono headings, Plex body.
 // Page palette "Night side" (midnight blue-grey) lives in the style block below.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
 import { problem, assumptions, methods } from '../../data/orbit-copy';
@@ -83,7 +83,7 @@ const tex = (s: string) => katex.renderToString(s, { displayMode: true, throwOnE
     --grad: linear-gradient(120deg, var(--o-deep), var(--accent) 30%, var(--o-bright) 50%, var(--accent) 70%, var(--o-deep));
   }
   :global(html:has(#orbit-page)) ::selection { background: #dde2ee; color: var(--ink); }
-  .credits { margin-top: 3rem; font-family: 'B612 Mono', monospace; font-size: .72rem; color: var(--steel); }
+  .credits { margin-top: 3rem; font-family: 'Roboto Mono', monospace; font-size: .72rem; color: var(--steel); }
   .stage { position: sticky; }
   #stage3d { position: absolute; inset: 0; z-index: 0; }
   .panels, .sky { position: relative; z-index: 1; }
@@ -94,7 +94,7 @@ const tex = (s: string) => katex.renderToString(s, { displayMode: true, throwOnE
   .panels { display: grid; align-self: start; padding-top: 2.5rem; }
   .panel { grid-area: 1 / 1; align-self: start; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; max-width: 560px; }
   .panel.on { opacity: 1; transform: none; pointer-events: auto; }
-  .meta { font-family: 'B612 Mono', monospace; font-size: .8rem; text-transform: uppercase; color: var(--steel); }
+  .meta { font-family: 'Roboto Mono', monospace; font-size: .8rem; text-transform: uppercase; color: var(--steel); }
   .ph { margin: 0 0 .8rem; }
   .lead { font-size: 1.15rem; line-height: 1.7; margin-top: 1.6rem; }
   .eq { color: var(--accent-text); font-size: 1.02rem; margin-top: .8rem; padding: .2rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); overflow-x: auto; overflow-y: hidden; }
@@ -105,19 +105,19 @@ const tex = (s: string) => katex.renderToString(s, { displayMode: true, throwOnE
   .inset { width: 100%; margin-top: 1rem; }
   .sky { height: 100%; }
   #stage3d :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
-  .apx { position: absolute; left: 0; top: 0; z-index: 2; font-family: 'B612 Mono', monospace; font-size: .78rem; color: var(--steel); white-space: nowrap; padding-left: .8rem; margin-top: -.5rem; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .apx { position: absolute; left: 0; top: 0; z-index: 2; font-family: 'Roboto Mono', monospace; font-size: .78rem; color: var(--steel); white-space: nowrap; padding-left: .8rem; margin-top: -.5rem; opacity: 0; transition: opacity .5s; pointer-events: none; }
   .apx::before { content: ''; position: absolute; left: -3px; top: .35rem; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
   .apx.on { opacity: 1; }
-  .read { position: absolute; right: 0; bottom: 1.5rem; display: grid; gap: .2rem; font-family: 'B612 Mono', monospace; font-size: .9rem; min-width: 11rem; }
+  .read { position: absolute; right: 0; bottom: 1.5rem; display: grid; gap: .2rem; font-family: 'Roboto Mono', monospace; font-size: .9rem; min-width: 11rem; }
   .read div { display: flex; justify-content: space-between; gap: 1.5rem; border-bottom: 1px solid var(--rule); padding: .25rem 0; }
   .read dt { color: var(--steel); }
   .alist { border-top: 1px solid var(--ink); }
   .alist li { padding: .85rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.6; }
   .fx { border-bottom: 1px solid var(--rule); }
-  .fx summary { cursor: pointer; list-style: none; padding: .85rem 0; font-family: 'B612 Mono', monospace; font-size: .78rem; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .fx summary { cursor: pointer; list-style: none; padding: .85rem 0; font-family: 'Roboto Mono', monospace; font-size: .78rem; text-transform: uppercase; display: flex; justify-content: space-between; }
   .fx summary::after { content: '+'; color: var(--accent-text); }
   .fx[open] summary::after { content: '−'; }
-  .fx pre { font-family: 'B612 Mono', monospace; font-size: .84rem; line-height: 1.6; background: var(--sheet); padding: 1rem 1.2rem; margin-bottom: 1rem; overflow-x: auto; }
+  .fx pre { font-family: 'Roboto Mono', monospace; font-size: .84rem; line-height: 1.6; background: var(--sheet); padding: 1rem 1.2rem; margin-bottom: 1rem; overflow-x: auto; }
   @media (max-width: 899px) {
     .run { height: auto; } .stage { position: relative; top: 0; height: auto; grid-template-columns: minmax(0, 1fr); padding-block: 1rem 2rem; }
     .panels { display: flex; flex-direction: column; gap: 3rem; min-width: 0; } #stage3d, .sky, .apx { display: none; } .panel { max-width: 100%; } .panel { opacity: 1; transform: none; pointer-events: auto; } .sky { order: -1; } .read { position: static; }

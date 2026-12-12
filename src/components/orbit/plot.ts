@@ -21,7 +21,7 @@ export function chart(svg: SVGSVGElement, series: Series[], o: Opts = {}) {
   let iw = w - pl - pr, ih = h - pt - pb;
   if (o.equal) { const s = Math.max((X1 - X0) / iw, (Y1 - Y0) / ih); const cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2; X0 = cx - s * iw / 2; X1 = cx + s * iw / 2; Y0 = cy - s * ih / 2; Y1 = cy + s * ih / 2; }
   const sx = (v: number) => pl + ((tx(v) - X0) / (X1 - X0)) * iw, sy = (v: number) => pt + ih - ((ty(v) - Y0) / (Y1 - Y0)) * ih;
-  const g = el('g', { 'font-family': 'B612 Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
+  const g = el('g', { 'font-family': 'Roboto Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
   if (o.axes !== false) {
     const xt = o.xticks ?? (o.logx ? [] : nice(x0, x1)), yt = o.yticks ?? (o.logy ? [] : nice(y0, y1));
     xt.forEach((v) => { el('line', { x1: sx(v), x2: sx(v), y1: pt, y2: pt + ih, stroke: grid, 'stroke-width': 1 }, g); const t = el('text', { x: sx(v), y: pt + ih + 18, 'text-anchor': 'middle' }, g); t.textContent = o.logx ? `${v}` : fmt(v); });
@@ -81,7 +81,7 @@ export const figs: Record<string, (svg: SVGSVGElement, o?: Opts) => any> = {
 };
 // Log axes get decade labels drawn by hand.
 export function logLabels(svg: SVGSVGElement, c: any, xs: number[], ys: number[]) {
-  const g = el('g', { 'font-family': 'B612 Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
+  const g = el('g', { 'font-family': 'Roboto Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
   xs.forEach((v) => { const t = el('text', { x: c.sx(v), y: c.sy(0.001) + 18, 'text-anchor': 'middle' }, g); t.textContent = String(v); });
   ys.forEach((v) => { const t = el('text', { x: c.sx(6) - 8, y: c.sy(v) + 4, 'text-anchor': 'end' }, g); t.textContent = v >= 1 ? String(v) : v.toString(); });
 }
