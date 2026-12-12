@@ -44,11 +44,13 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
     <div class="spreads wide">
       {design.parts.map((p, i) => (
         <div class:list={['sp-row', { flip: i % 2 === 1 }]}>
+          <article class="sp-text">
+            <h3 class="part-h">{p.title}</h3>
+            <StepBody blocks={p.blocks} />
+          </article>
           <div class="sp-model">
             <CadModel src="/models/master.glb" alt={`CAD assembly: ${p.title}`} orbit={orbits[p.id]} />
           </div>
-          <h3 class="part-h">{p.title}</h3>
-          <StepBody blocks={p.blocks} />
         </div>
       ))}
     </div>
@@ -119,10 +121,10 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   /* C: spreads */
   .mg .spreads { display: grid; gap: 3rem; margin-top: 1.4rem; }
-  /* Text wraps around each model, so long subsystems flow under it instead of leaving a gap. */
-  .mg .sp-row { display: flow-root; }
-  .mg .sp-row > .part-h { margin-top: 0; display: flow-root; }
-  .mg .sp-model { float: right; width: min(46%, 540px); margin: -.5rem 0 .8rem 2.5rem; height: min(46svh, 400px); background: radial-gradient(ellipse 55% 48% at 50% 52%, var(--g-tint), rgba(255,255,255,0) 72%); }
+  .mg .sp-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .mg .sp-row.flip .sp-text { order: 2; }
+  .mg .sp-text .part-h { margin-top: 0; }
+  .mg .sp-model { height: min(50svh, 440px); background: radial-gradient(ellipse 55% 48% at 50% 52%, var(--g-tint), rgba(255,255,255,0) 72%); }
 
   /* Test times: label, value and a bar on one shared 0-284 ms scale. */
   .mg .times { display: grid; gap: 0; margin: 1.2rem 0 1.6rem; border-top: 1px solid var(--ink); }
@@ -159,13 +161,12 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   html.mower-page .doc:hover span { color: var(--accent-text); }
   html.mower-page .doc:hover span:last-child { color: var(--g-mid); }
   .mg .sp-model { position: relative; }
-  .mg .sp-row.flip .sp-model { float: left; margin: -.5rem 2.5rem .8rem 0; }
-  .mg .sp-row > .part-h::after { content: ''; display: block; width: 2.5rem; height: 3px; margin-top: .55rem; background: var(--grass); background-size: 300% 100%; animation: mg-grow 14s linear infinite; }
+  .mg .sp-text .part-h::after { content: ''; display: block; width: 2.5rem; height: 3px; margin-top: .55rem; background: var(--grass); background-size: 300% 100%; animation: mg-grow 14s linear infinite; }
 
   @media (max-width: 899px) {
-    .mg .sp-model, .mg .sp-row.flip .sp-model { float: none; width: 100%; height: 40svh; margin: 0 0 1rem; }
+    .mg .sp-row { grid-template-columns: minmax(0,1fr); gap: 1rem; } .mg .sp-row.flip .sp-text { order: 0; } .mg .sp-model { height: 40svh; order: -1; }
     .mg .t { grid-template-columns: 7.5rem minmax(0,1fr) 8.5rem; font-size: .8rem; }
     .mg details.fx .peek { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .mg .grass, .mg .go, .mg .sp-row > .part-h::after, html.mower-page .doc::before { animation: none; } .mg * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .mg .grass, .mg .go, .mg .sp-text .part-h::after, html.mower-page .doc::before { animation: none; } .mg * { transition: none !important; } }
 </style>
