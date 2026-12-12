@@ -4,7 +4,7 @@
          markers and title blocks come from real drawings; the accent pink is
          the reviewer's markup pen (status, links, revision marks).
    Type: Ransom (Richard's cut-out display face) for names and headings only,
-         IBM Plex Sans for reading, B612 Mono for nav and drawing data.
+         IBM Plex Sans for reading, Roboto Mono for nav and drawing data.
    Motion: a walk-through of the hero sheet on scroll, hover previews in the
          work index, nothing else moves on its own except the CAD idle sway. */
 @import "tailwindcss";
@@ -12,8 +12,9 @@
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/b612-mono/400.css";
-@import "@fontsource/b612-mono/700.css";
+@import "@fontsource/roboto-mono/400.css";
+@import "@fontsource/roboto-mono/500.css";
+@import "@fontsource/roboto-mono/700.css";
 
 @font-face {
   font-family: "Ransom";
@@ -32,7 +33,7 @@
   --color-accent-wash: var(--accent-wash);
   --font-display: "Ransom", "Arial Black", sans-serif;
   --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "B612 Mono", ui-monospace, monospace;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
 }
 
 @layer base {

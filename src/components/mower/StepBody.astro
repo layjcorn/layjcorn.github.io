@@ -1,0 +1,9 @@
+---
+// One design subsystem's text: paragraphs plus folded figures (fluids/FDM style).
+import type { Block } from '../../data/mower-guard';
+interface Props { blocks: Block[] }
+const { blocks } = Astro.props;
+---
+{blocks.map((b) => b.t === 'p' ? <p class="p">{b.text}</p>
+  : b.t === 'fig' ? <details class="fx"><summary><span>{b.caption}</span><span class="go">View</span></summary><img class="peek" loading="lazy" src={b.src} alt="" /><img class="full zoom" loading="lazy" src={b.src} alt={b.caption} /></details>
+  : null)}
