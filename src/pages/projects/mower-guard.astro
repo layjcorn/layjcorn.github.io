@@ -12,8 +12,8 @@ import diagrams from '../../data/diagrams.json';
 import { chapters, specs, times, type Block } from '../../data/mower-guard';
 const [problem, design, electronics, results] = chapters;
 const orbits: Record<string, string> = {
-  overview: '45deg 60deg 105%', base: '4deg 140deg 105%', guard: '-45deg 70deg 105%',
-  release: '0deg 80deg 105%', retraction: '45deg 70deg 105%',
+  overview: '45deg 60deg 88%', base: '4deg 140deg 96%', guard: '-45deg 70deg 114%',
+  release: '0deg 80deg 92%', retraction: '45deg 70deg 104%',
 };
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 ---
@@ -117,14 +117,16 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   .mg .diag { margin: 2.5rem 0; }
 
   .mg .wide { max-width: 1240px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
-  .mg .sp-model model-viewer { width: 100%; height: 100%; --progress-bar-height: 0; }
+  .mg .sp-model model-viewer { width: 100%; height: min(100%, 76svh); position: sticky; top: 12svh; --progress-bar-height: 0; }
 
   /* C: spreads */
   .mg .spreads { display: grid; gap: 3rem; margin-top: 1.4rem; }
-  .mg .sp-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .mg .sp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: stretch; }
+  .mg .sp-text { align-self: center; }
+  .mg .sp-row.flip { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .mg .sp-row.flip .sp-text { order: 2; }
   .mg .sp-text .part-h { margin-top: 0; }
-  .mg .sp-model { height: min(50svh, 440px); background: radial-gradient(ellipse 55% 48% at 50% 52%, var(--g-tint), rgba(255,255,255,0) 72%); }
+  .mg .sp-model { min-height: min(54svh, 480px); background: radial-gradient(ellipse 60% 40% at 50% 50%, var(--g-tint), rgba(255,255,255,0) 72%); }
 
   /* Test times: label, value and a bar on one shared 0-284 ms scale. */
   .mg .times { display: grid; gap: 0; margin: 1.2rem 0 1.6rem; border-top: 1px solid var(--ink); }
@@ -164,7 +166,7 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   .mg .sp-text .part-h::after { content: ''; display: block; width: 2.5rem; height: 3px; margin-top: .55rem; background: var(--grass); background-size: 300% 100%; animation: mg-grow 14s linear infinite; }
 
   @media (max-width: 899px) {
-    .mg .sp-row { grid-template-columns: minmax(0,1fr); gap: 1rem; } .mg .sp-row.flip .sp-text { order: 0; } .mg .sp-model { height: 40svh; order: -1; }
+    .mg .sp-row, .mg .sp-row.flip { grid-template-columns: minmax(0,1fr); gap: 1rem; } .mg .sp-row.flip .sp-text { order: 0; } .mg .sp-model { min-height: 0; height: 40svh; order: -1; } .mg .sp-model model-viewer { position: static; height: 100%; }
     .mg .t { grid-template-columns: 7.5rem minmax(0,1fr) 8.5rem; font-size: .8rem; }
     .mg details.fx .peek { display: none; }
   }
