@@ -23,7 +23,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
 <div class="fc">
   <section class="ch col">
     <h2 class="display h2">THE SMART FAUCET</h2>
-    <i class="rule brass"></i><dl class="facts">
+    <dl class="facts">
       {features.map((f) => <><dt>{f.name}</dt><dd>{f.text}</dd></>)}
     </dl>
   </section>
@@ -57,15 +57,14 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
         <div class="scope-stage" aria-label="Handheld scope showing the shunt voltage while the valve closes and jams twice">
           <model-viewer id="scope-model" data-src="/models/faucet/scope.glb" alt="" camera-orbit="-12deg 78deg 105%" bounds="tight" environment-image="neutral" tone-mapping="commerce" exposure="0.85" shadow-intensity="0" interaction-prompt="none" camera-controls disable-zoom disable-pan touch-action="pan-y"></model-viewer>
         </div>
+        <p class="credits">Scope model: U1602B by Tatyana Volkova, CC BY 4.0</p>
         <div class="scope" aria-label="Sketch of shunt voltage while the valve closes and jams twice"><canvas id="scope-c"></canvas></div>
-        <p class="cap mono">Sketched from the values in my log, not a capture</p>
       </div>
       <div class="code">
         <div class="code-head">valve.spin2</div>
         <pre id="jam-code">{code.jam.split('\n').map((l, i) => <span class="ln" data-i={i}>{l + '\n'}</span>)}</pre>
       </div>
     </div>
-    <p class="credits wide">3D model: Oscilloscope U1602B by Tatyana Volkova (CC BY 4.0, Sketchfab).</p>
   </section>
 </div>
 <div class="fc-lb" id="fcLb"><img id="fcLbImg" alt="Enlarged figure" /></div>
@@ -222,9 +221,9 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
   .fc .scope-stage { height: min(76svh, 720px); }
   .fc .scope-stage model-viewer { width: 100%; height: 100%; --progress-bar-height: 0; background: transparent; }
   @media (min-width: 900px) { .fc .scope { display: none; } }
-  @media (max-width: 899px) { .fc .scope-stage { display: none; } }
+  @media (max-width: 899px) { .fc .scope-stage, .fc .credits { display: none; } }
   .fc .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .fc .credits { margin-top: 1rem; font: .68rem/1.6 'B612 Mono', monospace; color: var(--steel); }
+  .fc .credits { margin: -.6rem 0 0; text-align: center; font: .6rem/1.4 'B612 Mono', monospace; color: var(--steel); }
   .fc .code { border: 1px solid var(--ink); }
   .fc .code-head { font: .72rem 'B612 Mono', monospace; padding: .5rem .9rem; border-bottom: 1px solid var(--ink); }
   #jam-code { margin: 0; padding: .8rem 0; font: .74rem/1.55 'B612 Mono', monospace; overflow-x: auto; background: #111; }
