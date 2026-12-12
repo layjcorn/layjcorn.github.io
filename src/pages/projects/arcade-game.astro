@@ -14,7 +14,7 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
       <div class="tv-layer" id="tv-layer">
         <div class="tv-fly" id="tv-fly">
           <button type="button" class="tv-btn" id="tv-play" aria-label="Play the game">
-            <model-viewer id="tv-model" data-src="/models/tv.glb" alt="A vintage television playing the game" camera-orbit="14deg 80deg 86%" field-of-view="24deg" interaction-prompt="none" disable-zoom shadow-intensity="0" exposure="1.35" environment-image="neutral"></model-viewer>
+            <model-viewer id="tv-model" tabindex="-1" data-src="/models/tv.glb" alt="A vintage television playing the game" camera-orbit="14deg 80deg 86%" field-of-view="24deg" interaction-prompt="none" disable-zoom shadow-intensity="0" exposure="1.35" environment-image="neutral"></model-viewer>
           </button>
           <p class="tv-cta">CLICK THE TV TO PLAY</p>
         </div>
@@ -307,11 +307,24 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
   {
     const full = document.getElementById('arcade-full')!, canvas = document.getElementById('arcade-canvas') as HTMLCanvasElement;
     const game = createArcade(canvas, { spriteBase: canvas.dataset.sprites! });
-    const open = () => { full.hidden = false; root.style.overflow = 'hidden'; demo.stop(); game.start(); };
-    const close = () => { game.stop(); full.hidden = true; root.style.overflow = ''; demo.start(); };
-    document.getElementById('tv-play')!.addEventListener('click', open);
-    document.getElementById('arcade-close')!.addEventListener('click', close);
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !full.hidden) close(); });
+    const tvBtn = document.getElementById('tv-play')!, closeBtn = document.getElementById('arcade-close')!;
+    canvas.tabIndex = -1;
+    const open = () => { full.hidden = false; root.style.overflow = 'hidden'; demo.stop(); game.start(); canvas.focus(); };
+    const close = () => { game.stop(); full.hidden = true; root.style.overflow = ''; demo.start(); tvBtn.focus(); };
+    tvBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    addEventListener('keydown', (e) => {
+      if (full.hidden) return;
+      if (e.key === 'Escape') close();
+      // While playing, Tab only moves between the game and its close button.
+      else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === closeBtn ? canvas : closeBtn).focus(); }
+    });
+    // Tabbing to the TV scrolls the TV room into view (it sits mid-way through the scroll sequence).
+    tvBtn.addEventListener('focus', () => {
+      if (phone.matches) return;
+      const h = innerHeight, s = scrollY - run.offsetTop;
+      if (s < h * 2.4 || s > h * 3.3) scrollTo({ top: run.offsetTop + h * 2.4 + h * 0.45, behavior: 'instant' as ScrollBehavior });
+    });
   }
 
   // ---- scroll: opening -> TV room (hold) -> walk through into the rest of the page ----

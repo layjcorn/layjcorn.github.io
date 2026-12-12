@@ -128,6 +128,7 @@ const rows = ['A', 'B', 'C', 'D'];
       Object.assign(run.style, { visibility: '', pointerEvents: '' });
       hero.style.background = '';
       hdr.classList.add('on');
+      hdr.inert = false;
       return;
     }
     loadModel();
@@ -159,7 +160,18 @@ const rows = ['A', 'B', 'C', 'D'];
     run.style.pointerEvents = p >= 1 ? 'none' : '';
     main.style.opacity = p < 1 ? String(Math.min(1, 0.15 + fade)) : '';
     hdr.classList.toggle('on', p >= 1);
+    hdr.inert = p < 1; // the hero has its own links; skip the hidden copy in the Tab order
   }
+  // Keyboard: tabbing into the page walks you through the hero (the page is
+  // pinned behind it), and Shift+Tab back to the hero's links walks you back.
+  main.addEventListener('focusin', (e) => {
+    if (phone.matches || !pinned) return;
+    scrollTo({ top: innerHeight * 1.4 + 1, behavior: 'instant' as ScrollBehavior });
+    onScroll();
+    (e.target as HTMLElement).scrollIntoView?.({ block: 'nearest' });
+  });
+  run.addEventListener('focusin', () => { if (!phone.matches && scrollY > 0) scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); });
+
   const remeasure = () => { base = null; onScroll(); };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { pinned = null; remeasure(); });

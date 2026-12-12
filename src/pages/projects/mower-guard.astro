@@ -93,11 +93,9 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 </ProjectSheet>
 
 <script>
+  import { bindLightbox } from '../../lib/lightbox';
   const H = document.documentElement; H.classList.add('mower-page');
-  const lb = document.getElementById('mgLb')!, li = document.getElementById('mgLbImg') as HTMLImageElement;
-  document.querySelectorAll<HTMLImageElement>('.mg .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
-  lb.addEventListener('click', () => lb.classList.remove('open'));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  bindLightbox('.mg .zoom', 'mgLb', 'mgLbImg');
 </script>
 
 <style is:global>
