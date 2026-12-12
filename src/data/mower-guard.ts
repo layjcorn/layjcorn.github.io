@@ -64,7 +64,6 @@ export const chapters: Chapter[] = [
       { id: 'base', title: 'Wheeled base', blocks: [
         { t: 'p', text: 'To emulate the geometry of a lawn mower blade housing and the movement of a lawn mower, we designed a 30”×30”×5” box, with 2x4s for inner reinforcement and four caster wheels at the bottom.' },
         { t: 'p', text: 'Fastened together using wood screws, the sides and top of the base were initially made of 1/8” plywood. This material was not structurally sound and could cause alignment and bowing issues during assembly. We opted to completely remake the box with ¾” MDF wood to ensure structural integrity.' },
-        { t: 'p', text: 'We constructed a 5-inch tall, wheeled box with 30-inch sides to represent the mower and to serve as a mounting surface for other system components.' },
       ] },
       { id: 'guard', title: 'Guard and rails', blocks: [
         { t: 'p', text: 'Our initial plan was to make our guard out of aluminum, but we eventually opted to use polycarbonate. This was for demonstration purposes, as the material’s transparency allows viewers to see the rail system behind the guard.' },
@@ -80,7 +79,6 @@ export const chapters: Chapter[] = [
         { t: 'p', text: 'The release system consists of three primary components: the latch, the hook, and the spring. For the latch mechanism, an electronic rotary latch was selected due to its ability to resist vibrations compared to linear latches.' },
         { t: 'p', text: 'To ensure proper operation, the latch must release the guard quickly enough for full deployment fast enough to block a human limb. We decided on a 1m detection radius with an individual traveling at 3.5m/s, representing a person walking quickly toward a mower also being pushed quickly. Since t = d/v, this gives a total response time of 285ms.' },
         { t: 'p', text: 'The rotary latch we decided on is solenoid driven from ATOPLEE, which can be activated electronically and releases nearly instantly. Along with this, this model is cheap, ~$16 per unit and able to withstand the 23.22N of net force applied from the guard and springs pushing down on it.' },
-        { t: 'p', text: 'For the spring component, compression springs were selected since they can reliably store the required potential energy and deliver the necessary downward force to deploy the guard within the required time.' },
         { t: 'p', text: 'After receiving the initial springs, we determined that the springs were excessively stiff and would exceed the torque capacity of the retraction motor when resetting the guard and cause significant deflection of the guard.' },
         { t: 'p', text: 'The calculations were subsequently revised using updated loading conditions and using a more accurate calculation method treating the spring as a harmonic oscillator, yielding a new allowable maximum spring force of 55.7N split between two springs, and an estimated drop time of 31.7ms.' },
       ] },
