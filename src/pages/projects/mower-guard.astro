@@ -128,7 +128,7 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   /* Test times: label, value and a bar on one shared 0-284 ms scale. */
   .mg .times { display: grid; gap: 0; margin: 1.2rem 0 1.6rem; border-top: 1px solid var(--ink); }
-  .mg .t { display: grid; grid-template-columns: 10rem minmax(0,1fr) 10rem; gap: 14px; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--rule); font: .9rem 'B612 Mono', monospace; }
+  .mg .t { display: grid; grid-template-columns: 10rem minmax(0,1fr) 10rem; gap: 14px; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--rule); font: .9rem var(--font-mono); }
   .mg .t.tot { font-weight: 700; border-bottom: 1px solid var(--ink); }
   .mg .t-v { text-align: right; white-space: nowrap; order: 3; }
   .mg .t-bar { order: 2; display: block; height: 12px; background: var(--g-tint); position: relative; overflow: hidden; }
@@ -136,7 +136,7 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   /* Figures: closed by default, hover peeks, click to enlarge. */
   .mg details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1.2rem 0; position: relative; }
-  .mg details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .mg details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem var(--font-mono); text-transform: uppercase; }
   .mg details.fx summary::-webkit-details-marker { display: none; }
   /* Accents carry the moving Turf gradient (text, bars, borders). */
   .mg details.fx summary .go, .mg .gtext { color: transparent; -webkit-text-fill-color: transparent; background: var(--grass); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; animation: mg-grow 14s linear infinite; }

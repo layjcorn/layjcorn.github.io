@@ -124,7 +124,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
       for (let gy = 0; gy <= 8; gy++) { ctx.beginPath(); ctx.moveTo(0, gy * H / 8); ctx.lineTo(W, gy * H / 8); ctx.stroke(); }
       ctx.setLineDash([6, 6]); ctx.strokeStyle = '#e0b04a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(0, y(0.6)); ctx.lineTo(W, y(0.6)); ctx.stroke(); ctx.setLineDash([]);
-      const fs = desk ? 20 : 11; ctx.font = `${fs}px "B612 Mono", monospace`; ctx.fillStyle = '#e0b04a'; ctx.fillText('0.6 V THRESHOLD', 12, y(0.6) - 8);
+      const fs = desk ? 20 : 11; ctx.font = `${fs}px "Roboto Mono", monospace`; ctx.fillStyle = '#e0b04a'; ctx.fillText('0.6 V THRESHOLD', 12, y(0.6) - 8);
       ctx.fillStyle = line; ctx.globalAlpha = .7;
       ctx.fillText('~0.3 V RUNNING', 12, y(0.3) + fs + 8); ctx.fillText('~0.7 V JAMMED', W - fs * 9.5, y(0.7) - 8); ctx.globalAlpha = 1;
       ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.shadowColor = glow ? line : 'transparent'; ctx.shadowBlur = glow ? 8 : 0;
@@ -133,7 +133,7 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
       for (let k = 0; k <= steps; k++) { const s = (k / steps) * total; if (s > tt) break; const px = (s / total) * W; const py = y(vAt(s)); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
       ctx.stroke(); ctx.shadowBlur = 0;
       const { i } = at(tt);
-      ctx.font = `${desk ? 22 : 13}px "B612 Mono", monospace`; ctx.fillStyle = line; ctx.shadowColor = line; ctx.shadowBlur = 6;
+      ctx.font = `${desk ? 22 : 13}px "Roboto Mono", monospace`; ctx.fillStyle = line; ctx.shadowColor = line; ctx.shadowBlur = 6;
       ctx.fillText(script[i][2], 14, desk ? 34 : 22); if (!desk) ctx.fillText('CH1 · SHUNT', W - 110, 22); ctx.shadowBlur = 0;
       const halt = i === script.length - 1, alt = Math.floor(now / 100) % 2 === 0;
       [0, 1].forEach((k) => { const on = halt && (alt ? k === 1 : k === 0); ctx.fillStyle = on ? '#ff3b3b' : '#2a2f2b'; ctx.shadowColor = '#ff3b3b'; ctx.shadowBlur = on ? 10 : 0; ctx.beginPath(); ctx.arc(W - 34 + k * 16, H - 16, 5, 0, 7); ctx.fill(); });
@@ -194,14 +194,14 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
   .fc section.ch { padding-top: 40px; padding-bottom: 8px; }
   .fc .part-h { font-size: 1.05rem; margin: 2rem 0 .6rem; }
   .fc .p { font-size: 1.1rem; line-height: 1.75; margin: 0 0 1.1rem; }
-  .fc .eq { margin: .4rem 0 1.4rem; font: 1rem 'B612 Mono', monospace; }
+  .fc .eq { margin: .4rem 0 1.4rem; font: 1rem var(--font-mono); }
   .fc .facts { display: grid; grid-template-columns: 9.5rem minmax(0,1fr); margin: 1.6rem 0 0; border-top: 1px solid var(--ink); }
   .fc .facts dt, .fc .facts dd { padding: .75rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
-  .fc .facts dt { font: .74rem/1.9 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); }
+  .fc .facts dt { font: .74rem/1.9 var(--font-mono); text-transform: uppercase; color: var(--steel); }
   .fc .facts dd { font-size: 1.05rem; line-height: 1.6; }
-  .fc .cap { font: .74rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); margin-top: 10px; }
+  .fc .cap { font: .74rem var(--font-mono); text-transform: uppercase; color: var(--steel); margin-top: 10px; }
   .fc details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1.2rem 0; position: relative; }
-  .fc details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .fc details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem var(--font-mono); text-transform: uppercase; }
   .fc details.fx summary::-webkit-details-marker { display: none; }
   .fc details.fx summary .go { color: var(--accent-text); }
   .fc details.fx summary:hover { color: var(--accent-text); }
@@ -223,10 +223,10 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
   @media (min-width: 900px) { .fc .scope { display: none; } }
   @media (max-width: 899px) { .fc .scope-stage, .fc .credits { display: none; } }
   .fc .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .fc .credits { margin: -.6rem 0 0; text-align: center; font: .6rem/1.4 'B612 Mono', monospace; color: var(--steel); }
+  .fc .credits { margin: -.6rem 0 0; text-align: center; font: .6rem/1.4 var(--font-mono); color: var(--steel); }
   .fc .code { border: 1px solid var(--ink); }
-  .fc .code-head { font: .72rem 'B612 Mono', monospace; padding: .5rem .9rem; border-bottom: 1px solid var(--ink); }
-  #jam-code { margin: 0; padding: .8rem 0; font: .74rem/1.55 'B612 Mono', monospace; overflow-x: auto; background: #111; }
+  .fc .code-head { font: .72rem var(--font-mono); padding: .5rem .9rem; border-bottom: 1px solid var(--ink); }
+  #jam-code { margin: 0; padding: .8rem 0; font: .74rem/1.55 var(--font-mono); overflow-x: auto; background: #111; }
   #jam-code .ln { display: block; padding: 0 .9rem; transition: background .25s, color .25s; color: #9a9a9a; }
   #jam-code .ln.on { background: rgba(169,123,36,.32); color: #fff; }
   @media (max-width: 899px) { .fc .jam { grid-template-columns: minmax(0,1fr); } .fc .facts { grid-template-columns: 1fr; } .fc .facts dt { border-bottom: 0; padding-bottom: 0; } .fc details.fx .peek { display: none; } }

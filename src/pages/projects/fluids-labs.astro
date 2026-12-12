@@ -113,7 +113,7 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
 </script>
 
 <style is:global>
-  html.fluids-page { --deep: #0a4d8c; --mid: #1f8fd1; --shallow: #5cc8e0; --foam: #eef7fb; --accent-text: #0b5596;
+  html.fluids-page { --deep: #0a4d8c; --mid: #1f8fd1; --shallow: #2fa0c8; --foam: #eef7fb; --accent-text: #0b5596;
     --water: linear-gradient(90deg, var(--deep), var(--mid) 30%, var(--shallow) 50%, var(--mid) 70%, var(--deep)); }
   html.fluids-page ::selection { background: #bfe6f2; }
   @keyframes fl-flow { to { background-position: -300% 0; } }
@@ -122,17 +122,17 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
   .fl .fig { position: relative; aspect-ratio: 4/3; width: 100%; }
   .fl .gw { width: min(100%, 760px, calc(80svh * 4 / 3)); margin-inline: auto; }
   .fl .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .fl .cap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: 'B612 Mono', monospace; font-size: .74rem; text-transform: uppercase; color: var(--steel); margin-top: 10px; }
-  .fl .meta { font: .8rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .fl .cap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: 'Roboto Mono', monospace; font-size: .74rem; text-transform: uppercase; color: var(--steel); margin-top: 10px; }
+  .fl .meta { font: .8rem 'Roboto Mono', monospace; text-transform: uppercase; }
   .fl section.ch { padding-top: 40px; padding-bottom: 8px; }
   .fl .part-h { font-size: 1.05rem; margin: 2rem 0 .6rem; }
   .fl .p { font-size: 1.1rem; line-height: 1.75; margin: 0 0 1.1rem; }
   .fl .p b { font-weight: 600; }
-  .fl .eq { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: .4rem 0 1.4rem; font: 1rem 'B612 Mono', monospace; }
+  .fl .eq { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: .4rem 0 1.4rem; font: 1rem 'Roboto Mono', monospace; }
   .fl .eq span { white-space: nowrap; } .fl .eq sup { font-size: .7em; }
   .fl .list { list-style: none; padding: 0; margin: .4rem 0 0; border-top: 1px solid var(--ink); }
   .fl .list li { padding: .85rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.65; }
-  .fl table { width: 100%; border-collapse: collapse; font-family: 'B612 Mono', monospace; font-size: .88rem; }
+  .fl table { width: 100%; border-collapse: collapse; font-family: 'Roboto Mono', monospace; font-size: .88rem; }
   .fl th { font-weight: 400; text-align: right; color: var(--steel); font-size: .72rem; text-transform: uppercase; padding: 0 0 .6rem; }
   .fl td { text-align: right; padding: .6rem 0; border-top: 1px solid var(--rule); white-space: nowrap; }
   .fl th:first-child, .fl td:first-child { text-align: left; }
@@ -140,7 +140,7 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
   .fl .scroll { overflow-x: auto; }
   .fl .two { display: grid; gap: 32px; margin: 24px auto 20px; }
   .fl details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1.2rem 0; position: relative; }
-  .fl details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; }
+  .fl details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'Roboto Mono', monospace; text-transform: uppercase; }
   .fl details.fx summary::-webkit-details-marker { display: none; }
   .fl details.fx summary .go { color: var(--accent-text); }
   .fl details.fx summary:hover { color: var(--accent-text); }
@@ -149,16 +149,16 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
   .fl details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(10,77,140,.45); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
   @media (hover: hover) { .fl details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
   .fl details.fx .full { display: block; width: 100%; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); }
-  .fl .dl { display: inline-flex; align-items: center; gap: 10px; margin-top: .4rem; font: .78rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--accent-text); padding: 10px 0; min-height: 44px; }
+  .fl .dl { display: inline-flex; align-items: center; gap: 10px; margin-top: .4rem; font: .78rem 'Roboto Mono', monospace; text-transform: uppercase; color: var(--accent-text); padding: 10px 0; min-height: 44px; }
   .fl .dl i { display: inline-block; width: 18px; height: 3px; }
   .fl .dl:hover { color: var(--deep); }
   .fl .labs { display: grid; gap: 18px; margin-top: 26px; }
   .fl .lab { border: 1px solid var(--ink); padding: 1.4rem 1.8rem; background: var(--paper); }
-  .fl .lab-h { display: flex; justify-content: space-between; gap: 1rem; font: .72rem 'B612 Mono', monospace; text-transform: uppercase; color: var(--steel); padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
-  .fl .lab h3 { font: 700 1.2rem/1.3 'B612 Mono', monospace; text-transform: uppercase; letter-spacing: .04em; margin: .6rem 0 .5rem; }
+  .fl .lab-h { display: flex; justify-content: space-between; gap: 1rem; font: .72rem 'Roboto Mono', monospace; text-transform: uppercase; color: var(--steel); padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+  .fl .lab h3 { font: 700 1.2rem/1.3 'Roboto Mono', monospace; text-transform: uppercase; letter-spacing: .04em; margin: .6rem 0 .5rem; }
   .fl .lab .p { font-size: 1.02rem; margin-bottom: .8rem; }
   .fl .rows { display: grid; gap: 6px; }
-  .fl .row { display: grid; grid-template-columns: 9.5rem minmax(0,1fr) 5.5rem; gap: 12px; align-items: center; font: .84rem 'B612 Mono', monospace; }
+  .fl .row { display: grid; grid-template-columns: 9.5rem minmax(0,1fr) 5.5rem; gap: 12px; align-items: center; font: .84rem 'Roboto Mono', monospace; }
   .fl .row .bar { height: 12px; background: var(--foam); position: relative; overflow: hidden; }
   .fl .row .bar i { position: absolute; inset: 0 auto 0 0; }
   .fl .row .v { text-align: right; white-space: nowrap; }
