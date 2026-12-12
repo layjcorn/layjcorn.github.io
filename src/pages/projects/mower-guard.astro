@@ -1,19 +1,21 @@
 ---
-// Mower guard project page. All copy is verbatim from the team's final
-// report (src/data/mower-guard.ts). The design chapter is a deck of stacking
-// cards beside a pinned model that turns to each subsystem.
+// Mower guard project page, in the Thermal Fluids Labs / FDM Testing format.
+// All copy is verbatim from the team's final report (src/data/mower-guard.ts).
+// The design chapter is a scroll-through: plain text steps beside a pinned
+// assembly model that turns to each subsystem as its step reaches the middle.
+// Theme: a green palette (--g-deep / --g-mid / --g-light); the one motion is a slow grass gradient.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
-import Blocks from '../../components/project/Blocks.astro';
 import CadModel from '../../components/CadModel.astro';
-import DesignCards, { type Card } from '../../components/project/DesignCards';
-import { chapters } from '../../data/mower-guard';
-const [problem, design, ...rest] = chapters;
+import StepBody from '../../components/mower/StepBody.astro';
+import SystemDiagram from '../../components/SystemDiagram.astro';
+import diagrams from '../../data/diagrams.json';
+import { chapters, specs, times, type Block } from '../../data/mower-guard';
+const [problem, design, electronics, results] = chapters;
 const orbits: Record<string, string> = {
-  // Radius stays at 105% so the whole assembly always fits the viewer.
-  overview: '45deg 60deg 105%', base: '0deg 140deg 105%', guard: '-45deg 70deg 105%',
-  release: '0deg 80deg 105%', retraction: '45deg 70deg 105%',
+  overview: '45deg 60deg 88%', base: '4deg 140deg 96%', guard: '15deg 86deg 84%',
+  release: '0deg 80deg 92%', retraction: '45deg 70deg 104%',
 };
-const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits[p.id], blocks: p.blocks })) as Card[];
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 ---
 <ProjectSheet
   slug="mower-guard"
@@ -23,61 +25,150 @@ const cards = design.parts.map((p) => ({ id: p.id, title: p.title, orbit: orbits
     { label: 'CAD assembly', meta: 'STEP, 10 MB', href: '/documents/RALPH.step' },
   ]}
 >
-  {[problem].map((c) => (
-    <section id={c.id} class="band">
-      <div class="col pt-16 pb-16"><div><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
-      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} wide={false} /></div>)}
-      </div>
-    </section>
-  ))}
+<div class="mg">
+  <section class="ch col" id="problem">
+    <h2 class="display h2">{problem.title.toUpperCase()}</h2>
+    {problem.parts.map((p) => (
+      <>
+        <h3 class="part-h">{p.title}</h3>
+        {p.blocks.map((b: Block) => b.t === 'p' ? <p class="p">{b.text}</p>
+          : b.t === 'specs' ? <ul class="list">{specs.map((s) => <li>{s}</li>)}</ul> : null)}
+      </>
+    ))}
+  </section>
 
-  <section id={design.id} class="pt-12 pb-8">
-    <div class="px-[max(1.25rem,4vw)]">
-      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{design.title.toUpperCase()}</h2></div>
-      <div class="pin-grid mt-10">
-        <div class="pin-text">
-          <DesignCards client:load cards={cards} />
-        </div>
-        <div class="pin-panel" aria-label="3D model">
-          <div class="pin-box">
-            <CadModel src="/models/master.glb" alt="CAD assembly of the mower deck mock-up" orbit="45deg 60deg 100%" interactive zoom={false} eager />
+  <section class="ch" id="design">
+    <div class="wide"><h2 class="display h2">{design.title.toUpperCase()}</h2></div>
+
+    {/* C: one spread per subsystem, each with its own fixed view of the model. */}
+    <div class="spreads wide">
+      {design.parts.map((p, i) => (
+        <div class:list={['sp-row', { flip: i % 2 === 1 }]}>
+          <article class="sp-text">
+            <h3 class="part-h">{p.title}</h3>
+            <StepBody blocks={p.blocks} />
+          </article>
+          <div class="sp-model">
+            <CadModel src="/models/master.glb" alt={`CAD assembly: ${p.title}`} orbit={orbits[p.id]} />
           </div>
         </div>
-      </div>
+      ))}
     </div>
   </section>
 
-  {rest.map((c) => (
-    <section id={c.id} class="col pt-8 pb-4">
-      <div class="border-t-[3px] border-ink pt-6"><h2 class="display text-[clamp(2.8rem,6vw,5rem)]">{c.title.toUpperCase()}</h2></div>
-      {c.parts.map((p) => <div id={p.id}><h3 class="part-h">{p.title}</h3><Blocks blocks={p.blocks} /></div>)}
-    </section>
-  ))}
+  <section class="ch col" id="electronics">
+    <h2 class="display h2">{electronics.title.toUpperCase()}</h2>
+    {electronics.parts.map((p) => (
+      <>
+        <h3 class="part-h">{p.title}</h3>
+        {p.blocks.map((b: Block) => b.t === 'p' ? <p class="p">{b.text}</p>
+          : b.t === 'fig' ? <details class="fx"><summary><span>{b.caption}</span><span class="go">View</span></summary><img class="peek" loading="lazy" src={b.src} alt="" /><img class="full zoom" loading="lazy" src={b.src} alt={b.caption} /></details>
+          : b.t === 'diagram' ? <div class="diag"><SystemDiagram label="Control system" intro="" viewBox="0 0 540 450" nodes={diagrams.mower.nodes} links={diagrams.mower.links} /></div>
+          : null)}
+      </>
+    ))}
+  </section>
+
+  <section class="ch col" id="results">
+    <h2 class="display h2">{sentence(results.title).toUpperCase()}</h2>
+    {results.parts.map((p) => (
+      <>
+        <h3 class="part-h">{p.title}</h3>
+        {p.blocks.map((b: Block) => b.t === 'p' ? <p class="p">{b.text}</p>
+          : b.t === 'times' ? (
+            <div class="times">
+              {times.map((r, i) => (
+                <div class:list={['t', { tot: i === times.length - 1 }]}>
+                  <span class="t-l">{r.label}</span><span class="t-v">{r.value}</span>
+                  <i class="t-bar"><b class="grass" style={`width:${(parseFloat(r.value) / 284) * 100}%`}></b></i>
+                </div>
+              ))}
+            </div>
+          ) : null)}
+      </>
+    ))}
+  </section>
+</div>
+<div class="mg-lb" id="mgLb"><img id="mgLbImg" alt="Enlarged figure" /></div>
 </ProjectSheet>
 
-<style>
-  .pin-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; }
-  .pin-text { max-width: 720px; }
-  /* Hero flows into the Problem band through a soft fade instead of a hard edge. */
-  .band { background: linear-gradient(to bottom, var(--paper), var(--sheet) 9rem, var(--sheet) calc(100% - 6rem), var(--paper)); }
-  .pin-panel { position: relative; }
-  .pin-box { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
-  .pin-box :global(model-viewer) { --progress-bar-height: 0; }
-    :global(.dcard-deck) { max-height: 100%; overflow: hidden; }
-  /* Once a card is covered it fades away, so a taller card never peeks out from under a shorter one. */
-  :global(.dcard-deck) { transition: opacity .4s ease; }
-  :global(.dcard-deck.is-buried) { opacity: 0; }
-  :global(.dcard) { background: var(--paper); border: 1px solid var(--ink); padding: 1.4rem 2rem 1.4rem; box-shadow: 0 18px 40px -28px rgba(0,0,0,.45); }
-  :global(.dcard-head) { display: flex; justify-content: space-between; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); font-family: 'Roboto Mono', monospace; font-size: .72rem; text-transform: uppercase; color: var(--steel); }
-  :global(.dcard-title) { font-family: 'Roboto Mono', monospace; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: .2rem 0 1rem; }
-  :global(.dcard-p) { font-size: var(--card-fs, 1.05rem); line-height: 1.65; margin-bottom: .9em; }
-  :global(.fig-btn) { width: 100%; margin-bottom: .9em; display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: 'Roboto Mono', monospace; font-size: .75rem; text-transform: uppercase; text-align: left; cursor: zoom-in; }
-  :global(.fig-btn span:last-child) { color: var(--accent-text); }
-  :global(.fig-btn:hover) { color: var(--accent-text); }
-  :global(.fig-lightbox) { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 4vh 4vw; background: rgba(17,17,17,.82); cursor: zoom-out; }
-  :global(.fig-lightbox figure) { max-width: min(1200px, 92vw); background: var(--paper); padding: 1rem; cursor: default; }
-  :global(.fig-lightbox img) { max-height: 80vh; width: auto; margin-inline: auto; }
-  :global(.fig-lightbox figcaption) { display: flex; justify-content: space-between; gap: 1rem; padding-top: .8rem; font-family: 'Roboto Mono', monospace; font-size: .75rem; text-transform: uppercase; }
-  :global(.fig-lightbox figcaption button:hover) { color: var(--accent-text); }
-  @media (max-width: 899px) { .pin-grid { grid-template-columns: 1fr; } .pin-panel { order: -1; } .pin-box { position: relative; top: 0; height: 50svh; } }
+<script>
+  const H = document.documentElement; H.classList.add('mower-page');
+  const lb = document.getElementById('mgLb')!, li = document.getElementById('mgLbImg') as HTMLImageElement;
+  document.querySelectorAll<HTMLImageElement>('.mg .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+
+<style is:global>
+  /* Turf palette (picked Dec 11). The bright stop is toned down so gradient highlights stay readable. */
+  html.mower-page { --g-deep: #1d5e2a; --g-mid: #2f8f3e; --g-light: #56a83a; --g-tint: #ecf7e6; --g-wash: #d9eecd; }
+  html.mower-page { --accent: var(--g-mid); --accent-text: #22702f;
+    --grass: linear-gradient(90deg, var(--g-deep), var(--g-mid) 30%, var(--g-light) 50%, var(--g-mid) 70%, var(--g-deep)); }
+  html.mower-page ::selection { background: var(--g-wash); }
+  @keyframes mg-grow { to { background-position: -300% 0; } }
+  .mg .grass, html.mower-page .doc-dl i { background: var(--grass); background-size: 300% 100%; animation: mg-grow 14s linear infinite; }
+  .mg .h2 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); margin-top: 22px; }
+  .mg section.ch { padding-top: 32px; padding-bottom: 4px; }
+  .mg .part-h { font-size: 1.05rem; margin: 1.6rem 0 .5rem; }
+  .mg .p { font-size: 1.08rem; line-height: 1.7; margin: 0 0 .95rem; }
+  .mg .list { list-style: none; padding: 0; margin: .4rem 0 0; border-top: 1px solid var(--ink); }
+  .mg .list li { padding: .85rem 0; border-bottom: 1px solid var(--rule); font-size: 1.05rem; line-height: 1.65; }
+  .mg .diag { margin: 2.5rem 0; }
+
+  .mg .wide { max-width: 1240px; margin-inline: auto; padding-inline: max(1.25rem, 4vw); }
+  .mg .sp-model model-viewer { width: 100%; height: min(100%, 76svh); position: sticky; top: 12svh; --progress-bar-height: 0; }
+
+  /* C: spreads */
+  .mg .spreads { display: grid; gap: 3rem; margin-top: 1.4rem; }
+  .mg .sp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: stretch; }
+  .mg .sp-text { align-self: center; }
+  .mg .sp-row.flip { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .mg .sp-row.flip .sp-text { order: 2; }
+  .mg .sp-text .part-h { margin-top: 0; }
+  .mg .sp-model { min-height: min(54svh, 480px); background: radial-gradient(ellipse 60% 40% at 50% 50%, var(--g-tint), rgba(255,255,255,0) 72%); }
+
+  /* Test times: label, value and a bar on one shared 0-284 ms scale. */
+  .mg .times { display: grid; gap: 0; margin: 1.2rem 0 1.6rem; border-top: 1px solid var(--ink); }
+  .mg .t { display: grid; grid-template-columns: 10rem minmax(0,1fr) 10rem; gap: 14px; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--rule); font: .9rem var(--font-mono); }
+  .mg .t.tot { font-weight: 700; border-bottom: 1px solid var(--ink); }
+  .mg .t-v { text-align: right; white-space: nowrap; order: 3; }
+  .mg .t-bar { order: 2; display: block; height: 12px; background: var(--g-tint); position: relative; overflow: hidden; }
+  .mg .t-bar b { position: absolute; inset: 0 auto 0 0; }
+
+  /* Figures: closed by default, hover peeks, click to enlarge. */
+  .mg details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1.2rem 0; position: relative; }
+  .mg details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem var(--font-mono); text-transform: uppercase; }
+  .mg details.fx summary::-webkit-details-marker { display: none; }
+  /* Accents carry the moving Turf gradient (text, bars, borders). */
+  .mg details.fx summary .go, .mg .gtext { color: transparent; -webkit-text-fill-color: transparent; background: var(--grass); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; animation: mg-grow 14s linear infinite; }
+  html.mower-page .sysdiag > div:first-child { border-left: 0; position: relative; }
+  html.mower-page .sysdiag > div:first-child::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--grass); background-size: 100% 300%; animation: mg-grow-v 14s linear infinite; }
+  @keyframes mg-grow-v { to { background-position: 0 -300%; } }
+  .mg details.fx summary:hover { color: var(--accent-text); }
+  .mg details.fx summary:focus-visible { outline: 2px solid var(--g-mid); outline-offset: 3px; }
+  .mg details.fx[open] .go::after { content: ' −'; } .mg details.fx:not([open]) .go::after { content: ' +'; }
+  .mg details.fx .peek { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(420px, 60vw); padding: 6px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -20px rgba(29,94,42,.4); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+  @media (hover: hover) { .mg details.fx:not([open]) summary:hover + .peek { opacity: 1; transform: none; } }
+  .mg details.fx .full { display: block; width: 100%; margin: .2rem 0 1rem; cursor: zoom-in; border: 1px solid var(--rule); background: #fff; }
+  .mg-lb { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 3vh 3vw; background: rgba(10,40,18,.88); cursor: zoom-out; }
+  .mg-lb.open { display: grid; } .mg-lb img { max-width: 100%; max-height: 92vh; background: #fff; }
+
+  /* Documents: hover turns border and text green (no fill), like the fluids page. */
+  html.mower-page .doc { transition: border-color .25s, color .25s, box-shadow .25s; }
+  html.mower-page .doc { position: relative; }
+  html.mower-page .doc::before { content: ''; position: absolute; inset: -1px; padding: 2px; background: var(--grass); background-size: 300% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .25s; animation: mg-grow 6s linear infinite; pointer-events: none; }
+  html.mower-page .doc:hover::before, html.mower-page .doc:focus-visible::before { opacity: 1; }
+  html.mower-page .doc:hover, html.mower-page .doc:focus-visible { background: transparent; color: var(--accent-text); }
+  html.mower-page .doc:hover span { color: var(--accent-text); }
+  html.mower-page .doc:hover span:last-child { color: var(--g-mid); }
+  .mg .sp-model { position: relative; }
+  .mg .sp-text .part-h::after { content: ''; display: block; width: 2.5rem; height: 3px; margin-top: .55rem; background: var(--grass); background-size: 300% 100%; animation: mg-grow 14s linear infinite; }
+
+  @media (max-width: 899px) {
+    .mg .sp-row, .mg .sp-row.flip { grid-template-columns: minmax(0,1fr); gap: 1rem; } .mg .sp-row.flip .sp-text { order: 0; } .mg .sp-model { min-height: 0; height: 40svh; order: -1; } .mg .sp-model model-viewer { position: static; height: 100%; }
+    .mg .t { grid-template-columns: 7.5rem minmax(0,1fr) 8.5rem; font-size: .8rem; }
+    .mg details.fx .peek { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mg .grass, .mg .go, .mg .sp-text .part-h::after, html.mower-page .doc::before { animation: none; } .mg * { transition: none !important; } }
 </style>
