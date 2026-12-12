@@ -42,6 +42,7 @@ const uid = `sd-${Math.random().toString(36).slice(2, 8)}`;
       n.addEventListener('mouseenter', () => select(n));
       n.addEventListener('focus', () => select(n));
       n.addEventListener('click', () => select(n));
+      n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n); } });
     });
   });
 </script>

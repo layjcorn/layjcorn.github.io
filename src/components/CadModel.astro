@@ -29,6 +29,7 @@ const { src, alt, orbit = '45deg 60deg 100%', fov, exposure = 0.7, interactive =
   shadow-intensity="0"
   interaction-prompt="none"
   camera-controls={interactive ? '' : undefined}
+  tabindex={interactive ? undefined : "-1"}
   disable-zoom={interactive && zoom ? undefined : ''}
   disable-pan=""
   touch-action="pan-y"

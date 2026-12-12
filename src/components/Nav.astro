@@ -14,14 +14,14 @@ const links = [
 ];
 ---
 {compact ? (
-  <header id={reveal ? 'site-hdr' : undefined} class:list={['top-0 z-40 bg-paper border-b', reveal ? 'hdr-reveal fixed inset-x-0 border-ink' : 'sticky border-ink']}>
+  <header id={reveal ? 'site-hdr' : undefined} class:list={['top-0 z-40 bg-paper', reveal ? 'hdr-reveal fixed inset-x-0' : 'sticky']}>
     <div class:list={['flex items-center justify-between h-16 gap-4', reveal ? 'wrap' : 'px-[max(1.25rem,4vw)]']}>
       <a href="/" class="display text-[0.95rem] sm:text-[1.6rem] leading-none whitespace-nowrap" aria-label="Richard Townsley, home">RICHARD TOWNSLEY</a>
       <nav aria-label="Primary" class="flex items-center gap-3 sm:gap-8 uppercase">
         {links.map((l) => l.label === 'Work' ? (
           <div class="dd">
-            <a class="navlink" href={l.href} aria-haspopup="true">{l.label}</a>
-            <ul class="dd-menu">{pages.map((p) => <li><a href={p.href} class="g-hover"><span class="g-text">{p.label}</span></a></li>)}</ul>
+            <a class="navlink dd-btn" href={l.href} aria-haspopup="true" aria-expanded="false">{l.label}</a>
+            <ul class="dd-menu">{pages.map((p) => <li><a href={p.href} class="g-hover" tabindex="-1"><span class="g-text">{p.label}</span></a></li>)}</ul>
           </div>
         ) : (
           <a class={`navlink ${l.label === 'Music' ? 'hidden sm:inline' : ''}`} href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>{l.label}</a>
@@ -33,14 +33,34 @@ const links = [
   <nav aria-label="Primary" class="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-8 uppercase">
     {links.map((l) => l.label === 'Work' ? (
       <div class="dd">
-        <a class="navlink" href={l.href} aria-haspopup="true">{l.label}</a>
-        <ul class="dd-menu">{pages.map((p) => <li><a href={p.href} class="g-hover"><span class="g-text">{p.label}</span></a></li>)}</ul>
+        <a class="navlink dd-btn" href={l.href} aria-haspopup="true" aria-expanded="false">{l.label}</a>
+        <ul class="dd-menu">{pages.map((p) => <li><a href={p.href} class="g-hover" tabindex="-1"><span class="g-text">{p.label}</span></a></li>)}</ul>
       </div>
     ) : (
       <a class="navlink" href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>{l.label}</a>
     ))}
   </nav>
 )}
+
+<script>
+  // Work menu from the keyboard: Tab passes over it (Enter on "Work" goes to the
+  // full list); Down/Up arrows open it and move through it; Esc closes it.
+  document.querySelectorAll<HTMLElement>('.dd').forEach((dd) => {
+    const btn = dd.querySelector<HTMLAnchorElement>('.dd-btn')!;
+    const items = [...dd.querySelectorAll<HTMLAnchorElement>('.dd-menu a')];
+    const set = (on: boolean) => { dd.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); };
+    const go = (i: number) => { set(true); items[(i + items.length) % items.length].focus(); };
+    dd.addEventListener('keydown', (e) => {
+      const at = items.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); go(at + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); go(at < 0 ? -1 : at - 1); }
+      else if (e.key === 'Home' && at >= 0) { e.preventDefault(); go(0); }
+      else if (e.key === 'End' && at >= 0) { e.preventDefault(); go(-1); }
+      else if (e.key === 'Escape' && dd.classList.contains('open')) { e.preventDefault(); set(false); btn.focus(); }
+    });
+    dd.addEventListener('focusout', (e) => { if (!dd.contains(e.relatedTarget as Node)) set(false); });
+  });
+</script>
 
 <style>
   /* Work dropdown: plain white sheet, hairline border, project names that
@@ -53,7 +73,7 @@ const links = [
   .dd-menu { margin-top: 1.2rem; }
   .dd-menu a { display: block; padding: .5rem 1rem; font: 500 .98rem/1.35 var(--font-sans); color: var(--ink); white-space: nowrap; }
   @media (hover: hover) and (min-width: 640px) {
-    .dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .18s; }
+    .dd:hover .dd-menu, .dd.open .dd-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .18s; }
   }
   .hdr-reveal { transform: translateY(-101%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
   :global(#site-hdr.on) { transform: none; }

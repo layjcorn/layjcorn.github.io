@@ -66,14 +66,12 @@ const pats = [
 </ProjectSheet>
 
 <script>
+  import { bindLightbox } from '../../lib/lightbox';
   import { initFdm } from '../../components/fdm/charts';
   const H = document.documentElement; H.classList.add('fdm-page');
   H.style.setProperty('--accent', '#fa6831');
   initFdm();
-  const lb = document.getElementById('fdLb')!, li = document.getElementById('fdLbImg') as HTMLImageElement;
-  document.querySelectorAll<HTMLImageElement>('.fd .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
-  lb.addEventListener('click', () => lb.classList.remove('open'));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  bindLightbox('.fd .zoom', 'fdLb', 'fdLbImg');
 </script>
 
 <style is:global>

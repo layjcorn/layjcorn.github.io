@@ -38,8 +38,18 @@ const img = new URL(image, Astro.site).href;
     <link rel="preload" href="/fonts/Ransom.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body class="bg-paper text-ink">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-white focus:px-3 focus:py-2">Skip to content</a>
+    <a href="#main" id="skip" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[1000] focus:bg-ink focus:text-white focus:px-3 focus:py-2">Skip to content</a>
     <slot />
     <MiniPlayer />
+    <script>
+      // "Skip to content" moves keyboard focus into the page, not just the scroll.
+      document.getElementById('skip')?.addEventListener('click', (e) => {
+        const main = document.getElementById('main');
+        if (!main) return;
+        e.preventDefault();
+        main.tabIndex = -1;
+        main.focus();
+      });
+    </script>
   </body>
 </html>

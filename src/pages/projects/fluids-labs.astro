@@ -102,14 +102,12 @@ import ProjectSheet from '../../layouts/ProjectSheet.astro';
 </ProjectSheet>
 
 <script>
+  import { bindLightbox } from '../../lib/lightbox';
   import { initFluids } from '../../components/fluids/charts';
   const H = document.documentElement; H.classList.add('fluids-page');
   H.style.setProperty('--accent', '#1f8fd1');
   initFluids();
-  const lb = document.getElementById('flLb')!, li = document.getElementById('flLbImg') as HTMLImageElement;
-  document.querySelectorAll<HTMLImageElement>('.fl .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
-  lb.addEventListener('click', () => lb.classList.remove('open'));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  bindLightbox('.fl .zoom', 'flLb', 'flLbImg');
 </script>
 
 <style is:global>

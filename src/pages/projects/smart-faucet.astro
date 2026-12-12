@@ -71,12 +71,10 @@ const fx = (src: string, caption: string) => ({ src: img(src), caption });
 </ProjectSheet>
 
 <script>
+  import { bindLightbox } from '../../lib/lightbox';
   import '@google/model-viewer';
   document.documentElement.classList.add('faucet-page');
-  const lb = document.getElementById('fcLb')!, li = document.getElementById('fcLbImg') as HTMLImageElement;
-  document.querySelectorAll<HTMLImageElement>('.fc .zoom').forEach((im) => im.addEventListener('click', () => { li.src = im.src; li.alt = im.alt; lb.classList.add('open'); }));
-  lb.addEventListener('click', () => lb.classList.remove('open'));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  bindLightbox('.fc .zoom', 'fcLb', 'fcLbImg');
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce), (max-width: 899px)').matches;
   // ---- Scope: shunt voltage while the valve closes; values from the log (0.3 V run, 0.7 V jam, 0.6 V threshold).

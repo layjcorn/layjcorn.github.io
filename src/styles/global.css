@@ -42,6 +42,9 @@
   body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   ::selection { background: var(--accent); color: #fff; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  main:focus { outline: none; }
+  /* A header that slides away on scroll comes back while a keyboard user is in it. */
+  header:focus-within { transform: none !important; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
 }
