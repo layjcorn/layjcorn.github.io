@@ -27,7 +27,10 @@ const ext = (w: Work) => (link(w)?.startsWith('http') ? { target: '_blank', rel:
             </h3>
             <p class="mt-2 font-mono text-[0.8rem] text-steel">{sub(w)}</p>
           </div>
-          <p class:list={['max-w-[56ch] lg:mt-1', { lorem: !w.summary }]}>{text(w)}</p>
+          <div>
+            <p class:list={['max-w-[56ch] lg:mt-1', { lorem: !w.summary }]}>{text(w)}</p>
+            {link(w) && <a href={link(w)} {...ext(w)} class="g-line mt-4 font-medium">READ MORE</a>}
+          </div>
         </div>
       </li>
     ))}
