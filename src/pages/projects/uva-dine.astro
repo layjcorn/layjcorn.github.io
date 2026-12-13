@@ -1,16 +1,15 @@
 ---
 // UVA Dine: Green Dining internship. Mostly text: Richard kept no data from the role.
-// Sources: Richard's own descriptions (Dec 12 2026) and his resume lines for the
+// Sources: Richard's own descriptions (Dec 12 2026); event dates from the posts and his resume lines for the
 // waste audits and reusables. Event posts are UVA Dine's public Instagram posts,
-// embedded only when a row is opened (Richard is not pictured). No event dates given:
-// don't add any. Theme: leaf green.
+// embedded with Instagram's embed.js once the carousel is near (Richard is not pictured). Theme: leaf green.
 import ProjectSheet from '../../layouts/ProjectSheet.astro';
 const events = [
-  { name: 'Farm to Fork', note: 'Most involved', text: 'Gathered farmers, student clubs and professors to speak about local food spending.', ig: 'reel/DXxQTnphYhL' },
-  { name: 'UVA Dine Taste Cart', note: 'Weekly, with the UVA Nitrogen Working Group', text: 'Gave out samples and came up with new menu ideas, mostly vegan and made with locally sourced ingredients.', ig: 'reel/DPY3SlmDEy-' },
-  { name: 'Earth Day Festival', note: 'Helped select vendors', text: '', ig: 'p/DWeWmPmmZ0m' },
-  { name: 'Babylon Farm', note: 'Microgreens', text: 'Growing microgreens to be used in the dining hall.', ig: 'reel/DYVY_uQy0SC' },
-  { name: 'Charlottesville Farmers Market', note: 'Minor role', text: '', ig: 'p/DQplM25EabB' },
+  { name: 'Farm to Fork', when: 'April 2026', note: 'Most involved', text: 'Gathered farmers, student clubs and professors to speak about local food spending.', ig: 'reel/DXxQTnphYhL' },
+  { name: 'Taste Cart', when: 'Weekly, Fall 2025', note: 'With the UVA Nitrogen Working Group', text: 'Gave out samples and came up with new menu ideas, mostly vegan and made with locally sourced ingredients.', ig: 'reel/DPY3SlmDEy-' },
+  { name: 'Earth Day Festival', when: 'April 22, 2026', note: 'Helped select vendors', text: '', ig: 'p/DWeWmPmmZ0m' },
+  { name: 'Babylon Farm', when: 'Spring 2026', note: 'Hydroponic farm in Newcomb', text: 'Growing microgreens to be used in the dining hall.', ig: 'reel/DYVY_uQy0SC' },
+  { name: 'Cville Market', when: 'November 2025', note: 'Minor role', text: '', ig: 'p/DQplM25EabB' },
 ];
 ---
 <ProjectSheet
@@ -26,20 +25,33 @@ const events = [
     </dl>
   </section>
 
-  <section class="ch col">
-    <h2 class="display h2">EVENTS</h2>
-    {events.map((e) => (
-      <article class="ev">
-        <h3 class="ev-h">{e.name}</h3>
-        <p class="meta mono">{e.note}</p>
-        {e.text && <p class="p">{e.text}</p>}
-        <details class="fx" data-ig={e.ig}>
-          <summary><span>UVA Dine post on Instagram</span><span class="go">View</span></summary>
-          <div class="ig"></div>
-          <a class="ig-link mono" href={`https://www.instagram.com/${e.ig}/`} target="_blank" rel="noopener">Open on Instagram</a>
-        </details>
-      </article>
-    ))}
+  <section class="ch col" aria-roledescription="carousel" aria-label="Events">
+    <div class="ev-top">
+      <h2 class="display h2">EVENTS</h2>
+      <div class="ev-ctl mono">
+        <button type="button" class="ev-btn" data-dir="-1" aria-label="Previous event">&larr;</button>
+        <span class="ev-n" aria-live="polite"><b>1</b> / {events.length}</span>
+        <button type="button" class="ev-btn" data-dir="1" aria-label="Next event">&rarr;</button>
+      </div>
+    </div>
+    <ul class="ev-track" tabindex="0">
+      {events.map((e, i) => (
+        <li class="sl" aria-roledescription="slide" aria-label={`${i + 1} of ${events.length}: ${e.name}`}>
+          <h3 class="vt display">{e.name.toUpperCase()}</h3>
+          <div class="post" data-ig={e.ig}>
+            <blockquote class="instagram-media" data-instgrm-permalink={`https://www.instagram.com/${e.ig}/`} data-instgrm-version="14">
+              <a href={`https://www.instagram.com/${e.ig}/`} target="_blank" rel="noopener">View this post on Instagram</a>
+            </blockquote>
+          </div>
+          <div class="txt">
+            <p class="meta mono">{e.when}</p>
+            <p class="meta mono sub">{e.note}</p>
+            {e.text && <p class="p">{e.text}</p>}
+            <a class="ig-link mono" href={`https://www.instagram.com/${e.ig}/`} target="_blank" rel="noopener">Open on Instagram</a>
+          </div>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="ch col">
@@ -57,17 +69,31 @@ const events = [
 <script>
   const H = document.documentElement; H.classList.add('dine-page');
   H.style.setProperty('--accent', '#2f8a3e');
-  // Instagram embeds load only when their row is first opened.
-  document.querySelectorAll<HTMLDetailsElement>('.gd details[data-ig]').forEach((d) => {
-    d.addEventListener('toggle', () => {
-      const box = d.querySelector('.ig');
-      if (!d.open || !box || box.firstChild) return;
-      const f = document.createElement('iframe');
-      f.src = `https://www.instagram.com/${d.dataset.ig}/embed/`;
-      f.title = 'UVA Dine Instagram post'; f.loading = 'lazy'; f.allow = 'encrypted-media';
-      box.appendChild(f);
-    });
+  // Carousel: native scroll-snap track; buttons and arrow keys step one slide.
+  const track = document.querySelector<HTMLElement>('.gd .ev-track')!;
+  const slides = [...track.querySelectorAll<HTMLElement>('.sl')];
+  const n = document.querySelector('.gd .ev-n b')!;
+  let cur = 0;
+  const go = (i: number) => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  document.querySelectorAll<HTMLButtonElement>('.gd .ev-btn').forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.dir))));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(cur + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(cur - 1); }
   });
+  const seen = new IntersectionObserver((es) => es.forEach((x) => {
+    if (x.intersectionRatio > 0.6) { cur = slides.indexOf(x.target as HTMLElement); n.textContent = String(cur + 1); }
+  }), { root: track, threshold: 0.6 });
+  slides.forEach((sl) => seen.observe(sl));
+  // Instagram's own embed script, fetched once the carousel comes near the screen.
+  const near = new IntersectionObserver((es, o) => {
+    if (!es.some((x) => x.isIntersecting)) return;
+    o.disconnect();
+    const w = window as unknown as { instgrm?: { Embeds: { process(): void } } };
+    if (w.instgrm) { w.instgrm.Embeds.process(); return; }
+    const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.instagram.com/embed.js';
+    document.body.appendChild(sc);
+  }, { rootMargin: '600px 0px' });
+  near.observe(track);
 </script>
 
 <style is:global>
@@ -80,20 +106,30 @@ const events = [
   .gd .facts dt, .gd .facts dd { padding: .75rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
   .gd .facts dt { font: .74rem/1.9 'Roboto Mono', monospace; text-transform: uppercase; color: var(--steel); }
   .gd .facts dd { font-size: 1.05rem; line-height: 1.6; }
-  .gd .ev { padding: 1.6rem 0 0; }
-  .gd .ev + .ev { margin-top: 1.2rem; }
-  .gd .ev-h { font: 700 1.25rem 'Roboto Mono', monospace; text-transform: uppercase; letter-spacing: .04em; margin: 0; }
   .gd .meta { font: .8rem 'Roboto Mono', monospace; text-transform: uppercase; color: var(--accent-text); margin: 8px 0 0; }
   .gd .p { font-size: 1.1rem; line-height: 1.75; margin: .8rem 0 0; }
-  .gd details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1rem 0 0; }
-  .gd details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'Roboto Mono', monospace; text-transform: uppercase; }
-  .gd details.fx summary::-webkit-details-marker { display: none; }
-  .gd details.fx summary .go { color: var(--accent-text); }
-  .gd details.fx summary:hover { color: var(--accent-text); }
-  .gd details.fx summary:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
-  .gd details.fx[open] .go::after { content: ' −'; } .gd details.fx:not([open]) .go::after { content: ' +'; }
-  .gd .ig iframe { display: block; width: min(100%, 420px); height: 640px; border: 1px solid var(--rule); background: #fff; margin: .2rem 0 .6rem; }
-  .gd .ig-link { display: inline-block; font: .74rem 'Roboto Mono', monospace; text-transform: uppercase; color: var(--accent-text); margin: 0 0 1rem; }
+  .gd .ev-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+  .gd .ev-ctl { display: flex; align-items: center; gap: .9rem; font: .8rem 'Roboto Mono', monospace; }
+  .gd .ev-n b { color: var(--accent-text); }
+  .gd .ev-btn { width: 44px; height: 44px; border: 1px solid var(--ink); background: #fff; font: 1.1rem 'Roboto Mono', monospace; cursor: pointer; transition: background .15s, color .15s; }
+  .gd .ev-btn:hover { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+  .gd .ev-btn:focus-visible, .gd .ev-track:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
+  .gd .ev-track { list-style: none; margin: 1.6rem 0 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-top: 1px solid var(--ink); }
+  .gd .ev-track::-webkit-scrollbar { display: none; }
+  .gd .sl { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; clip-path: inset(0); display: grid; grid-template-columns: auto 340px minmax(0,1fr); gap: 0 28px; align-items: start; padding: 1.6rem 0 .4rem; }
+  .gd .vt { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1; margin: 0; align-self: stretch; text-align: right; overflow: hidden; }
+  .gd .post { min-width: 0; }
+  .gd .post .instagram-media { margin: 0 !important; min-width: 0 !important; width: 100% !important; max-width: 340px !important; }
+  .gd .post blockquote { border: 1px solid var(--rule); padding: 1rem; font: .78rem 'Roboto Mono', monospace; }
+  .gd .post img.stand { display: block; width: 100%; border: 1px solid var(--rule); }
+  .gd .txt { padding-top: .2rem; }
+  .gd .txt .meta:first-child { margin-top: 0; color: var(--ink); }
+  .gd .txt .sub { margin-top: 6px; }
+  .gd .ig-link { display: inline-block; font: .74rem 'Roboto Mono', monospace; text-transform: uppercase; color: var(--accent-text); margin: 1.2rem 0 0; }
   .gd .ig-link:hover { text-decoration: underline; }
-  @media (max-width: 760px) { .gd .facts { grid-template-columns: 7rem minmax(0,1fr); } .gd .ig iframe { height: 560px; } }
+  @media (max-width: 760px) {
+    .gd .facts { grid-template-columns: 7rem minmax(0,1fr); }
+    .gd .sl { grid-template-columns: auto minmax(0,1fr); gap: 1rem 16px; }
+    .gd .txt { grid-column: 2; }
+  }
 </style>
