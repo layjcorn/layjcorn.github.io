@@ -55,7 +55,7 @@ export const work: Work[] = [
   },
   {
     slug: 'insulated-cup', tier: 2,
-    title: 'Insulated Cup Design', org: 'Team Echo', dates: 'Jan 2026 – Apr 2026',
+    title: 'Insulated Cup Design', org: 'Heat and Mass Transfer', dates: 'Jan 2026 – Apr 2026',
     summary: '',
     href: '/projects/insulated-cup/',
   },
@@ -67,7 +67,7 @@ export const work: Work[] = [
   },
   {
     slug: 'fdm-testing', tier: 3,
-    title: 'FDM Testing', org: 'Mechanics Laboratory / Mechanical Engineering Lab', dates: 'Jan 2025 – May 2026',
+    title: 'FDM Testing', org: 'Mechanical Engineering Lab', dates: 'Jan 2025 – May 2026',
     summary: '',
     href: '/projects/fdm-testing/',
   },
