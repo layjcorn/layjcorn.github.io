@@ -1,12 +1,11 @@
-// Experience, newest first. `isNew: true` adds a revision mark.
+// Experience, newest first. `link` makes the role's title a link.
 export type Role = {
   dates: string;
   title: string;
   org: string;
   place?: string;
   points: string[];
-  link?: { href: string; label: string };
-  isNew?: boolean;
+  link?: { href: string };
 };
 
 export const experience: Role[] = [
@@ -19,7 +18,6 @@ export const experience: Role[] = [
       'Diagnose, repair and maintain the shop’s rapid prototyping machines, including CNC and 3D printers.',
       'Program the machines through CAD/CAM to produce robotics components for students.',
     ],
-    isNew: true,
   },
   {
     dates: 'Oct 2026 – now',
@@ -27,7 +25,7 @@ export const experience: Role[] = [
     org: 'Jefferson School Foundation',
     place: 'Charlottesville, VA',
     points: ['Overhauling and modernizing the foundation’s website, saving it an estimated $3,757.'],
-    isNew: true,
+    link: { href: 'https://jeffersonschoolfoundation.org/' },
   },
   {
     dates: 'Aug 2025 – May 2026',
@@ -37,7 +35,7 @@ export const experience: Role[] = [
       'Designed the mechanical assemblies in SOLIDWORKS and led rapid prototyping on a team of eight.',
       'Tested a working prototype that deploys without operator input, at under 20% of mower cost.',
     ],
-    link: { href: '/projects/mower-guard/', label: 'Project sheet' },
+    link: { href: '/projects/mower-guard/' },
   },
   {
     dates: 'Sep 2024 – May 2026',
@@ -63,7 +61,7 @@ export const experience: Role[] = [
     title: 'Staff Writer, Arts & Entertainment',
     org: 'The Cavalier Daily',
     points: ['Pitched, researched and wrote analytical articles on deadline.'],
-    link: { href: 'https://www.cavalierdaily.com/staff/richard-townsley', label: 'Staff page' },
+    link: { href: 'https://www.cavalierdaily.com/staff/richard-townsley' },
   },
 ];
 

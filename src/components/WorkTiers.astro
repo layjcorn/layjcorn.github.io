@@ -18,23 +18,19 @@ const Tag = (w: Work) => (link(w) ? 'a' : 'div');
 const ext = (w: Work) => (link(w)?.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
 ---
 <ol>
-    {t1.map((w) => {
-      const T = Tag(w);
-      return (
-        <li class="border-t-[3px] border-ink py-9">
-          <T href={link(w)} {...ext(w)} class="group g-hover grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div>
-              <h3 class="display text-[clamp(2.2rem,4.4vw,3.6rem)]"><span class="g-text">{w.title}</span></h3>
-              <p class="mt-2 font-mono text-[0.8rem] text-steel">{sub(w)}</p>
-            </div>
-            <div>
-              <p class:list={['max-w-[56ch] lg:mt-1', { lorem: !w.summary }]}>{text(w)}</p>
-              {link(w) && <span class="g-line mt-4 font-medium">Open project sheet</span>}
-            </div>
-          </T>
-        </li>
-      );
-    })}
+    {t1.map((w) => (
+      <li class="border-t-[3px] border-ink py-9">
+        <div class="grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div>
+            <h3 class="display text-[clamp(2.2rem,4.4vw,3.6rem)]">
+              {link(w) ? <a href={link(w)} {...ext(w)} class="g-text g-self">{w.title}</a> : w.title}
+            </h3>
+            <p class="mt-2 font-mono text-[0.8rem] text-steel">{sub(w)}</p>
+          </div>
+          <p class:list={['max-w-[56ch] lg:mt-1', { lorem: !w.summary }]}>{text(w)}</p>
+        </div>
+      </li>
+    ))}
 </ol>
 
 <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
