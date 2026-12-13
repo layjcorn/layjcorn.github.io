@@ -33,7 +33,7 @@ export const work: Work[] = [
     slug: 'uva-dine', tier: 1,
     title: 'Green Dining Intern, Operations & Logistics', org: 'UVA Dine (Aramark)', dates: 'Sep 2024 – May 2026',
     summary: 'Tracked 5,000+ reusable units across three dining locations. Ran weekly waste audits (100+ lb of samples) that informed procurement, and helped bring in a new asset-tracking system.',
-    wip: true,
+    href: '/projects/uva-dine/',
   },
   {
     slug: 'smart-faucet', tier: 2,
@@ -51,7 +51,7 @@ export const work: Work[] = [
     slug: 'jsf-website', tier: 3,
     title: 'Website Technical Updates (volunteer)', org: 'Jefferson School Foundation', dates: 'Oct 2026 – now',
     summary: 'Overhauling and modernizing the foundation’s website, saving it an estimated $3,757.',
-    wip: true,
+    href: 'https://jeffersonschoolfoundation.org/',
   },
   {
     slug: 'insulated-cup', tier: 2,

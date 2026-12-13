@@ -72,6 +72,16 @@ export const projects: Project[] = [
     thumb: '',
   },
   {
+    slug: 'uva-dine',
+    title: 'Green Dining Intern',
+    context: 'UVA Dine (Aramark), Operations & Logistics',
+    dates: 'Sep 2024 – May 2026',
+    summary: '',
+    disciplines: ['Event planning', 'Waste audits', 'Sustainability'],
+    model: '',
+    thumb: '',
+  },
+  {
     slug: 'orbital-sim',
     title: 'Orbital Mechanics Simulation',
     context: 'Computational methods coursework',
