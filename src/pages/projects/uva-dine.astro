@@ -1,0 +1,99 @@
+---
+// UVA Dine: Green Dining internship. Mostly text: Richard kept no data from the role.
+// Sources: Richard's own descriptions (Dec 12 2026) and his resume lines for the
+// waste audits and reusables. Event posts are UVA Dine's public Instagram posts,
+// embedded only when a row is opened (Richard is not pictured). No event dates given:
+// don't add any. Theme: leaf green.
+import ProjectSheet from '../../layouts/ProjectSheet.astro';
+const events = [
+  { name: 'Farm to Fork', note: 'Most involved', text: 'Gathered farmers, student clubs and professors to speak about local food spending.', ig: 'reel/DXxQTnphYhL' },
+  { name: 'UVA Dine Taste Cart', note: 'Weekly, with the UVA Nitrogen Working Group', text: 'Gave out samples and came up with new menu ideas, mostly vegan and made with locally sourced ingredients.', ig: 'reel/DPY3SlmDEy-' },
+  { name: 'Earth Day Festival', note: 'Helped select vendors', text: '', ig: 'p/DWeWmPmmZ0m' },
+  { name: 'Babylon Farm', note: 'Microgreens', text: 'Growing microgreens to be used in the dining hall.', ig: 'reel/DYVY_uQy0SC' },
+  { name: 'Charlottesville Farmers Market', note: 'Minor role', text: '', ig: 'p/DQplM25EabB' },
+];
+---
+<ProjectSheet
+  slug="uva-dine"
+  description="Green Dining internship at UVA Dine: sustainability events, weekly waste audits and campus food drives."
+>
+<div class="gd">
+  <section class="ch col">
+    <dl class="facts">
+      <dt>Role</dt><dd>Green Dining intern, operations and logistics</dd>
+      <dt>Where</dt><dd>Three UVA dining locations</dd>
+      <dt>Partners</dt><dd>Local farmers, student clubs, the UVA Nitrogen Working Group</dd>
+    </dl>
+  </section>
+
+  <section class="ch col">
+    <h2 class="display h2">EVENTS</h2>
+    {events.map((e) => (
+      <article class="ev">
+        <h3 class="ev-h">{e.name}</h3>
+        <p class="meta mono">{e.note}</p>
+        {e.text && <p class="p">{e.text}</p>}
+        <details class="fx" data-ig={e.ig}>
+          <summary><span>UVA Dine post on Instagram</span><span class="go">View</span></summary>
+          <div class="ig"></div>
+          <a class="ig-link mono" href={`https://www.instagram.com/${e.ig}/`} target="_blank" rel="noopener">Open on Instagram</a>
+        </details>
+      </article>
+    ))}
+  </section>
+
+  <section class="ch col">
+    <h2 class="display h2">ONGOING</h2>
+    <dl class="facts">
+      <dt>Waste audits</dt><dd>Weekly audits of 100+ lb of samples, which informed procurement</dd>
+      <dt>Reusables</dt><dd>Tracked 5,000+ reusable units across three dining locations for the Reuse Pass container program</dd>
+      <dt>Meal Pass drives</dt><dd>Tabling, once a semester</dd>
+      <dt>Food donations</dt><dd>Bagging and sorting donations</dd>
+    </dl>
+  </section>
+</div>
+</ProjectSheet>
+
+<script>
+  const H = document.documentElement; H.classList.add('dine-page');
+  H.style.setProperty('--accent', '#2f8a3e');
+  // Instagram embeds load only when their row is first opened.
+  document.querySelectorAll<HTMLDetailsElement>('.gd details[data-ig]').forEach((d) => {
+    d.addEventListener('toggle', () => {
+      const box = d.querySelector('.ig');
+      if (!d.open || !box || box.firstChild) return;
+      const f = document.createElement('iframe');
+      f.src = `https://www.instagram.com/${d.dataset.ig}/embed/`;
+      f.title = 'UVA Dine Instagram post'; f.loading = 'lazy'; f.allow = 'encrypted-media';
+      box.appendChild(f);
+    });
+  });
+</script>
+
+<style is:global>
+  html.dine-page { --leaf: #2f8a3e; --leaf-deep: #1f6a2c; --tint: #eef6ee; --accent-text: #23722f; }
+  html.dine-page ::selection { background: var(--tint); }
+  .gd section.ch { padding-top: 40px; padding-bottom: 8px; }
+  .gd section.ch:last-child { padding-bottom: 48px; }
+  .gd .h2 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); margin: 22px 0 0; }
+  .gd .facts { display: grid; grid-template-columns: 9.5rem minmax(0,1fr); margin: 1.6rem 0 0; border-top: 1px solid var(--ink); }
+  .gd .facts dt, .gd .facts dd { padding: .75rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  .gd .facts dt { font: .74rem/1.9 'Roboto Mono', monospace; text-transform: uppercase; color: var(--steel); }
+  .gd .facts dd { font-size: 1.05rem; line-height: 1.6; }
+  .gd .ev { padding: 1.6rem 0 0; }
+  .gd .ev + .ev { margin-top: 1.2rem; }
+  .gd .ev-h { font: 700 1.25rem 'Roboto Mono', monospace; text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+  .gd .meta { font: .8rem 'Roboto Mono', monospace; text-transform: uppercase; color: var(--accent-text); margin: 8px 0 0; }
+  .gd .p { font-size: 1.1rem; line-height: 1.75; margin: .8rem 0 0; }
+  .gd details.fx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 1rem 0 0; }
+  .gd details.fx summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; font: .78rem 'Roboto Mono', monospace; text-transform: uppercase; }
+  .gd details.fx summary::-webkit-details-marker { display: none; }
+  .gd details.fx summary .go { color: var(--accent-text); }
+  .gd details.fx summary:hover { color: var(--accent-text); }
+  .gd details.fx summary:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
+  .gd details.fx[open] .go::after { content: ' −'; } .gd details.fx:not([open]) .go::after { content: ' +'; }
+  .gd .ig iframe { display: block; width: min(100%, 420px); height: 640px; border: 1px solid var(--rule); background: #fff; margin: .2rem 0 .6rem; }
+  .gd .ig-link { display: inline-block; font: .74rem 'Roboto Mono', monospace; text-transform: uppercase; color: var(--accent-text); margin: 0 0 1rem; }
+  .gd .ig-link:hover { text-decoration: underline; }
+  @media (max-width: 760px) { .gd .facts { grid-template-columns: 7rem minmax(0,1fr); } .gd .ig iframe { height: 560px; } }
+</style>

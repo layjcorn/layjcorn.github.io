@@ -33,7 +33,7 @@ export const work: Work[] = [
     slug: 'uva-dine', tier: 1,
     title: 'Green Dining Intern, Operations & Logistics', org: 'UVA Dine (Aramark)', dates: 'Sep 2024 – May 2026',
     summary: 'Tracked 5,000+ reusable units across three dining locations. Ran weekly waste audits (100+ lb of samples) that informed procurement, and helped bring in a new asset-tracking system.',
-    wip: true,
+    href: '/projects/uva-dine/',
   },
   {
     slug: 'smart-faucet', tier: 2,
