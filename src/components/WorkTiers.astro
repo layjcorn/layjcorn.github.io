@@ -40,7 +40,7 @@ const ext = (w: Work) => (link(w)?.startsWith('http') ? { target: '_blank', rel:
       <li>
         <T href={link(w)} {...ext(w)} class="g-box flex h-full flex-col border border-ink px-5 py-4">
           <h3 class="text-[1.15rem] font-semibold leading-snug"><span class="g-in">{w.title}</span></h3>
-          <p class="mt-1.5 font-mono text-[0.72rem] leading-relaxed text-steel">{w.org}{w.dates && <><br />{w.dates}</>}</p>
+          <p class="mt-1.5 font-mono text-[0.72rem] leading-relaxed text-steel">{sub(w)}</p>
         </T>
       </li>
     );
