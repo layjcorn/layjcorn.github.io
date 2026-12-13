@@ -72,16 +72,6 @@ export const projects: Project[] = [
     thumb: '',
   },
   {
-    slug: 'jsf-website',
-    title: 'Jefferson School Foundation',
-    context: 'Website technical updates, volunteer',
-    dates: 'Oct 2026 – now',
-    summary: '',
-    disciplines: ['WordPress', 'Divi', 'Givebutter'],
-    model: '',
-    thumb: '',
-  },
-  {
     slug: 'orbital-sim',
     title: 'Orbital Mechanics Simulation',
     context: 'Computational methods coursework',
