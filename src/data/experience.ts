@@ -11,12 +11,14 @@ export type Role = {
 export const experience: Role[] = [
   {
     dates: 'Oct 2026 – Present',
-    title: 'Machine Technician / Robotics Instructor',
+    title: 'Engineering Instructor & Technician',
     org: 'Blue Ridge Boost',
     place: 'Charlottesville, VA',
     points: [
       'Diagnose, repair, and maintain rapid prototyping machines (CNC, 3D printers).',
       'Program machines using CAD/CAM to create high-fidelity robotics components.',
+      'Guide students through the engineering design process and teach advanced robotics concepts.',
+      'Oversee K-12 camp, enforcing safety rules and maintaining an inclusive environment.',
     ],
   },
   {
@@ -38,7 +40,7 @@ export const experience: Role[] = [
   },
   {
     dates: 'Sep 2024 – May 2026',
-    title: 'Green Dining Intern (Operations & Logistics)',
+    title: 'Green Dining Intern (Operations)',
     org: 'University of Virginia (Aramark, U.Va. Dine)',
     place: 'Charlottesville, VA',
     points: [

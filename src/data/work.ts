@@ -25,13 +25,13 @@ export const work: Work[] = [
   },
   {
     slug: 'blue-ridge-boost', tier: 1,
-    title: 'Machine Technician / Robotics Instructor', org: 'Blue Ridge Boost', dates: 'Oct 2026 – Present',
-    summary: 'Diagnose, repair, and maintain rapid prototyping machines (CNC, 3D printers). Program machines using CAD/CAM to create high-fidelity robotics components.',
+    title: 'Engineering Instructor & Technician', org: 'Blue Ridge Boost', dates: 'Oct 2026 – Present',
+    summary: 'Diagnose, repair, and maintain rapid prototyping machines (CNC, 3D printers). Program machines using CAD/CAM to create high-fidelity robotics components. Guide students through the engineering design process and teach advanced robotics concepts. Oversee K-12 camp, enforcing safety rules and maintaining an inclusive environment.',
     wip: true,
   },
   {
     slug: 'uva-dine', tier: 1,
-    title: 'Green Dining Intern (Operations & Logistics)', org: 'U.Va. Dine (Aramark)', dates: 'Sep 2024 – May 2026',
+    title: 'Green Dining Intern (Operations)', org: 'U.Va. Dine (Aramark)', dates: 'Sep 2024 – May 2026',
     summary: 'Managed asset logistics in 3 dining locations, tracking 5,000+ reusable units to minimize waste. Ran weekly quantitative waste audits (100+ lbs of samples) to identify supply chain inefficiencies and inform procurement decisions.',
     wip: true,
   },
