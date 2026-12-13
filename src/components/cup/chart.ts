@@ -24,16 +24,16 @@ export function drawRun(svg: SVGSVGElement, o: Opts) {
   const step = y1 > 2 ? 1 : 0.25;
   for (let v = Math.ceil(y0 / step) * step; v <= y1 + 1e-9; v += step) {
     el('line', { x1: pad.l, x2: w - pad.r, y1: Y(v), y2: Y(v), stroke: rule, 'stroke-width': v === 0 ? 1.2 : 0.6 });
-    el('text', { x: pad.l - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: steel, 'font-size': 11, 'font-family': 'B612 Mono, monospace' }, `${+v.toFixed(2)}`);
+    el('text', { x: pad.l - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: steel, 'font-size': 11, 'font-family': 'Roboto Mono, monospace' }, `${+v.toFixed(2)}`);
   }
-  for (let t = 0; t <= 200; t += 40) el('text', { x: X(t), y: h - 12, 'text-anchor': 'middle', fill: steel, 'font-size': 11, 'font-family': 'B612 Mono, monospace' }, `${t} s`);
-  el('text', { x: pad.l - 8, y: pad.t - 2 + 0, 'text-anchor': 'end', fill: steel, 'font-size': 10, 'font-family': 'B612 Mono, monospace', dy: -2 }, '');
+  for (let t = 0; t <= 200; t += 40) el('text', { x: X(t), y: h - 12, 'text-anchor': 'middle', fill: steel, 'font-size': 11, 'font-family': 'Roboto Mono, monospace' }, `${t} s`);
+  el('text', { x: pad.l - 8, y: pad.t - 2 + 0, 'text-anchor': 'end', fill: steel, 'font-size': 10, 'font-family': 'Roboto Mono, monospace', dy: -2 }, '');
   const path = (vals: (number | null)[]) => vals.map((v, i) => (v == null || T[i] > upTo ? '' : `${i ? 'L' : 'M'}${X(T[i]).toFixed(1)},${Y(v).toFixed(1)}`)).join('');
   if (o.others) for (const k in teams) if (k !== 'Echo' && !dropped.includes(k)) el('path', { d: path(teams[k]), fill: 'none', stroke: steel, 'stroke-opacity': 0.35, 'stroke-width': 1 });
   if (o.predict !== false) {
     const tp = Math.min(upTo, 120);
     el('line', { x1: X(0), y1: Y(0), x2: X(tp), y2: Y((predicted * tp) / 120), stroke: ink, 'stroke-width': 1.6, 'stroke-dasharray': '6 5' });
-    if (upTo >= 120) el('text', { x: X(120) + 8, y: Y(predicted) + 4, fill: ink, 'font-size': 12, 'font-family': 'B612 Mono, monospace' }, `Predicted ${predicted} °C`);
+    if (upTo >= 120) el('text', { x: X(120) + 8, y: Y(predicted) + 4, fill: ink, 'font-size': 12, 'font-family': 'Roboto Mono, monospace' }, `Predicted ${predicted} °C`);
   }
   const e = teams.Echo;
   // Prediction is for 120 s: mark Echo's measured rise at that moment too.
@@ -42,7 +42,7 @@ export function drawRun(svg: SVGSVGElement, o: Opts) {
   }
   if (o.others) {
     el('line', { x1: w - pad.r + 10, x2: w - pad.r + 26, y1: pad.t + 30, y2: pad.t + 30, stroke: steel, 'stroke-opacity': .6 });
-    el('text', { x: w - pad.r + 32, y: pad.t + 34, fill: steel, 'font-size': 11, 'font-family': 'B612 Mono, monospace' }, 'Other teams');
+    el('text', { x: w - pad.r + 32, y: pad.t + 34, fill: steel, 'font-size': 11, 'font-family': 'Roboto Mono, monospace' }, 'Other teams');
   }
   // Heat palette: Echo's line is coloured by its own value (cool low, hot high).
   let line = acc;
@@ -55,13 +55,13 @@ export function drawRun(svg: SVGSVGElement, o: Opts) {
   el('path', { d: path(e), fill: 'none', stroke: line, 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
   if (o.predict !== false && upTo >= 120 && upTo < 200 + 1 && e[120] != null && Math.round(upTo) !== 120) {
     el('circle', { cx: X(120), cy: Y(e[120]!), r: 3.5, fill: acc });
-    el('text', { x: X(120) + 8, y: Y(e[120]!) - 22, fill: acc, 'font-size': 12, 'font-family': 'B612 Mono, monospace' }, `${e[120]!.toFixed(2)} °C at 120 s`);
+    el('text', { x: X(120) + 8, y: Y(e[120]!) - 22, fill: acc, 'font-size': 12, 'font-family': 'Roboto Mono, monospace' }, `${e[120]!.toFixed(2)} °C at 120 s`);
   }
   const i = Math.min(T.length - 1, Math.max(0, Math.round(upTo)));
   if (e[i] != null) {
     el('circle', { cx: X(T[i]), cy: Y(e[i]!), r: 4, fill: o.grad ? o.grad[0] : acc, stroke: o.grad ? ink : 'none', 'stroke-width': 1 });
-    el('text', { x: X(T[i]) + 8, y: Y(e[i]!) - 8, fill: o.grad ? ink : acc, 'font-size': 12, 'font-family': 'B612 Mono, monospace' }, `Echo ${e[i]!.toFixed(2)} °C`);
+    el('text', { x: X(T[i]) + 8, y: Y(e[i]!) - 8, fill: o.grad ? ink : acc, 'font-size': 12, 'font-family': 'Roboto Mono, monospace' }, `Echo ${e[i]!.toFixed(2)} °C`);
   }
-  el('text', { x: 0, y: 12, fill: steel, 'font-size': 11, 'font-family': 'B612 Mono, monospace' }, 'ΔT (°C)');
+  el('text', { x: 0, y: 12, fill: steel, 'font-size': 11, 'font-family': 'Roboto Mono, monospace' }, 'ΔT (°C)');
 }
 export const echoAt = (t: number) => teams.Echo[Math.min(200, Math.max(0, Math.round(t)))] ?? 0;

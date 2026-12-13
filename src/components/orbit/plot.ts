@@ -21,7 +21,7 @@ export function chart(svg: SVGSVGElement, series: Series[], o: Opts = {}) {
   let iw = w - pl - pr, ih = h - pt - pb;
   if (o.equal) { const s = Math.max((X1 - X0) / iw, (Y1 - Y0) / ih); const cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2; X0 = cx - s * iw / 2; X1 = cx + s * iw / 2; Y0 = cy - s * ih / 2; Y1 = cy + s * ih / 2; }
   const sx = (v: number) => pl + ((tx(v) - X0) / (X1 - X0)) * iw, sy = (v: number) => pt + ih - ((ty(v) - Y0) / (Y1 - Y0)) * ih;
-  const g = el('g', { 'font-family': 'B612 Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
+  const g = el('g', { 'font-family': 'Roboto Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
   if (o.axes !== false) {
     const xt = o.xticks ?? (o.logx ? [] : nice(x0, x1)), yt = o.yticks ?? (o.logy ? [] : nice(y0, y1));
     xt.forEach((v) => { el('line', { x1: sx(v), x2: sx(v), y1: pt, y2: pt + ih, stroke: grid, 'stroke-width': 1 }, g); const t = el('text', { x: sx(v), y: pt + ih + 18, 'text-anchor': 'middle' }, g); t.textContent = o.logx ? `${v}` : fmt(v); });
@@ -31,14 +31,22 @@ export function chart(svg: SVGSVGElement, series: Series[], o: Opts = {}) {
     if (o.ylab) { const t = el('text', { x: 16, y: pt + ih / 2, 'text-anchor': 'middle', fill: ink, transform: `rotate(-90 16 ${pt + ih / 2})` }, g); t.textContent = o.ylab; }
   }
   const clip = 'c' + Math.random().toString(36).slice(2);
-  const cp = el('clipPath', { id: clip }, el('defs', {}, svg)); el('rect', { x: pl, y: pt, width: iw, height: ih }, cp);
+  const defs = el('defs', {}, svg);
+  const cp = el('clipPath', { id: clip }, defs); el('rect', { x: pl, y: pt, width: iw, height: ih }, cp);
+  // Page gradient for accent lines: --o-deep -> --accent -> --o-bright, mirrored so it loops,
+  // drifting slowly sideways like the gradients elsewhere on the site.
+  const gid = 'g' + clip;
+  const lg = el('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: pl, x2: pl + iw, y1: 0, y2: 0, spreadMethod: 'repeat' }, defs);
+  [['0', '--o-deep'], ['.25', '--accent'], ['.5', '--o-bright'], ['.75', '--accent'], ['1', '--o-deep']].forEach(([o, v]) => el('stop', { offset: o, style: `stop-color: var(${v}, var(--accent))` }, lg));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el('animateTransform', { attributeName: 'gradientTransform', type: 'translate', from: '0 0', to: `${iw} 0`, dur: '14s', repeatCount: 'indefinite' }, lg);
+  const paint = (c?: string) => (c === 'var(--accent)' ? `url(#${gid})` : c);
   const lines = el('g', { 'clip-path': `url(#${clip})` }, svg);
   const paths: SVGPathElement[] = [];
   series.forEach((s) => {
     const d = s.x.map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(s.y[i]).toFixed(1)}`).join('');
-    const p = el('path', { d, fill: 'none', stroke: s.color ?? ink, 'stroke-width': s.width ?? 1.5, 'stroke-dasharray': s.dash ?? '', 'stroke-linejoin': 'round', class: s.cls ?? '' }, lines) as SVGPathElement;
+    const p = el('path', { d, fill: 'none', stroke: paint(s.color) ?? ink, 'stroke-width': s.width ?? 1.5, 'stroke-dasharray': s.dash ?? '', 'stroke-linejoin': 'round', class: s.cls ?? '' }, lines) as SVGPathElement;
     paths.push(p);
-    if (s.dots) s.x.forEach((v, i) => el('circle', { cx: sx(v), cy: sy(s.y[i]), r: 3.2, fill: 'var(--paper)', stroke: s.color ?? ink, 'stroke-width': 1.5 }, lines));
+    if (s.dots) s.x.forEach((v, i) => el('circle', { cx: sx(v), cy: sy(s.y[i]), r: 3.2, fill: 'var(--paper)', stroke: paint(s.color) ?? ink, 'stroke-width': 1.5 }, lines));
   });
   return { sx, sy, svg, paths, layer: lines };
 }
@@ -73,7 +81,7 @@ export const figs: Record<string, (svg: SVGSVGElement, o?: Opts) => any> = {
 };
 // Log axes get decade labels drawn by hand.
 export function logLabels(svg: SVGSVGElement, c: any, xs: number[], ys: number[]) {
-  const g = el('g', { 'font-family': 'B612 Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
+  const g = el('g', { 'font-family': 'Roboto Mono, monospace', 'font-size': 11, fill: 'var(--steel)' }, svg);
   xs.forEach((v) => { const t = el('text', { x: c.sx(v), y: c.sy(0.001) + 18, 'text-anchor': 'middle' }, g); t.textContent = String(v); });
   ys.forEach((v) => { const t = el('text', { x: c.sx(6) - 8, y: c.sy(v) + 4, 'text-anchor': 'end' }, g); t.textContent = v >= 1 ? String(v) : v.toString(); });
 }

@@ -36,7 +36,7 @@ export function createArcade(canvas: HTMLCanvasElement, opts: ArcadeOpts) {
     ctx.restore();
   };
   const text = (s: string, x: number, y: number, color: string, size: number, align: CanvasTextAlign = 'center') => {
-    ctx.fillStyle = color; ctx.font = `700 ${size}px "B612 Mono", ui-monospace, monospace`;
+    ctx.fillStyle = color; ctx.font = `700 ${size}px "Roboto Mono", ui-monospace, monospace`;
     ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, H - y);
   };
   // CheckCollision from the original (boxes hang down from their top-left corner).
@@ -198,7 +198,7 @@ export function createArcade(canvas: HTMLCanvasElement, opts: ArcadeOpts) {
     drawLamps();
     ctx.fillStyle = '#fff'; ctx.fillRect(40, 70, W - 80, H - 140);
     ctx.fillStyle = '#000'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    const mono = (s: number) => `${s}px "B612 Mono", ui-monospace, monospace`;
+    const mono = (s: number) => `${s}px "Roboto Mono", ui-monospace, monospace`;
     if (fun) { ctx.font = `700 ${mono(26)}`; ctx.textAlign = 'center'; ctx.fillText('HAVE FUN!!!', W / 2, H / 2 - 13); return; }
     // The original's instruction screen, word for word.
     const lines = [

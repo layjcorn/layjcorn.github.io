@@ -115,7 +115,7 @@ const MOCK = import.meta.env.PUBLIC_MOCK === '1';
       if (!frame) {
         frame = document.createElement('iframe');
         frame.className = 'mini-frame'; frame.title = 'Page';
-        frame.addEventListener('load', () => { sync(); frame!.contentWindow?.addEventListener('hashchange', sync); });
+        frame.addEventListener('load', () => { sync(); frame!.contentWindow?.addEventListener('hashchange', sync); frame!.contentWindow?.focus(); }); // keyboard focus follows into the new page
         // Old page goes away (its animation loops stop); the frame is the page from now on.
         (window as any).__miniFrozen = true;
         [...document.body.children].forEach((c) => { if (c !== el) { (c as HTMLElement).style.display = 'none'; c.setAttribute('inert', ''); } });
