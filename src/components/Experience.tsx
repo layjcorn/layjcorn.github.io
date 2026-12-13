@@ -37,20 +37,20 @@ function Row({ r, first, setRef }: { r: Role; first: boolean; setRef: (n: HTMLLI
   return (
     <li
       ref={(n) => { ref.current = n; setRef(n); }}
-      className="relative grid gap-x-10 gap-y-1 pb-12 last:pb-0 md:grid-cols-[11rem_minmax(0,1fr)]"
+      className="relative grid gap-x-10 gap-y-1 pb-8 last:pb-0 md:grid-cols-[11rem_minmax(0,1fr)]"
     >
       <p className="pl-9 font-mono text-[0.82rem] text-steel md:pl-0 md:pt-1 md:text-right whitespace-nowrap">{r.dates}</p>
       <div className="relative pl-9">
         <Marker first={first} rowRef={ref} />
         <h4 className="text-[1.15rem] font-semibold leading-snug">
-          {r.title}
-          {r.isNew && <span className="tl-rev" title="New since the last revision">New</span>}
+          {r.link
+            ? <a className="g-text g-self" href={r.link.href} {...(r.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{r.title}</a>
+            : r.title}
         </h4>
         <p className="mt-0.5 text-steel">{r.org}{r.place ? `, ${r.place}` : ''}</p>
-        <ul className="mt-3 max-w-[64ch] space-y-1.5">
+        <ul className="mt-2 max-w-[64ch] space-y-1">
           {r.points.map((pt) => <li key={pt}>{pt}</li>)}
         </ul>
-        {r.link && <a className="link mt-3 inline-block font-medium" href={r.link.href} {...(r.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{r.link.label}</a>}
       </div>
     </li>
   );

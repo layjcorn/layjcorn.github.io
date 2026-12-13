@@ -6,9 +6,15 @@ import Footer from '../components/Footer.astro';
 import WorkTiers from '../components/WorkTiers.astro';
 import Experience from '../components/Experience';
 import { experience, education } from '../data/experience';
-import { site } from '../data/site';
+const facts: [string, string][] = [
+  ['Education', `${education.degree}, ${education.school}, ${education.date}`],
+  ['Certifications', 'Certified SOLIDWORKS Associate (CSWA)'],
+  ['Coursework', education.coursework.join(', ')],
+  ['Software', 'SOLIDWORKS, AutoCAD, CAM, Julia, MATLAB, JavaScript, Excel'],
+  ['Tools', 'CNC, lathe, mill, drill press, bandsaw, 3D printing'],
+];
 ---
-<Base description="Richard Townsley, UVA mechanical engineer (B.S. 2026, CSWA). Mechanical design, fabrication and embedded controls, shown through interactive CAD and live engineering models.">
+<Base description="U.Va. mechanical engineering graduate with hands-on experience in CAD design, ANSI-compliant fabrication, and operations coordination.">
   <HeroSheet />
 
   <main id="main">
@@ -18,17 +24,12 @@ import { site } from '../data/site';
         <SectionHead id="about-h" title="ABOUT" />
         <div class="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div class="max-w-[62ch] space-y-5 text-[1.08rem]">
-            <p class="text-[1.4rem] leading-snug font-medium">I'm a mechanical engineer who likes the point where hardware meets code.</p>
-            <p>I graduated from the University of Virginia in May 2026 with a B.S. in Mechanical Engineering. My best work starts in SOLIDWORKS, moves to the mill, lathe or printer, and ends with the wiring and firmware that make the part move. My senior capstone, a radar-triggered blade guard for riding mowers, used all of it on a team of eight.</p>
-            <p>Right now I keep the CNC machines and 3D printers running at Blue Ridge Boost in Charlottesville, where I also teach robotics, and I'm rebuilding the Jefferson School Foundation's website as a volunteer.</p>
+            <p class="text-[1.4rem] leading-snug font-medium">I am a mechanical engineer passionate about sustainability and building systems.</p>
+            <p>I have a solid foundation from my U.Va. coursework and senior capstone project in thermal-fluid analysis, mechanical design, and engineering calculations. I have designed CAD assemblies and taken projects from GD&amp;T drawings to a final prototype. I also helped support sustainability efforts by working with facilities and external vendors across multiple locations during my time at U.Va. Dine.</p>
+            <p>I work as an instructor at Blue Ridge Boost and keep the CNC machines and 3D printers running. I’ve also been working with the Jefferson School Foundation to integrate new functionality and modernize the user interface. I also work as a freelance DJ (electronic, reggaeton, pop) in my free time!</p>
           </div>
-          <dl class="border-t-2 border-ink">
-            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Education</dt><dd>{education.degree}, {education.school}, {education.date}</dd></div>
-            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Certified</dt><dd>Certified SOLIDWORKS Associate (CSWA)</dd></div>
-            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Coursework</dt><dd>{education.coursework.join(', ')}</dd></div>
-            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Based in</dt><dd>{site.location}</dd></div>
-            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Tools</dt><dd>SOLIDWORKS, AutoCAD, CAM, Julia, MATLAB</dd></div>
-            <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 border-b border-rule py-3"><dt class="font-mono text-[0.8rem] text-steel pt-0.5">Shop</dt><dd>CNC, lathe, mill, 3D printing</dd></div>
+          <dl class="facts">
+            {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
         </div>
         </div>
@@ -50,6 +51,10 @@ import { site } from '../data/site';
 </Base>
 
 <style is:global>
+  /* About facts: small label over its value, no rules */
+  .facts { display: grid; gap: 1.25rem; align-content: start; }
+  .facts dt { font: .72rem/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+  .facts dd { margin-top: .2rem; }
 
   /* timeline geometry: a dashed construction line that inks in on scroll */
   /* On shorter laptop screens About filled the view minus a few px, so the
@@ -64,5 +69,4 @@ import { site } from '../data/site';
   .tl-ink { position: absolute; left: -1px; top: 0; width: 2px; background: var(--ink); }
   .tl-dot { position: absolute; left: 0; top: .45rem; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
   .tl-dot-now { background: var(--accent); border-color: var(--accent); }
-  .tl-rev { display: inline-block; margin-left: .6rem; padding: 0 .45rem; font: 600 .7rem/1.5rem var(--font-mono); color: var(--accent-text); border: 1.5px solid var(--accent); border-radius: 3px; vertical-align: .2rem; }
 </style>
